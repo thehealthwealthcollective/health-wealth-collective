@@ -12,7 +12,11 @@
  *  - Vendor applications land on the "Vendors" tab with a Status dropdown.
  *  - You can edit, sort, filter and add columns or notes freely. New rows always go to the bottom.
  */
-const SECRET = 'CHANGE-ME-TO-A-LONG-RANDOM-PHRASE';
+const SECRET = 'PASTE-YOUR-SHEETS_SECRET-HERE';
+// If this script is not attached to the sheet (a standalone Apps Script project), put the sheet's ID here:
+// the long code in the sheet's address between /d/ and /edit.
+const SHEET_ID = '';
+function book() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
 
 const GUEST_HEADERS = ['Checked in', 'Confirmation #', 'Guest name', 'Adult / Child', 'Date of birth', 'Phone', 'Email', 'Pass',
   'Price', 'Paid', 'Booked by', 'Booker phone', 'Booker email', 'Heard about us', 'Booked at', 'Notes'];
@@ -48,7 +52,7 @@ function tabName(title, date) {
 }
 
 function sheetFor(name, headers, color) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = book();
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);

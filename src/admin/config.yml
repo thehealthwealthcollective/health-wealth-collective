@@ -141,7 +141,6 @@ collections:
           - { label: Discovery call note, name: booking_note, widget: string, required: false }
           - { label: Newsletter blurb (footer), name: newsletter_blurb, widget: string, required: false }
           - { label: Extra note in confirmation emails, name: confirmation_note, widget: text, required: false, hint: "e.g. Please arrive 10–15 minutes early to check in." }
-          - { label: Vendor hub passcode, name: vendor_passcode, widget: string, required: false, hint: "Share with confirmed vendors. They enter it at /vendors/hub to see the vendor chat links." }
       - label: Home page
         name: home
         file: src/_data/home.json

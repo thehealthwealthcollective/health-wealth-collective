@@ -70,7 +70,7 @@ export default function (eleventyConfig) {
     fs.writeFileSync(path.join(out, "events.json"), JSON.stringify({ events }, null, 1));
     fs.writeFileSync(path.join(out, "settings.json"), JSON.stringify({
       name: site.name, email: site.email, url: site.url, phone: site.phone || "",
-      vendor_passcode: site.vendor_passcode || "", confirmation_note: site.confirmation_note || "" }, null, 1));
+      confirmation_note: site.confirmation_note || "" }, null, 1));
   });
 
   return {

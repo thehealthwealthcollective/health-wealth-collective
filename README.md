@@ -51,7 +51,7 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 | `ADMIN_KEY` | Any long random phrase; used to download the backup CSV |
 | `SHEETS_WEBHOOK_URL` | The Google Apps Script web app URL (see Google Sheet setup) |
 | `SHEETS_SECRET` | The same phrase you put in `SECRET` at the top of `google-sheets/Code.gs` |
-| `VENDOR_PASSCODE` | Optional. Overrides the passcode set in the dashboard |
+| `VENDOR_PASSCODE` | The Vendor hub passcode you give confirmed vendors. Set it here only, because the code repository is public |
 | `MAILERLITE_API_KEY` | MailerLite > Integrations > API |
 | `MAILERLITE_GROUP_SUBSCRIBERS` / `MAILERLITE_GROUP_ATTENDEES` / `MAILERLITE_GROUP_VENDORS` | Group IDs in MailerLite |
 | `SMS_ENABLED` | Set to `true` only after the Twilio number is approved |
@@ -76,7 +76,7 @@ Every service is optional. If its variables aren't set, that step is skipped and
    - Share the Sheet with her partner or door staff for check-in. It works great in the Google Sheets phone app.
 8. **Newsletter:** create a MailerLite account and three groups (Subscribers, Attendees, Vendors), then set the API key and group IDs. Newsletters are written and sent from MailerLite.
 9. **Texts (later):** create a Twilio account and register the number for US texting (A2P 10DLC or toll-free verification). When it's approved, set the Twilio variables and `SMS_ENABLED=true`.
-10. **Vendor hub:** set a vendor passcode in Dashboard > Site settings. Add each event's WhatsApp or GroupMe link in the event's vendor fields.
+10. **Vendor hub:** set `VENDOR_PASSCODE` in Netlify environment variables (not in the dashboard: the repository is public). Add each event's WhatsApp or GroupMe link in the event's vendor fields.
 11. **Daily rebuild:** create a Netlify build hook and add it as the `NETLIFY_BUILD_HOOK` secret in GitHub. This keeps "upcoming" vs "past" current.
 12. **Domain (thehealthwealthcollective.com, purchased):** in Netlify, go to Domain management, add the domain, then either point the registrar's nameservers to Netlify DNS or add the A/CNAME records Netlify shows. Keep the existing MX/email records so team@ keeps working. Netlify issues the HTTPS certificate automatically. The site URL and dashboard are already set to this domain.
 
@@ -90,3 +90,7 @@ HWC_PREVIEW=1 npm start # also shows the sample event used in previews
 ```
 
 Content: `src/events`, `src/gallery`, `src/updates`, `src/courses` (Markdown) and `src/_data/*.json` (settings). Uploads go to `src/uploads`. The sample event (`sample: true`, `draft: true`) never appears on the live site.
+
+## Public repository note
+
+The GitHub repository is public (Netlify's free plan allows only one contributor on private repositories). Nothing secret is stored in the code: all keys, passwords and the vendor passcode live in Netlify's environment variables, and the Google Sheets secret lives only in the Apps Script copy inside her Google account. Never put a password or key in a file in this repository or in a dashboard field.

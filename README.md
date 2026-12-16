@@ -1,0 +1,92 @@
+# The Health & Wealth Collective website
+
+Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS) for Rachelle, plus Netlify Functions for booking, payments, confirmations, the newsletter list and the vendor hub. Hosted on Netlify.
+
+## Tabs
+
+| Tab | URL | What it does |
+| --- | --- | --- |
+| Home | `/` | Hero, pillars, upcoming events, vendors pitch, gallery strip, updates, join form |
+| Events | `/events/` | Month calendar of events plus the upcoming and past lists; each event has its own page |
+| Book | `/book/` | Booking form: event, name, date of birth, phone, email, pass, and extra guests. Paid passes go to Stripe checkout; free passes confirm instantly |
+| Gallery | `/gallery/` | Photo albums from past events, with a lightbox |
+| Updates | `/updates/` | News, recaps and blog posts |
+| Vendors | `/vendors/` | Vendor list sign-up (vendors, sponsors, instructors) |
+| Vendor hub | `/vendors/hub/` | Confirmed vendors enter a passcode to see load-in notes and each event's group chat link |
+| About, Contact | `/about/`, `/contact/` | Founders and the general lead form |
+| Discovery call | `/call/` | Embeds Calendly or Cal.com |
+| Dashboard | `/admin/` | Where Rachelle edits everything |
+
+## How booking works
+
+1. A guest fills out `/book/`. The form posts to `/api/register` (`netlify/functions/register.mjs`).
+2. The function checks the event and pass prices against the site's own content (prices can't be changed in the browser). It saves the registration in Netlify Blobs and opens a Stripe Checkout page.
+3. After payment, Stripe calls `/api/stripe-webhook`, which confirms the registration and then:
+   - emails the guest a branded confirmation with their passes, date, time, address, dress code and what to bring, sent from team@thehealthwealthcollective.com;
+   - emails Rachelle a "new registration" notice;
+   - texts the guest a confirmation if they opted in and texting is switched on;
+   - adds the guest to the newsletter list (Attendees group) if they opted in.
+4. **Live guest list (Google Sheet):** each confirmed guest is added to Rachelle's Google Sheet, on a tab per event, with a "Checked in" checkbox for the door. Adults have name, date of birth, phone and email; kids have name and date of birth. Every row also shows the pass, price and who booked.
+5. A backup CSV of everything is at `https://YOUR-SITE/api/registrations?key=ADMIN_KEY`. Add `&event=event-slug` for one event.
+
+**Guests:** the person booking always gives full name, date of birth, phone and email. Adult guests (18+ on the event day) need the same. Children only need full name and date of birth. The form switches automatically from the date of birth, and the server enforces the same rule.
+
+**Sold-out limits:** in the dashboard, each event has an optional "Total spots" and each pass an optional "Spots for this pass". The booking page and event page show "Only N left" and "Sold out" live. An unpaid checkout holds its spots for about an hour, then releases them.
+
+**Day-before reminders:** every morning at 9 AM Pacific (10 AM in summer), everyone booked for an event happening tomorrow gets a "See you tomorrow" email, plus a text if texting is on and they opted in. Each booking is reminded once.
+
+**Vendor list (Google Sheet):** each vendor form submission is added to the "Vendors" tab: name, business name, phone, email, type, what they sell, links, event interest and message, with a Status dropdown (New, Contacted, Confirmed, Declined).
+
+## Environment variables (Netlify > Project configuration > Environment variables)
+
+| Variable | What it is |
+| --- | --- |
+| `STRIPE_SECRET_KEY` | Rachelle's Stripe secret key (sk_live_..., or sk_test_... while testing) |
+| `STRIPE_WEBHOOK_SECRET` | From Stripe > Developers > Webhooks. Endpoint `https://YOUR-SITE/api/stripe-webhook`, events `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.expired` |
+| `SMTP_USER` | team@thehealthwealthcollective.com (the mailbox that sends confirmations and reminders) |
+| `SMTP_PASS` | That mailbox's App Password. On Google Workspace: Google Account > Security > turn on 2-Step Verification > App passwords |
+| `SMTP_HOST` / `SMTP_PORT` | Only if the email is NOT on Google Workspace. Defaults are smtp.gmail.com and 465 (e.g. Microsoft 365: smtp.office365.com, 587) |
+| `FROM_EMAIL` | Optional. The "from" address, if different from the site email |
+| `NOTIFY_EMAIL` | Optional. Where "new registration" notices go (defaults to the site email) |
+| `ADMIN_KEY` | Any long random phrase; used to download the backup CSV |
+| `SHEETS_WEBHOOK_URL` | The Google Apps Script web app URL (see Google Sheet setup) |
+| `SHEETS_SECRET` | The same phrase you put in `SECRET` at the top of `google-sheets/Code.gs` |
+| `VENDOR_PASSCODE` | Optional. Overrides the passcode set in the dashboard |
+| `MAILERLITE_API_KEY` | MailerLite > Integrations > API |
+| `MAILERLITE_GROUP_SUBSCRIBERS` / `MAILERLITE_GROUP_ATTENDEES` / `MAILERLITE_GROUP_VENDORS` | Group IDs in MailerLite |
+| `SMS_ENABLED` | Set to `true` only after the Twilio number is approved |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM` | Twilio credentials and the approved sending number (+1...) |
+
+Every service is optional. If its variables aren't set, that step is skipped and logged, and the rest still works.
+
+## Launch checklist
+
+1. **GitHub:** create a private repo and push this folder.
+2. **Netlify:** import the repo. Build settings come from `netlify.toml`.
+3. **Dashboard login:** turn on Identity (invite only) and Git Gateway, then invite Rachelle and her partner. Fallback: the `github` backend in `src/admin/config.yml`.
+4. **Forms:** set up email notifications for the `join`, `newsletter` and `vendor` forms, sent to team@thehealthwealthcollective.com.
+5. **Email sending:** on the team@thehealthwealthcollective.com account, turn on 2-Step Verification, create an App Password, and set `SMTP_USER` and `SMTP_PASS`. If the email isn't Google Workspace, also set `SMTP_HOST` and `SMTP_PORT`. In the domain's DNS, make sure the SPF and DKIM records from the email provider are added so confirmations don't land in spam.
+6. **Stripe:** set `STRIPE_SECRET_KEY`, create the webhook and set `STRIPE_WEBHOOK_SECRET`. Test with test keys and card 4242 4242 4242 4242 before going live.
+7. **Google Sheet (guest list + vendors):**
+   - Signed in as team@thehealthwealthcollective.com (or the Gmail account, whichever she prefers to own the sheet), create a Google Sheet named "H&W Collective: Guest List & Vendors".
+   - Open Extensions > Apps Script, delete the starter code, and paste `google-sheets/Code.gs`. Change `SECRET` to a long random phrase.
+   - Run `testSetup` once and approve the permissions. This adds a test tab and a test vendor row; delete them afterwards.
+   - Go to Deploy > New deployment > Web app, with Execute as: Me and Who has access: Anyone. Copy the URL.
+   - In Netlify, set `SHEETS_WEBHOOK_URL` to that URL and `SHEETS_SECRET` to the same phrase.
+   - Share the Sheet with her partner or door staff for check-in. It works great in the Google Sheets phone app.
+8. **Newsletter:** create a MailerLite account and three groups (Subscribers, Attendees, Vendors), then set the API key and group IDs. Newsletters are written and sent from MailerLite.
+9. **Texts (later):** create a Twilio account and register the number for US texting (A2P 10DLC or toll-free verification). When it's approved, set the Twilio variables and `SMS_ENABLED=true`.
+10. **Vendor hub:** set a vendor passcode in Dashboard > Site settings. Add each event's WhatsApp or GroupMe link in the event's vendor fields.
+11. **Daily rebuild:** create a Netlify build hook and add it as the `NETLIFY_BUILD_HOOK` secret in GitHub. This keeps "upcoming" vs "past" current.
+12. **Domain (thehealthwealthcollective.com, purchased):** in Netlify, go to Domain management, add the domain, then either point the registrar's nameservers to Netlify DNS or add the A/CNAME records Netlify shows. Keep the existing MX/email records so team@ keeps working. Netlify issues the HTTPS certificate automatically. The site URL and dashboard are already set to this domain.
+
+## Editing locally
+
+```bash
+npm install
+npm start               # site only, http://localhost:8080
+npx netlify dev         # site + functions
+HWC_PREVIEW=1 npm start # also shows the sample event used in previews
+```
+
+Content: `src/events`, `src/gallery`, `src/updates`, `src/courses` (Markdown) and `src/_data/*.json` (settings). Uploads go to `src/uploads`. The sample event (`sample: true`, `draft: true`) never appears on the live site.

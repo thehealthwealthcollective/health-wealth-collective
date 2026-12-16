@@ -1,0 +1,29 @@
+---
+layout: page.njk
+title: Vendors & partners
+eyebrow: Join our vendor list
+intro: Every event features local businesses our community loves. Join the vendor list and you'll be first to hear when booths open for our next event.
+permalink: /vendors/
+---
+<section class="band"><div class="wrap formwrap">
+  <div>
+    <div class="roles">
+      <div class="role"><b>Vendors</b><span>Sell and showcase at our marketplace, with a spotlight on our Instagram.</span></div>
+      <div class="role"><b>Sponsors</b><span>Support an event and put your name in front of a growing community.</span></div>
+      <div class="role"><b>Instructors &amp; speakers</b><span>Lead a movement session or teach a money, real estate or wellness topic.</span></div>
+    </div>
+    <div class="role" style="margin-top:14px;background:var(--sand)"><b>Already confirmed for an event?</b><span>Visit the <a href="/vendors/hub/" style="color:var(--bronze)">Vendor hub</a> for load-in details and your event's vendor group chat.</span></div>
+  </div>
+  <form class="card" name="vendor" method="POST" action="/thank-you/" data-netlify="true" netlify-honeypot="company_website">
+    <input type="hidden" name="form-name" value="vendor">
+    <p class="hp"><label>Leave this empty <input name="company_website" tabindex="-1" autocomplete="off"></label></p>
+    <div class="two"><label>Your name<input name="name" required autocomplete="name"></label><label>Business name<input name="business" required autocomplete="organization"></label></div>
+    <div class="two"><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Phone<input type="tel" name="phone" required autocomplete="tel"></label></div>
+    <div class="two"><label>I'd like to join as<select name="partner_type"><option>Vendor</option><option>Sponsor</option><option>Instructor or speaker</option></select></label>
+      <label>Instagram or website<input name="link" placeholder="@yourbusiness"></label></div>
+    <label>What do you sell or offer?<input name="category" placeholder="e.g. skincare, jewelry, coffee, photography" required></label>
+    <label>Interested in a specific event?<select name="event"><option value="">Any upcoming event</option>{% for e in collections.upcoming %}<option>{{ e.data.title }} ({{ e.date | mon }} {{ e.date | day }})</option>{% endfor %}</select></label>
+    <label>Tell us about your business<textarea name="message"></textarea></label>
+    <button class="btn" type="submit">Join the vendor list</button>
+  </form>
+</div></section>

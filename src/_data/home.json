@@ -1,0 +1,15 @@
+{
+  "hero_intro": "Elevating health, wealth and community through interactive workshops, movement and connection across Southern California.",
+  "hero_primary_label": "Join the Collective",
+  "hero_secondary_label": "Next event",
+  "pillars_title": "Whole-life wellness, rooted in four pillars",
+  "pillars_intro": "Health and wealth grow best side by side. Every experience, course and conversation here supports one of these.",
+  "pillars": [
+    { "icon": "wellness", "title": "Wellness", "text": "Movement, mindset and habits that keep you strong and grounded." },
+    { "icon": "community", "title": "Community", "text": "People who show up for each other and grow together." },
+    { "icon": "finance", "title": "Financial Education", "text": "Plain-language lessons on budgeting, protection and building wealth." },
+    { "icon": "realestate", "title": "Real Estate & Investing", "text": "Learn how property and investing turn income into lasting assets." }
+  ],
+  "book_title": "Book a free discovery call",
+  "book_text": "Not sure where to start? Spend 20 minutes with us and leave with a clear next step for your health, your money, or both."
+}

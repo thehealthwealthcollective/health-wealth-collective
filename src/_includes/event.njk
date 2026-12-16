@@ -1,0 +1,52 @@
+---
+layout: base.njk
+---
+{%- set past = page.date | isPast -%}
+{%- set open = (not past) and (registration_open != false) -%}
+<section class="band"><div class="wrap">
+  <p><a href="/events/" class="back">← Events calendar</a></p>
+  <div class="feat">
+    <div class="fl">
+      <div class="tag">{% if past %}Past event{% else %}Upcoming event{% endif %}{% if sample %} · sample{% endif %}</div>
+      <h1 style="font-size:clamp(32px,4vw,46px)">{{ title }}</h1>
+      <div class="when"><div class="date"><b>{{ page.date | day }}</b><span>{{ page.date | mon }} {{ page.date | year }}</span></div>
+        <div class="meta"><span>{{ page.date | weekday }}{% if time %} · {{ time }}{% endif %}</span>{% if location %}<span>{{ location }}</span>{% endif %}</div></div>
+      {% if summary %}<p style="color:var(--soft)">{{ summary }}</p>{% endif %}
+      {% if includes and includes.length %}<ul class="inc">{% for i in includes %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+      {% if dress_code %}<div class="dress"><b>Dress code:</b> {{ dress_code }}</div>{% endif %}
+      {% if what_to_bring %}<div class="dress"><b>What to bring:</b> {{ what_to_bring }}</div>{% endif %}
+    </div>
+    <div class="fr">
+      {% if image %}<div class="thumb" style="margin-bottom:20px"><img src="{{ image }}" alt="{{ title }}"></div>{% endif %}
+      <div class="tag">{% if past %}Passes offered{% else %}Choose your pass{% endif %}</div>
+      <h2 style="font-size:28px;margin:2px 0 12px">Tickets</h2>
+      {% for p in passes %}
+      <div class="pass{% if p.featured %} vip{% endif %}" data-pass="{{ p.name }}"><b>{{ p.name }}</b><span class="pr">{{ p.price | price }}</span><p>{{ p.description }}</p>
+        {% if past %}<span class="closed">Closed</span>{% elif open %}<a class="btn sm" href="/book/?event={{ page.fileSlug }}&pass={{ p.name | urlencode }}">Book</a>{% else %}<span class="closed">Opening soon</span>{% endif %}
+      </div>
+      {% else %}<p class="note">Ticket details coming soon.</p>{% endfor %}
+      {% if open %}<a class="btn" id="book-now" style="width:100%;margin-top:18px" href="/book/?event={{ page.fileSlug }}">Book now</a>
+      <p class="note" style="margin-top:12px">Secure checkout. You'll get a confirmation by email (and text) with all the details.</p>{% endif %}
+    </div>
+  </div>
+  {% if content | trim %}<div class="prose" style="margin-top:48px">{{ content | safe }}</div>{% endif %}
+  {% set albums = collections.albums %}{% for a in albums %}{% if (a.data.event | evslug) == page.fileSlug and a.data.photos and a.data.photos.length %}
+  <div class="head" style="margin-top:56px"><h2>Photos from this event</h2><a class="btn ghost" href="{{ a.url }}">View album</a></div>
+  <div class="strip">{% for ph in a.data.photos | limit(4) %}<a href="{{ a.url }}"><img src="{{ ph.image }}" alt="{{ ph.caption or a.data.title }}" loading="lazy"></a>{% endfor %}</div>
+  {% endif %}{% endfor %}
+</div></section>
+<section class="band alt center"><div class="wrap"><div class="eyebrow">Stay in the loop</div><h2>Be first to hear about the next event</h2><p class="lead" style="margin:16px auto 26px">Tickets go fast. Join the newsletter and we'll email you as soon as the next one opens.</p><a class="btn" href="/contact/">Join the Collective</a></div></section>
+{% if open %}<script>
+{
+  fetch("/api/availability?event={{ page.fileSlug }}", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((a) => {
+    if (!a) return;
+    document.querySelectorAll("[data-pass]").forEach((el) => {
+      const p = a.passes.find((x) => x.name === el.dataset.pass); if (!p || p.left === null) return;
+      const btn = el.querySelector(".btn");
+      if (p.left === 0 && btn) btn.outerHTML = '<span class="sold">Sold out</span>';
+      else if (p.left <= 10) { const n = document.createElement("p"); n.className = "few"; n.textContent = "Only " + p.left + " left"; el.appendChild(n); }
+    });
+    if (a.sold_out) { const b = document.getElementById("book-now"); if (b) { b.textContent = "Sold out"; b.removeAttribute("href"); b.style.opacity = ".6"; } }
+  }).catch(() => {});
+}
+</script>{% endif %}

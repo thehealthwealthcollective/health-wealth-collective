@@ -1,0 +1,13 @@
+---
+layout: page.njk
+title: Updates
+eyebrow: News from the Collective
+intro: Announcements, event recaps, tips and stories on health, wealth and community.
+permalink: /updates/
+eleventyExcludeFromCollections: true
+---
+{%- from "macros.njk" import postCard -%}
+<section class="band"><div class="wrap">
+  {% if collections.posts.length %}<div class="cgrid">{% for p in collections.posts %}{{ postCard(p) }}{% endfor %}</div>
+  {% else %}<div class="empty"><h3>First updates coming soon</h3></div>{% endif %}
+</div></section>

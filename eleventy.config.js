@@ -1,0 +1,81 @@
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+
+export default function (eleventyConfig) {
+  eleventyConfig.addPassthroughCopy("src/assets");
+  eleventyConfig.addPassthroughCopy("src/uploads");
+  eleventyConfig.addPassthroughCopy("src/admin");
+  eleventyConfig.ignores.add("src/admin/**");
+
+  // "Today" in California, so an event stays upcoming through its own day.
+  const today = () => new Date(new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }) + "T00:00:00Z");
+  const byDate = (a, b) => a.date - b.date;
+  const preview = !!process.env.HWC_PREVIEW;
+  const live = (p) => !p.data.draft || (preview && p.data.sample);
+
+  eleventyConfig.addCollection("events", (api) => api.getFilteredByGlob("src/events/*.md").filter(live).sort(byDate));
+  eleventyConfig.addCollection("upcoming", (api) => api.getFilteredByGlob("src/events/*.md").filter((p) => live(p) && p.date >= today()).sort(byDate));
+  eleventyConfig.addCollection("past", (api) => api.getFilteredByGlob("src/events/*.md").filter((p) => live(p) && p.date < today()).sort(byDate).reverse());
+  eleventyConfig.addCollection("courses", (api) => api.getFilteredByGlob("src/courses/*.md").filter(live));
+  eleventyConfig.addCollection("posts", (api) => api.getFilteredByGlob("src/updates/*.md").filter(live).sort(byDate).reverse());
+  eleventyConfig.addCollection("albums", (api) => api.getFilteredByGlob("src/gallery/*.md").filter(live).sort(byDate).reverse());
+
+  const fmt = (o) => (d) => new Date(d).toLocaleDateString("en-US", { timeZone: "UTC", ...o });
+  eleventyConfig.addFilter("day", fmt({ day: "2-digit" }));
+  eleventyConfig.addFilter("mon", fmt({ month: "short" }));
+  eleventyConfig.addFilter("year", fmt({ year: "numeric" }));
+  eleventyConfig.addFilter("weekday", fmt({ weekday: "long" }));
+  eleventyConfig.addFilter("longdate", fmt({ month: "long", day: "numeric", year: "numeric" }));
+  eleventyConfig.addFilter("isoDate", (d) => new Date(d).toISOString().slice(0, 10));
+  eleventyConfig.addFilter("isPast", (d) => new Date(d) < today());
+  eleventyConfig.addFilter("price", (p) => (Number(p) > 0 ? "$" + Number(p) : "Free"));
+  eleventyConfig.addFilter("withPhotos", (albums) => (albums || []).filter((a) => (a.data.photos || []).length));
+  eleventyConfig.addFilter("evslug", (s) => String(s || "").replace(/^\d{4}-\d{2}-\d{2}-/, ""));
+  eleventyConfig.addFilter("limit", (arr, n) => (arr || []).slice(0, n));
+  eleventyConfig.addFilter("json", (v) => JSON.stringify(v).replace(/</g, "\\u003c"));
+  eleventyConfig.addFilter("fromPrice", (passes) => {
+    const paid = (passes || []).map((p) => Number(p.price) || 0).filter((n) => n > 0);
+    if (paid.length) return "From $" + Math.min(...paid);
+    return (passes || []).length ? "Free" : "";
+  });
+  // Public event data used by the calendar and the booking form (no vendor-only fields).
+  eleventyConfig.addFilter("publicEvents", (items) =>
+    (items || []).map((e) => ({
+      slug: e.page.fileSlug, url: e.url, title: e.data.title, date: new Date(e.date).toISOString().slice(0, 10),
+      time: e.data.time || "", location: e.data.location || "", summary: e.data.summary || "",
+      registration_open: e.data.registration_open !== false,
+      passes: (e.data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, description: p.description || "", limited: Number(p.capacity) > 0 })),
+    })));
+  eleventyConfig.addGlobalData("preview", preview);
+  eleventyConfig.addShortcode("year", () => String(new Date().getFullYear()));
+
+  // After each build, write private data the serverless functions need (never published to the site).
+  eleventyConfig.on("eleventy.after", () => {
+    const out = path.resolve("netlify/functions/_data");
+    fs.mkdirSync(out, { recursive: true });
+    const site = JSON.parse(fs.readFileSync("src/_data/site.json", "utf8"));
+    const events = fs.readdirSync("src/events").filter((f) => f.endsWith(".md")).map((f) => {
+      const { data, content } = matter(fs.readFileSync(path.join("src/events", f), "utf8"));
+      const slug = f.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, "");
+      const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date);
+      return { slug, title: data.title, date, time: data.time || "", location: data.location || "",
+        address: data.address || "", includes: data.includes || [], dress_code: data.dress_code || "",
+        what_to_bring: data.what_to_bring || "", draft: !!data.draft && !(process.env.HWC_PREVIEW && data.sample),
+        registration_open: data.registration_open !== false,
+        capacity: Number(data.capacity) || 0,
+        passes: (data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, capacity: Number(p.capacity) || 0, kids_only: !!p.kids_only })),
+        vendor_chat_link: data.vendor_chat_link || "", vendor_info: data.vendor_info || "" };
+    });
+    fs.writeFileSync(path.join(out, "events.json"), JSON.stringify({ events }, null, 1));
+    fs.writeFileSync(path.join(out, "settings.json"), JSON.stringify({
+      name: site.name, email: site.email, url: site.url, phone: site.phone || "",
+      vendor_passcode: site.vendor_passcode || "", confirmation_note: site.confirmation_note || "" }, null, 1));
+  });
+
+  return {
+    dir: { input: "src", includes: "_includes", data: "_data", output: "_site" },
+    markdownTemplateEngine: "njk",
+    htmlTemplateEngine: "njk",
+  };
+}

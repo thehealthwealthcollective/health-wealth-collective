@@ -1,0 +1,78 @@
+---
+layout: base.njk
+title: The Health & Wealth Collective
+---
+{%- from "macros.njk" import icon, xpRow, postCard, courseCard -%}
+<header class="hero"><div class="wrap">
+  <div class="arch l">{% include "art-still.njk" %}</div>
+  <div class="mid center">
+    <img class="seal" src="/assets/img/logo-1000.webp" srcset="/assets/img/logo-1000.webp 1000w, /assets/img/logo-2000.webp 2000w" sizes="400px" alt="The Health &amp; Wealth Collective: Move, Learn, Connect, Grow" width="400" height="400">
+    <h1 class="sr">The Health &amp; Wealth Collective</h1>
+    <p>{{ home.hero_intro }}</p>
+    <div class="btns"><a class="btn" href="/contact/">{{ home.hero_primary_label }}</a><a class="btn ghost" href="/events/">{{ home.hero_secondary_label }}</a></div>
+  </div>
+  <div class="arch r">{% include "art-vista.njk" %}</div>
+</div></header>
+
+<section class="band alt center" id="pillars"><div class="wrap">
+  <div class="eyebrow">Our pillars</div>
+  <h2>{{ home.pillars_title }}</h2>
+  <p class="lead" style="margin-top:16px">{{ home.pillars_intro }}</p>
+  <div class="grid4">{% for p in home.pillars %}<div class="pil">{{ icon(p.icon) }}<h3>{{ p.title }}</h3><p>{{ p.text }}</p></div>{% endfor %}</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="head"><div><div class="eyebrow">Gather with us</div><h2>Upcoming events</h2></div><a class="btn ghost" href="/events/">View calendar</a></div>
+  {% if collections.upcoming.length %}
+    <div>{% for x in collections.upcoming | limit(3) %}{{ xpRow(x) }}{% endfor %}</div>
+  {% else %}
+    <div class="empty"><h3>Our next event is coming soon</h3><p>Join the Collective to be first to hear when tickets open.</p><div class="btns" style="justify-content:center"><a class="btn" href="/contact/">Get first access</a>{% if collections.past.length %}<a class="btn ghost" href="{{ collections.past[0].url }}">See our last event</a>{% endif %}</div></div>
+  {% endif %}
+</div></section>
+
+{% if collections.courses.length %}
+<section class="band alt"><div class="wrap">
+  <div class="head"><div><div class="eyebrow">Learn at your pace</div><h2>Courses</h2></div><a class="btn ghost" href="/courses/">All courses</a></div>
+  <div class="cgrid">{% for c in collections.courses | limit(3) %}{{ courseCard(c) }}{% endfor %}</div>
+</div></section>
+{% endif %}
+
+<section class="band {% if collections.courses.length %}{% else %}alt{% endif %}"><div class="wrap split">
+  <div>
+    <div class="eyebrow">Partner with us</div>
+    <h2>Bring your business into the Collective</h2>
+    <p class="lead" style="margin-top:16px">Every experience features local businesses our community loves. Join as a vendor, sponsor or instructor and meet guests who care about living well.</p>
+    <a class="btn" href="/vendors/">Join the vendor list</a>
+  </div>
+  <div class="roles">
+    <div class="role"><b>Vendors</b><span>Sell and showcase at our marketplace, with a spotlight on our Instagram.</span></div>
+    <div class="role"><b>Sponsors</b><span>Support an experience and put your name in front of a growing community.</span></div>
+    <div class="role"><b>Instructors &amp; speakers</b><span>Lead a movement session or teach a money, real estate or wellness topic.</span></div>
+  </div>
+</div></section>
+
+<section class="band book"><div class="wrap">
+  <div class="eyebrow" style="justify-content:center">One-on-one</div>
+  <h2>{{ home.book_title }}</h2>
+  <p>{{ home.book_text }}</p>
+  <a class="btn" href="/call/">Choose a time</a>
+</div></section>
+
+{% set ga = collections.albums | withPhotos %}{% if ga.length %}
+<section class="band alt"><div class="wrap">
+  <div class="head"><div><div class="eyebrow">Gallery</div><h2>Moments from the Collective</h2></div><a class="btn ghost" href="/gallery/">See all photos</a></div>
+  <div class="strip">{% for ph in ga[0].data.photos | limit(4) %}<a href="{{ ga[0].url }}"><img src="{{ ph.image }}" alt="{{ ph.caption or ga[0].data.title }}" loading="lazy"></a>{% endfor %}</div>
+</div></section>
+{% endif %}
+{% if collections.posts.length %}
+<section class="band"><div class="wrap">
+  <div class="head"><div><div class="eyebrow">Updates</div><h2>News from the Collective</h2></div><a class="btn ghost" href="/updates/">All posts</a></div>
+  <div class="cgrid">{% for p in collections.posts | limit(3) %}{{ postCard(p) }}{% endfor %}</div>
+</div></section>
+{% endif %}
+
+<section class="band alt"><div class="wrap formwrap">
+  <div><div class="eyebrow">Join the Collective</div><h2>Start your health &amp; wealth journey</h2>
+    <p class="lead" style="margin-top:16px">Tell us a little about you. We'll reach out personally, and you'll be first to hear about new experiences and courses.</p></div>
+  {% include "lead-form.njk" %}
+</div></section>

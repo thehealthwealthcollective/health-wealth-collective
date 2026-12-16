@@ -1,0 +1,145 @@
+// Email (Gmail), text messages (Twilio) and newsletter list (MailerLite).
+// Each service switches on only when its environment variables are set in Netlify.
+import nodemailer from "nodemailer";
+import { esc, money, prettyDate, settings } from "./data.mjs";
+
+const env = (k) => process.env[k] || "";
+
+// Outgoing email: works with Google Workspace (default) or any SMTP provider via SMTP_HOST/SMTP_PORT.
+const smtpUser = () => env("SMTP_USER") || env("GMAIL_USER");
+const smtpPass = () => env("SMTP_PASS") || env("GMAIL_APP_PASSWORD");
+let transporter;
+function mailer() {
+  if (!smtpUser() || !smtpPass()) return null;
+  const port = Number(env("SMTP_PORT") || 465);
+  transporter ||= nodemailer.createTransport({
+    host: env("SMTP_HOST") || "smtp.gmail.com", port, secure: port === 465,
+    auth: { user: smtpUser(), pass: smtpPass() },
+  });
+  return transporter;
+}
+
+export async function sendEmail({ to, subject, html, text, replyTo }) {
+  const t = mailer();
+  if (!t) { console.log("[email skipped: email sending not configured]", subject, to); return false; }
+  const s = settings();
+  const from = env("FROM_EMAIL") || s.email || smtpUser();
+  await t.sendMail({ from: `"${s.name}" <${from}>`, to, subject, html, text, replyTo: replyTo || from });
+  return true;
+}
+
+export async function sendSMS(to, body) {
+  if (env("SMS_ENABLED") !== "true" || !env("TWILIO_ACCOUNT_SID") || !env("TWILIO_AUTH_TOKEN") || !env("TWILIO_FROM")) {
+    console.log("[sms skipped: texting not switched on]");
+    return false;
+  }
+  const digits = String(to).replace(/\D/g, "");
+  const e164 = digits.length === 10 ? "+1" + digits : digits.length === 11 && digits[0] === "1" ? "+" + digits : null;
+  if (!e164) return false;
+  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env("TWILIO_ACCOUNT_SID")}/Messages.json`, {
+    method: "POST",
+    headers: {
+      Authorization: "Basic " + Buffer.from(env("TWILIO_ACCOUNT_SID") + ":" + env("TWILIO_AUTH_TOKEN")).toString("base64"),
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({ To: e164, From: env("TWILIO_FROM"), Body: body }),
+  });
+  if (!res.ok) console.error("[sms failed]", res.status, await res.text());
+  return res.ok;
+}
+
+// Adds or updates a contact on a MailerLite group (newsletter list).
+export async function subscribe({ email, name, phone, group }) {
+  const key = env("MAILERLITE_API_KEY");
+  const groupId = env(group);
+  if (!key || !email) { console.log("[newsletter skipped: MailerLite not configured]"); return false; }
+  const res = await fetch("https://connect.mailerlite.com/api/subscribers", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ email, fields: { name: name || "", phone: phone || "" }, ...(groupId ? { groups: [groupId] } : {}) }),
+  });
+  if (!res.ok) console.error("[mailerlite failed]", res.status, await res.text());
+  return res.ok;
+}
+
+// ---------- Confirmation message ----------
+export function confirmationEmail(reg, ev) {
+  const s = settings();
+  const rows = reg.attendees.map((a) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e6d9c3">${esc(a.name)}</td><td style="padding:8px 0;border-bottom:1px solid #e6d9c3">${esc(a.pass)}</td><td style="padding:8px 0;border-bottom:1px solid #e6d9c3;text-align:right">${money(a.price)}</td></tr>`).join("");
+  const list = (arr) => arr.map((i) => `<li style="margin:4px 0">${esc(i)}</li>`).join("");
+  const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:Helvetica,Arial,sans-serif;color:#3D3227">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4ECDF;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FBF6EE;border:1px solid #DFD0B8;border-radius:18px;padding:32px">
+<tr><td align="center" style="padding-bottom:18px"><img src="${esc(s.url)}/assets/img/logo-email.png" width="120" height="120" alt="${esc(s.name)}" style="display:block"></td></tr>
+<tr><td align="center" style="font:13px Helvetica,Arial;letter-spacing:3px;color:#8A6A3C;text-transform:uppercase">You're booked</td></tr>
+<tr><td align="center" style="font:600 30px Georgia,serif;padding:8px 0 6px">${esc(ev.title)}</td></tr>
+<tr><td align="center" style="font:16px Helvetica,Arial;color:#6F604F;padding-bottom:22px">${esc(prettyDate(ev.date))}${ev.time ? " · " + esc(ev.time) : ""}<br>${esc(ev.address || ev.location)}</td></tr>
+<tr><td style="font:15px/1.6 Helvetica,Arial">Hi ${esc(reg.contact.name.split(" ")[0])}, thank you for registering! Here are your details. Please keep this email; your confirmation number is <b>${esc(reg.id)}</b>.</td></tr>
+<tr><td style="padding:16px 0"><table role="presentation" width="100%" style="font:15px Helvetica,Arial">${rows}
+<tr><td colspan="2" style="padding:10px 0;font-weight:bold">Total paid</td><td style="padding:10px 0;text-align:right;font-weight:bold">${money(reg.total)}</td></tr></table></td></tr>
+${ev.includes?.length ? `<tr><td style="font:15px/1.6 Helvetica,Arial"><b>What's included</b><ul style="padding-left:18px;margin:6px 0 14px">${list(ev.includes)}</ul></td></tr>` : ""}
+${ev.dress_code ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px"><b>Dress code:</b> ${esc(ev.dress_code)}</td></tr>` : ""}
+${ev.what_to_bring ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px"><b>What to bring:</b> ${esc(ev.what_to_bring)}</td></tr>` : ""}
+${s.confirmation_note ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px">${esc(s.confirmation_note)}</td></tr>` : ""}
+<tr><td align="center" style="padding-top:14px"><a href="${esc(s.url)}/events/${esc(ev.slug)}/" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:12px 26px;border-radius:999px;font:15px Helvetica,Arial">View event details</a></td></tr>
+<tr><td align="center" style="font:13px/1.6 Helvetica,Arial;color:#6F604F;padding-top:22px">Questions? Just reply to this email.<br>${esc(s.name)} · Move · Learn · Connect · Grow</td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `You're booked: ${ev.title}
+${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}
+${ev.address || ev.location}
+
+Confirmation #${reg.id}
+${reg.attendees.map((a) => `- ${a.name}: ${a.pass} (${money(a.price)})`).join("\n")}
+Total paid: ${money(reg.total)}
+${ev.dress_code ? "\nDress code: " + ev.dress_code : ""}
+
+Event details: ${s.url}/events/${ev.slug}/
+Questions? Reply to this email.`;
+  const sms = `${s.name}: You're booked for ${ev.title} on ${prettyDate(ev.date)}${ev.time ? ", " + ev.time : ""}${ev.location ? " in " + ev.location : ""}. Confirmation #${reg.id}. Details were emailed to you. Reply STOP to opt out.`;
+  return { html, text, sms };
+}
+
+export function adminEmail(reg, ev) {
+  const lines = reg.attendees.map((a) => `<li>${esc(a.name)} (${a.type === "child" ? "child" : "adult"}, DOB ${esc(a.dob)}${a.phone ? ", " + esc(a.phone) : ""}${a.email ? ", " + esc(a.email) : ""}): ${esc(a.pass)}, ${money(a.price)}</li>`).join("");
+  return `<p><b>New registration for ${esc(ev.title)}</b> (${esc(prettyDate(ev.date))})</p>
+<p>Confirmation #${esc(reg.id)}<br>Contact: ${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>Heard about us: ${esc(reg.referral || "-")}</p>
+<ul>${lines}</ul><p>Total: <b>${money(reg.total)}</b> · ${reg.total > 0 ? "Paid through Stripe" : "Free registration"}</p>`;
+}
+
+// ---------- Google Sheets (guest list + vendor list) ----------
+// Posts rows to the Apps Script web app attached to her Google Sheet (see google-sheets/Code.gs).
+export async function toSheet(kind, payload) {
+  const url = env("SHEETS_WEBHOOK_URL");
+  if (!url) { console.log("[sheet skipped: SHEETS_WEBHOOK_URL not set]", kind); return false; }
+  const res = await fetch(url, {
+    method: "POST", redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ secret: env("SHEETS_SECRET"), kind, ...payload }),
+  });
+  const text = await res.text();
+  if (!res.ok || !/"ok":true/.test(text)) console.error("[sheet failed]", res.status, text.slice(0, 300));
+  return res.ok;
+}
+
+// ---------- Day-before reminder ----------
+export function reminderEmail(reg, ev) {
+  const s = settings();
+  const names = reg.attendees.map((a) => `<li style="margin:4px 0">${esc(a.name)}: ${esc(a.pass)}</li>`).join("");
+  const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:Helvetica,Arial,sans-serif;color:#3D3227">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4ECDF;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FBF6EE;border:1px solid #DFD0B8;border-radius:18px;padding:32px">
+<tr><td align="center" style="padding-bottom:18px"><img src="${esc(s.url)}/assets/img/logo-email.png" width="120" height="120" alt="${esc(s.name)}" style="display:block"></td></tr>
+<tr><td align="center" style="font:13px Helvetica,Arial;letter-spacing:3px;color:#8A6A3C;text-transform:uppercase">See you tomorrow</td></tr>
+<tr><td align="center" style="font:600 30px Georgia,serif;padding:8px 0 6px">${esc(ev.title)}</td></tr>
+<tr><td align="center" style="font:16px Helvetica,Arial;color:#6F604F;padding-bottom:22px">${esc(prettyDate(ev.date))}${ev.time ? " · " + esc(ev.time) : ""}<br>${esc(ev.address || ev.location)}</td></tr>
+<tr><td style="font:15px/1.6 Helvetica,Arial">Hi ${esc(reg.contact.name.split(" ")[0])}, we're so excited to see you tomorrow! Here's a quick reminder of your booking (confirmation <b>${esc(reg.id)}</b>):<ul style="padding-left:18px">${names}</ul></td></tr>
+${ev.dress_code ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px"><b>Dress code:</b> ${esc(ev.dress_code)}</td></tr>` : ""}
+${ev.what_to_bring ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px"><b>What to bring:</b> ${esc(ev.what_to_bring)}</td></tr>` : ""}
+${s.confirmation_note ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px">${esc(s.confirmation_note)}</td></tr>` : ""}
+<tr><td align="center" style="padding-top:14px"><a href="${esc(s.url)}/events/${esc(ev.slug)}/" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:12px 26px;border-radius:999px;font:15px Helvetica,Arial">Event details</a></td></tr>
+<tr><td align="center" style="font:13px/1.6 Helvetica,Arial;color:#6F604F;padding-top:22px">Can't make it? Just reply to this email and let us know.<br>${esc(s.name)} · Move · Learn · Connect · Grow</td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `See you tomorrow: ${ev.title}\n${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}\n${ev.address || ev.location}\nConfirmation #${reg.id}\n${reg.attendees.map((a) => "- " + a.name + ": " + a.pass).join("\n")}${ev.dress_code ? "\nDress code: " + ev.dress_code : ""}\nCan't make it? Reply to this email.`;
+  const sms = `${s.name}: Reminder, ${ev.title} is tomorrow${ev.time ? ", " + ev.time : ""}${ev.location ? " in " + ev.location : ""}. Confirmation #${reg.id}. See you there! Reply STOP to opt out.`;
+  return { html, text, sms };
+}

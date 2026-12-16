@@ -1,0 +1,8 @@
+---
+layout: base.njk
+---
+<header class="phead"><div class="eyebrow" style="justify-content:center">{{ pillar or "Course" }}</div><h1>{{ title }}</h1>{% if summary %}<p>{{ summary }}</p>{% endif %}
+  <div class="meta" style="justify-content:center;margin-top:16px">{% if duration %}<span>{{ duration }}</span>{% endif %}<span>{{ price | price }}</span></div>
+  <div class="btns" style="justify-content:center;margin-top:24px">{% if stripe_link %}<a class="btn" href="{{ stripe_link }}">Enroll now</a>{% else %}<a class="btn" href="/contact/?interest={{ title | urlencode }}">Join the waitlist</a>{% endif %}<a class="btn ghost" href="/courses/">All courses</a></div>
+</header>
+<section class="band"><div class="wrap">{% if image %}<div class="thumb" style="max-width:720px;margin:0 auto 40px"><img src="{{ image }}" alt=""></div>{% endif %}<div class="prose" style="margin:0 auto">{{ content | safe }}</div></div></section>

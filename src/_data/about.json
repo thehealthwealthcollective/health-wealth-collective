@@ -1,0 +1,15 @@
+{
+  "title": "Two founders, one mission",
+  "intro": "The Health & Wealth Collective was created to bring wellness, financial education and community into the same room.",
+  "story": "Founder story coming soon. Rachelle and her partner will share why they started the Collective and what members can expect.",
+  "founders": [
+    { "name": "Rachelle Crook", "role": "Co-founder", "photo": "", "bio": "Bio coming soon." },
+    { "name": "Co-founder", "role": "Co-founder", "photo": "", "bio": "Bio coming soon." }
+  ],
+  "values": [
+    { "title": "Move", "text": "Care for your body with movement that feels good." },
+    { "title": "Learn", "text": "Build real knowledge about money, protection and investing." },
+    { "title": "Connect", "text": "Find people and local businesses who lift you up." },
+    { "title": "Grow", "text": "Leave every experience with a next step." }
+  ]
+}

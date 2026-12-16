@@ -1,0 +1,60 @@
+---
+layout: page.njk
+title: Events calendar
+eyebrow: Gather with us
+intro: Every upcoming Health & Wealth Collective event in one place. Tap a date to see the details and book your pass.
+permalink: /events/
+eleventyExcludeFromCollections: true
+---
+{%- from "macros.njk" import xpRow -%}
+<section class="band"><div class="wrap">
+  <div class="cal-wrap">
+    <div class="calendar" id="calendar" aria-live="polite">
+      <div class="cal-head"><button class="cal-nav" id="prev" aria-label="Previous month">‹</button><h2 id="cal-title">Calendar</h2><button class="cal-nav" id="next" aria-label="Next month">›</button></div>
+      <div class="cal-grid cal-dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div class="cal-grid" id="cal-days"></div>
+      <noscript><p class="note">Turn on JavaScript to see the calendar. All events are listed below.</p></noscript>
+    </div>
+    <div>
+      <h2 style="font-size:32px;margin-bottom:8px">Upcoming</h2>
+      {% if collections.upcoming.length %}<div>{% for x in collections.upcoming %}{{ xpRow(x) }}{% endfor %}</div>
+      {% else %}<div class="empty"><h3>Our next event is coming soon</h3><p>Join the newsletter and we'll email you the moment tickets open.</p><a class="btn" href="/contact/">Get first access</a></div>{% endif %}
+    </div>
+  </div>
+</div></section>
+{% if collections.past.length %}
+<section class="band alt"><div class="wrap">
+  <h2 style="margin-bottom:28px">Past events</h2>
+  <div>{% for x in collections.past %}{{ xpRow(x, true) }}{% endfor %}</div>
+</div></section>
+{% endif %}
+<script type="application/json" id="events-data">{{ collections.events | publicEvents | json | safe }}</script>
+<script>
+{
+  const events = JSON.parse(document.getElementById("events-data").textContent);
+  const days = document.getElementById("cal-days"), title = document.getElementById("cal-title");
+  const today = new Date(); const todayStr = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+  const next = events.find((e) => e.date >= todayStr);
+  let view = next ? new Date(next.date + "T12:00:00") : new Date();
+  view = new Date(view.getFullYear(), view.getMonth(), 1);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function draw() {
+    const y = view.getFullYear(), m = view.getMonth();
+    title.textContent = view.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const first = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate();
+    let html = "";
+    for (let i = 0; i < first; i++) html += '<div class="cal-cell blank"></div>';
+    for (let d = 1; d <= total; d++) {
+      const ds = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      const evs = events.filter((e) => e.date === ds);
+      const cls = ["cal-cell", ds === todayStr ? "today" : "", evs.length ? "has" : "", ds < todayStr ? "past" : ""].join(" ");
+      html += '<div class="' + cls + '"><span class="num">' + d + "</span>" +
+        evs.map((e) => '<a class="cal-ev" href="' + esc(e.url) + '">' + esc(e.title) + "</a>").join("") + "</div>";
+    }
+    days.innerHTML = html;
+  }
+  document.getElementById("prev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); draw(); });
+  document.getElementById("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); draw(); });
+  draw();
+}
+</script>

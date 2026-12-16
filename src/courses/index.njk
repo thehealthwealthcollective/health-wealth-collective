@@ -1,0 +1,13 @@
+---
+layout: page.njk
+title: Courses
+eyebrow: Learn at your pace
+intro: Guided courses on wellness, money and real estate, built for real life.
+permalink: /courses/
+eleventyExcludeFromCollections: true
+---
+{%- from "macros.njk" import courseCard -%}
+<section class="band"><div class="wrap">
+  {% if collections.courses.length %}<div class="cgrid">{% for c in collections.courses %}{{ courseCard(c) }}{% endfor %}</div>
+  {% else %}<div class="empty"><h3>Courses are on the way</h3><p>We're putting the finishing touches on our first courses. Join the waitlist and you'll get early access.</p><a class="btn" href="/contact/?interest=Courses">Join the waitlist</a></div>{% endif %}
+</div></section>

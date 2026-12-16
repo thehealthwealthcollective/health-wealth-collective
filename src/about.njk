@@ -1,0 +1,25 @@
+---
+layout: page.njk
+title: About the Collective
+eyebrow: Our story
+permalink: /about/
+---
+<section class="band"><div class="wrap split">
+  <div class="duo">{% for f in about.founders | limit(2) %}<div class="ph">{% if f.photo %}<img src="{{ f.photo }}" alt="{{ f.name }}">{% else %}Photo of {{ f.name }}{% endif %}</div>{% endfor %}</div>
+  <div>
+    <div class="eyebrow">Meet the founders</div>
+    <h2>{{ about.title }}</h2>
+    <p class="lead" style="margin-top:16px">{{ about.intro }}</p>
+    <p style="color:var(--soft)">{{ about.story }}</p>
+    <div class="btns" style="margin-top:24px"><a class="btn" href="/book/">Talk with us</a><a class="btn ghost" href="/experiences/">Our experiences</a></div>
+  </div>
+</div></section>
+<section class="band alt"><div class="wrap">
+  <div class="cgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  {% for f in about.founders %}<div class="founder"><div class="role">{{ f.role }}</div><h3>{{ f.name }}</h3><p style="color:var(--soft);margin-top:8px">{{ f.bio }}</p></div>{% endfor %}
+  </div>
+</div></section>
+<section class="band"><div class="wrap center">
+  <div class="eyebrow">What we stand for</div><h2>Move · Learn · Connect · Grow</h2>
+  <div class="values" style="margin-top:40px;text-align:left">{% for v in about.values %}<div class="value"><h3>{{ v.title }}</h3><p>{{ v.text }}</p></div>{% endfor %}</div>
+</div></section>

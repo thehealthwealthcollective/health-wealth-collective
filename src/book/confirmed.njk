@@ -1,0 +1,12 @@
+---
+layout: page.njk
+title: You're booked!
+eyebrow: Registration confirmed
+intro: Thank you! Your confirmation email is on its way with your passes, the time and location, and everything you need to know. Check your spam folder if you don't see it in a few minutes.
+permalink: /book/confirmed/
+---
+<section class="band center"><div class="wrap">
+  <p class="lead" id="conf-id" style="margin:0 auto 28px"></p>
+  <div class="btns" style="justify-content:center"><a class="btn" href="/events/">Back to events</a><a class="btn ghost" href="{{ site.instagram }}">Follow on Instagram</a></div>
+</div></section>
+<script>{ const id = new URLSearchParams(location.search).get("id"); if (id && /^HWC-[A-F0-9]{6}$/.test(id)) document.getElementById("conf-id").textContent = "Your confirmation number is " + id + "."; }</script>

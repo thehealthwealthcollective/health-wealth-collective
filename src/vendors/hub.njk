@@ -1,0 +1,39 @@
+---
+layout: page.njk
+title: Vendor hub
+eyebrow: For confirmed vendors
+intro: Enter the vendor passcode from your confirmation email to see load-in details and join each event's vendor group chat.
+permalink: /vendors/hub/
+---
+<section class="band"><div class="wrap" style="max-width:760px">
+  <form class="card" id="hub-form">
+    <div class="alert" id="hub-alert" role="alert" hidden></div>
+    <label>Vendor passcode<input name="passcode" id="passcode" required autocomplete="off"></label>
+    <button class="btn" type="submit">Open the vendor hub</button>
+  </form>
+  <div id="hub" class="hub" hidden></div>
+  <p class="note" style="margin-top:20px">Not on the vendor list yet? <a href="/vendors/" style="color:var(--bronze)">Apply here</a>.</p>
+</div></section>
+<script>
+{
+  const f = document.getElementById("hub-form"), out = document.getElementById("hub"), al = document.getElementById("hub-alert");
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const safeUrl = (u) => (/^https:\/\//i.test(u || "") ? u : "");
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault(); al.hidden = true;
+    try {
+      const r = await fetch("/api/vendor-hub", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passcode: document.getElementById("passcode").value }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Something went wrong.");
+      f.hidden = true; out.hidden = false;
+      out.innerHTML = d.events.length ? d.events.map((ev) => {
+        const day = new Date(ev.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+        const chat = safeUrl(ev.chat);
+        return '<div class="hub-ev"><div class="tag">' + esc(day) + (ev.time ? " · " + esc(ev.time) : "") + '</div><h3>' + esc(ev.title) + '</h3><p class="meta"><span>' + esc(ev.location) + '</span></p>' +
+          (ev.info ? '<p style="white-space:pre-line">' + esc(ev.info) + "</p>" : "") +
+          (chat ? '<a class="btn" href="' + esc(chat) + '">Join the vendor group chat</a>' : '<p class="note">The vendor chat for this event opens soon.</p>') + "</div>";
+      }).join("") : '<div class="empty"><h3>No upcoming events yet</h3><p>Check back soon.</p></div>';
+    } catch (err) { al.textContent = err.message; al.hidden = false; }
+  });
+}
+</script>

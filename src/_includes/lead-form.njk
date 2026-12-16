@@ -1,0 +1,17 @@
+<form class="card" name="join" method="POST" action="/thank-you/" data-netlify="true" netlify-honeypot="company_website">
+  <input type="hidden" name="form-name" value="join">
+  <p class="hp"><label>Leave this empty <input name="company_website" tabindex="-1" autocomplete="off"></label></p>
+  <div class="two"><label>First name<input name="first_name" required autocomplete="given-name"></label><label>Last name<input name="last_name" autocomplete="family-name"></label></div>
+  <div class="two"><label>Email<input type="email" name="email" required autocomplete="email"></label><label>Phone<input type="tel" name="phone" autocomplete="tel"></label></div>
+  <fieldset><legend>I'm interested in</legend><div class="chips">
+    <label><input type="checkbox" name="interests" value="Wellness">Wellness</label>
+    <label><input type="checkbox" name="interests" value="Community">Community</label>
+    <label><input type="checkbox" name="interests" value="Financial Education">Financial education</label>
+    <label><input type="checkbox" name="interests" value="Real Estate & Investing">Real estate &amp; investing</label>
+    <label><input type="checkbox" name="interests" value="Upcoming experiences">Upcoming experiences</label>
+  </div></fieldset>
+  <div class="two"><label>I'm joining as<select name="joining_as" data-role-select><option>Guest</option><option>Vendor</option><option>Sponsor</option><option>Instructor or speaker</option></select></label>
+    <label>How did you hear about us?<input name="referral"></label></div>
+  <label>Anything you'd like us to know?<textarea name="message" data-prefill></textarea></label>
+  <button class="btn" type="submit">Send</button>
+</form>

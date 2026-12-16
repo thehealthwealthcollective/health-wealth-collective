@@ -1,0 +1,15 @@
+# Rebuilds the site every morning so past experiences move out of "Upcoming" on their own.
+# Setup: in Netlify, create a Build hook (Site configuration > Build & deploy > Build hooks),
+# then add it in GitHub as a repository secret named NETLIFY_BUILD_HOOK.
+name: Daily rebuild
+on:
+  schedule:
+    - cron: "17 9 * * *"   # about 1-2 AM Pacific
+  workflow_dispatch:
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Netlify build
+        run: |
+          if [ -n "${{ secrets.NETLIFY_BUILD_HOOK }}" ]; then curl -s -X POST -d '{}' "${{ secrets.NETLIFY_BUILD_HOOK }}"; else echo "No build hook set"; fi

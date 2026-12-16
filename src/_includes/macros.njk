@@ -1,0 +1,36 @@
+{% macro icon(name, size=46) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 48 48" fill="none" stroke="#B48A45" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == "wellness" %}<path d="M24 38c-6-4-9-10-9-16 4 1 7 4 9 8 2-4 5-7 9-8 0 6-3 12-9 16zM24 30c-2-6-2-12 0-18 2 6 2 12 0 18zM10 26c2 7 8 12 14 12M38 26c-2 7-8 12-14 12"/>
+{%- elif name == "community" %}<circle cx="16" cy="15" r="5"/><circle cx="32" cy="15" r="5"/><circle cx="24" cy="22" r="4"/><path d="M6 38c0-7 4-12 10-12s8 3 8 3 2-3 8-3 10 5 10 12M16 38c0-5 3-8 8-8s8 3 8 8"/>
+{%- elif name == "finance" %}<ellipse cx="20" cy="14" rx="10" ry="4"/><path d="M10 14v6c0 2 4 4 10 4s10-2 10-4v-6M10 20v6c0 2 4 4 10 4M10 26v6c0 2 4 4 10 4s10-2 10-4"/><ellipse cx="32" cy="28" rx="8" ry="3"/><path d="M24 28v8c0 2 4 3 8 3s8-1 8-3v-8"/>
+{%- elif name == "realestate" %}<path d="M8 22L24 9l16 13M12 19v19h24V19M20 38v-9h8v9"/><path d="M33 13v-4h4v7"/>
+{%- else %}<path d="M24 42V20M24 26c-6 0-10-4-11-11 6 0 10 4 11 11zM24 22c1-7 5-11 11-11-1 7-5 11-11 11zM14 42h20"/>
+{%- endif %}</svg>
+{%- endmacro %}
+
+{% macro xpRow(x, past=false) -%}
+<a class="xp" href="{{ x.url }}">
+  <div class="date"><b>{{ x.date | day }}</b><span>{{ x.date | mon }} {{ x.date | year }}</span></div>
+  <div><h3>{{ x.data.title }}</h3><div class="meta"><span>{{ x.date | weekday }}{% if x.data.time %} · {{ x.data.time }}{% endif %}</span>{% if x.data.location %}<span>{{ x.data.location }}</span>{% endif %}</div></div>
+  <div class="go">{% if not past %}<span class="from">{{ x.data.passes | fromPrice }}</span><span class="btn sm">Book</span>{% else %}<span class="btn sm ghost">View recap</span>{% endif %}</div>
+</a>
+{%- endmacro %}
+
+{% macro postCard(p) -%}
+<article class="post">
+  {% if p.data.image %}<a class="thumb" href="{{ p.url }}"><img src="{{ p.data.image }}" alt="" loading="lazy"></a>{% endif %}
+  <div class="tag">{{ p.data.pillar }}{% if p.data.pillar %} · {% endif %}{{ p.date | longdate }}</div>
+  <h3><a href="{{ p.url }}">{{ p.data.title }}</a></h3>
+  <p>{{ p.data.summary }}</p>
+  <a class="more" href="{{ p.url }}">Read more</a>
+</article>
+{%- endmacro %}
+
+{% macro courseCard(c) -%}
+<div class="course">
+  <div class="tag">{{ c.data.pillar }}</div><h3>{{ c.data.title }}</h3>
+  <p>{{ c.data.summary }}</p>
+  <div class="meta">{% if c.data.duration %}<span>{{ c.data.duration }}</span>{% endif %}<span>{{ c.data.price | price }}</span></div>
+  <a class="btn" href="{{ c.url }}">Learn more</a>
+</div>
+{%- endmacro %}

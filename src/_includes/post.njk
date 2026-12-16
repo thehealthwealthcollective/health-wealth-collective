@@ -1,0 +1,6 @@
+---
+layout: base.njk
+---
+<header class="phead"><div class="eyebrow" style="justify-content:center">{{ pillar or "Update" }} · {{ page.date | longdate }}</div><h1>{{ title }}</h1>{% if summary %}<p>{{ summary }}</p>{% endif %}</header>
+<article class="band"><div class="wrap">{% if image %}<div class="thumb" style="max-width:820px;margin:0 auto 40px;aspect-ratio:16/9"><img src="{{ image }}" alt=""></div>{% endif %}<div class="prose" style="margin:0 auto">{{ content | safe }}</div>
+<p style="max-width:720px;margin:40px auto 0"><a class="btn ghost" href="/updates/">← All updates</a></p></div></article>

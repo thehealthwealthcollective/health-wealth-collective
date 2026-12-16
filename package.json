@@ -1,0 +1,20 @@
+{
+  "name": "health-wealth-collective",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website for The Health & Wealth Collective. Built by Yoma.",
+  "scripts": {
+    "build": "eleventy",
+    "start": "eleventy --serve"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.2.0",
+    "gray-matter": "^4.0.3",
+    "nodemailer": "^6.10.1",
+    "stripe": "^17.7.0"
+  }
+}

@@ -1,0 +1,19 @@
+---
+layout: page.njk
+title: Gallery
+eyebrow: Moments from the Collective
+intro: Photos from our past events. Tag us @thehealthwealthcollective so we can share yours too.
+permalink: /gallery/
+eleventyExcludeFromCollections: true
+---
+<section class="band"><div class="wrap">
+  {% if collections.albums.length %}
+  <div class="albums">{% for a in collections.albums %}
+    <a class="album" href="{{ a.url }}">
+      <div class="album-cover">{% set cover = a.data.cover or (a.data.photos[0].image if a.data.photos and a.data.photos.length else "") %}{% if cover %}<img src="{{ cover }}" alt="" loading="lazy">{% else %}<span>Photos coming soon</span>{% endif %}</div>
+      <div class="tag">{{ a.date | longdate }} · {{ (a.data.photos or []).length }} photos</div><h3>{{ a.data.title }}</h3>
+    </a>{% endfor %}</div>
+  {% else %}
+  <div class="empty"><h3>Photos coming soon</h3><p>We're gathering our favorite moments from past events. Follow along on Instagram in the meantime.</p><a class="btn" href="{{ site.instagram }}">See Instagram</a></div>
+  {% endif %}
+</div></section>

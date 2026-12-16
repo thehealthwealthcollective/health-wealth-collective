@@ -1,0 +1,163 @@
+---
+layout: page.njk
+title: Book your spot
+eyebrow: Reserve your pass
+intro: Choose your event and pass. Add everyone in your group, then check out securely. You'll get a confirmation email with all the details right away.
+permalink: /book/
+---
+<section class="band"><div class="wrap">
+{% if collections.upcoming.length %}
+<div class="book-wrap">
+  <form class="card" id="book-form" novalidate>
+    <p class="hp"><label>Leave this empty <input name="company_website" tabindex="-1" autocomplete="off"></label></p>
+    <div class="alert" id="book-alert" role="alert" hidden></div>
+    <label>Event<select name="event" id="ev-select" required>
+      {% for e in collections.upcoming %}<option value="{{ e.page.fileSlug }}">{{ e.data.title }} · {{ e.date | mon }} {{ e.date | day }}</option>{% endfor %}
+    </select></label>
+    <h3 class="fs-title">Your details</h3>
+    <div class="two"><label>Full name<input name="name" required autocomplete="name"></label><label>Date of birth<input type="date" name="dob" required autocomplete="bday"></label></div>
+    <div class="two"><label>Phone<input type="tel" name="phone" required autocomplete="tel" placeholder="(555) 555-5555"></label><label>Email<input type="email" name="email" required autocomplete="email"></label></div>
+    <label>Your pass<select name="pass" class="pass-select" required></select></label>
+    <p class="avail-note" id="avail-note" hidden></p>
+    <div id="guests"></div>
+    <div class="add-row"><button type="button" class="btn ghost" id="add-adult">+ Add an adult</button><button type="button" class="btn ghost" id="add-child">+ Add a child</button></div>
+    <p class="note" style="margin:-6px 0 0">Adults need a phone and email. For kids under 18, just their name and date of birth.</p>
+    <label>How did you hear about us?<input name="referral"></label>
+    <label class="check"><input type="checkbox" name="newsletter" checked> Email me about future events</label>
+    <label class="check"><input type="checkbox" name="sms_ok" checked> Text me my confirmation and event reminders</label>
+    <div class="total"><span>Total</span><b id="total">$0</b></div>
+    <button class="btn" type="submit" id="book-submit">Continue to secure checkout</button>
+    <p class="note" style="margin:0">Payments are processed by Stripe. Free passes are confirmed instantly.</p>
+  </form>
+  <aside class="ev-side" id="ev-side"></aside>
+</div>
+{% else %}
+<div class="empty"><h3>Booking opens soon</h3><p>There's no event open for booking right now. Join the newsletter and we'll email you the moment tickets open.</p><a class="btn" href="/contact/">Get first access</a></div>
+{% endif %}
+</div></section>
+<template id="guest-tpl">
+  <fieldset class="guest"><legend><span class="gtype">Adult guest</span> <button type="button" class="link rm">Remove</button></legend>
+    <div class="seg" role="radiogroup" aria-label="Guest type">
+      <label><input type="radio" class="g-type" value="adult" checked> Adult (18+)</label>
+      <label><input type="radio" class="g-type" value="child"> Child (under 18)</label>
+    </div>
+    <div class="two"><label>Full name<input class="g-name" required autocomplete="off"></label><label>Date of birth<input type="date" class="g-dob" required></label></div>
+    <div class="two adult-only"><label>Phone<input type="tel" class="g-phone" placeholder="(555) 555-5555" autocomplete="off"></label><label>Email<input type="email" class="g-email" autocomplete="off"></label></div>
+    <label>Pass<select class="g-pass pass-select" required></select></label>
+  </fieldset>
+</template>
+<script type="application/json" id="events-data">{{ collections.upcoming | publicEvents | json | safe }}</script>
+<script>
+{
+  const form = document.getElementById("book-form");
+  if (form) {
+    const events = JSON.parse(document.getElementById("events-data").textContent);
+    const q = new URLSearchParams(location.search);
+    const sel = document.getElementById("ev-select"), side = document.getElementById("ev-side");
+    const guests = document.getElementById("guests"), tpl = document.getElementById("guest-tpl");
+    const alertBox = document.getElementById("book-alert"), totalEl = document.getElementById("total"), availNote = document.getElementById("avail-note");
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const money = (n) => (n > 0 ? "$" + n : "Free");
+    const ev = () => events.find((e) => e.slug === sel.value);
+    let avail = null, seq = 0;
+    if (q.get("event") && events.some((e) => e.slug === q.get("event"))) sel.value = q.get("event");
+    if (q.get("canceled")) show("Checkout was canceled. Your spot isn't booked yet. You can try again below.");
+
+    const ageOn = (dob, day) => { if (!dob) return null; const [y, m, d] = dob.split("-").map(Number), [Y, M, D] = day.split("-").map(Number); return Y - y - (M < m || (M === m && D < d) ? 1 : 0); };
+    const leftFor = (name) => avail?.passes?.find((p) => p.name === name)?.left ?? null;
+
+    function fillPasses(select, wanted) {
+      const keep = wanted || select.value;
+      select.innerHTML = ev().passes.map((p) => {
+        const left = leftFor(p.name), out = left === 0;
+        const tag = out ? " · SOLD OUT" : left !== null && left <= 10 ? " · only " + left + " left" : "";
+        return '<option value="' + esc(p.name) + '"' + (out ? " disabled" : "") + ">" + esc(p.name) + " · " + money(p.price) + tag + "</option>";
+      }).join("");
+      const ok = (n) => ev().passes.some((p) => p.name === n && leftFor(n) !== 0);
+      if (ok(keep)) select.value = keep;
+      else { const first = ev().passes.find((p) => leftFor(p.name) !== 0); if (first) select.value = first.name; }
+    }
+    function drawSide() {
+      const e = ev(); const d = new Date(e.date + "T12:00:00");
+      side.innerHTML = '<div class="tag">Your event</div><h3>' + esc(e.title) + '</h3><p class="meta"><span>' +
+        d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + "</span>" +
+        (e.time ? "<span>" + esc(e.time) + "</span>" : "") + (e.location ? "<span>" + esc(e.location) + "</span>" : "") + "</p>" +
+        (e.summary ? '<p style="color:var(--soft);font-size:15px">' + esc(e.summary) + "</p>" : "") +
+        '<ul class="inc">' + e.passes.map((p) => { const l = leftFor(p.name);
+          return "<li><span><b>" + esc(p.name) + "</b> · " + money(p.price) + (l === 0 ? ' <em class="so">Sold out</em>' : l !== null && l <= 10 ? ' <em class="few">Only ' + l + " left</em>" : "") +
+          "<br><small>" + esc(p.description) + "</small></span></li>"; }).join("") + "</ul>" +
+        '<p><a class="back" href="' + esc(e.url) + '">Full event details →</a></p>';
+    }
+    function total() {
+      const prices = Object.fromEntries(ev().passes.map((p) => [p.name, p.price]));
+      const sum = [...form.querySelectorAll(".pass-select")].reduce((s, x) => s + (prices[x.value] || 0), 0);
+      totalEl.textContent = sum > 0 ? "$" + sum : "Free";
+      const btn = document.getElementById("book-submit");
+      if (avail && avail.sold_out) { btn.disabled = true; btn.textContent = "Sold out"; return; }
+      btn.disabled = false; btn.textContent = sum > 0 ? "Continue to secure checkout" : "Confirm my free registration";
+    }
+    function show(msg) { alertBox.textContent = msg; alertBox.hidden = !msg; if (msg) alertBox.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    function setType(node, type) {
+      node.dataset.type = type;
+      node.querySelector('.g-type[value="' + type + '"]').checked = true;
+      node.querySelector(".gtype").textContent = type === "child" ? "Child guest" : "Adult guest";
+      const adult = node.querySelector(".adult-only"); adult.hidden = type === "child";
+      adult.querySelectorAll("input").forEach((i) => (i.required = type !== "child"));
+    }
+    function refresh(wanted) {
+      form.querySelectorAll(".pass-select").forEach((s, i) => fillPasses(s, i === 0 ? wanted : null));
+      drawSide(); total();
+      if (avail && avail.sold_out) { availNote.hidden = false; availNote.textContent = "This event is sold out. Join the newsletter to hear about the next one."; }
+      else if (avail && avail.event_left !== null && avail.event_left <= 15) { availNote.hidden = false; availNote.textContent = "Only " + avail.event_left + " spots left for this event."; }
+      else availNote.hidden = true;
+    }
+    async function loadAvail(wanted) {
+      const my = ++seq; avail = null; refresh(wanted);
+      try { const r = await fetch("/api/availability?event=" + encodeURIComponent(sel.value), { cache: "no-store" }); if (r.ok && my === seq) { avail = await r.json(); refresh(); } } catch {}
+    }
+    function addGuest(type) {
+      if (guests.children.length >= 9) return show("For groups larger than 10, please contact us.");
+      const node = tpl.content.firstElementChild.cloneNode(true);
+      const n = guests.children.length;
+      node.querySelectorAll(".g-type").forEach((r) => { r.name = "gtype-" + Date.now() + "-" + n; r.addEventListener("change", () => setType(node, r.value)); });
+      node.querySelector(".rm").addEventListener("click", () => { node.remove(); total(); });
+      node.querySelector(".g-dob").addEventListener("change", (e) => { const a = ageOn(e.target.value, ev().date); if (a !== null) setType(node, a < 18 ? "child" : "adult"); });
+      guests.appendChild(node); setType(node, type); fillPasses(node.querySelector(".g-pass"));
+      const kid = ev().passes.find((p) => /kid|child/i.test(p.name) && leftFor(p.name) !== 0);
+      if (type === "child" && kid) node.querySelector(".g-pass").value = kid.name;
+      total(); node.querySelector(".g-name").focus();
+    }
+
+    sel.addEventListener("change", () => loadAvail());
+    form.addEventListener("change", (e) => e.target.matches(".pass-select") && total());
+    document.getElementById("add-adult").addEventListener("click", () => addGuest("adult"));
+    document.getElementById("add-child").addEventListener("click", () => addGuest("child"));
+    loadAvail(q.get("pass"));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); show("");
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const day = ev().date;
+      for (const g of guests.children) {
+        const a = ageOn(g.querySelector(".g-dob").value, day);
+        if (g.dataset.type === "child" && a !== null && a >= 18) { setType(g, "adult"); g.querySelector(".g-phone").focus(); return show(g.querySelector(".g-name").value + " will be 18 or older at the event, so please add their phone and email."); }
+      }
+      const f = new FormData(form);
+      const body = {
+        event: sel.value, name: f.get("name"), dob: f.get("dob"), phone: f.get("phone"), email: f.get("email"), pass: f.get("pass"),
+        referral: f.get("referral"), newsletter: !!f.get("newsletter"), sms_ok: !!f.get("sms_ok"), company_website: f.get("company_website"),
+        guests: [...guests.children].map((g) => ({ name: g.querySelector(".g-name").value, dob: g.querySelector(".g-dob").value,
+          phone: g.dataset.type === "child" ? "" : g.querySelector(".g-phone").value, email: g.dataset.type === "child" ? "" : g.querySelector(".g-email").value,
+          pass: g.querySelector(".g-pass").value })),
+      };
+      const btn = document.getElementById("book-submit"); btn.disabled = true; btn.textContent = "One moment…";
+      try {
+        const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) { if (r.status === 409) loadAvail(); throw new Error(data.error || "Something went wrong. Please try again."); }
+        location.href = data.url || data.redirect;
+      } catch (err) { show(err.message); btn.disabled = false; total(); }
+    });
+  }
+}
+</script>

@@ -1,0 +1,27 @@
+---
+layout: base.njk
+---
+<header class="phead"><div class="eyebrow" style="justify-content:center">Gallery · {{ page.date | longdate }}</div><h1>{{ title }}</h1>{% if summary %}<p>{{ summary }}</p>{% endif %}</header>
+<section class="band"><div class="wrap">
+  <p><a class="back" href="/gallery/">← All albums</a></p>
+  {% if photos and photos.length %}
+  <div class="photos">{% for ph in photos %}<button class="photo" data-i="{{ loop.index0 }}" aria-label="Open photo {{ loop.index }}"><img src="{{ ph.image }}" alt="{{ ph.caption or title }}" loading="lazy"></button>{% endfor %}</div>
+  {% else %}<div class="empty"><h3>Photos coming soon</h3></div>{% endif %}
+  {% if event %}<p style="margin-top:32px"><a class="btn ghost" href="/events/{{ event | evslug }}/">About this event</a></p>{% endif %}
+</div></section>
+<dialog class="lightbox" id="lb"><button class="lb-x" aria-label="Close">×</button><button class="lb-nav lb-prev" aria-label="Previous photo">‹</button><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure><button class="lb-nav lb-next" aria-label="Next photo">›</button></dialog>
+<script type="application/json" id="photos-data">{{ photos | json | safe }}</script>
+<script>
+{
+  const list = JSON.parse(document.getElementById("photos-data").textContent || "[]");
+  const lb = document.getElementById("lb"), img = document.getElementById("lb-img"), cap = document.getElementById("lb-cap");
+  let i = 0;
+  const show = (n) => { i = (n + list.length) % list.length; img.src = list[i].image; img.alt = list[i].caption || ""; cap.textContent = list[i].caption || ""; };
+  document.querySelectorAll(".photo").forEach((b) => b.addEventListener("click", () => { show(+b.dataset.i); lb.showModal(); }));
+  lb.querySelector(".lb-x").addEventListener("click", () => lb.close());
+  lb.querySelector(".lb-prev").addEventListener("click", () => show(i - 1));
+  lb.querySelector(".lb-next").addEventListener("click", () => show(i + 1));
+  lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
+  document.addEventListener("keydown", (e) => { if (!lb.open) return; if (e.key === "ArrowLeft") show(i - 1); if (e.key === "ArrowRight") show(i + 1); });
+}
+</script>

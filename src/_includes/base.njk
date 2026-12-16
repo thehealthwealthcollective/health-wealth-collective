@@ -1,0 +1,57 @@
+---
+---
+{%- set nav = [["About","/about/"],["Events","/events/"],["Book","/book/"],["Gallery","/gallery/"],["Updates","/updates/"],["Vendors","/vendors/"],["Contact","/contact/"]] -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if title and page.url != "/" %}{{ title }} | {% endif %}{{ site.name }}</title>
+<meta name="description" content="{{ description or summary or site.description }}">
+<meta property="og:title" content="{{ title or site.name }}">
+<meta property="og:description" content="{{ description or summary or site.description }}">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/favicon-64.png" type="image/png"><link rel="apple-touch-icon" href="/assets/img/logo-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+{% include "art-defs.njk" %}
+<nav class="nav" id="nav" aria-label="Main"><div class="in">
+  <a class="brand" href="/"><img src="/assets/img/logo-160.webp" alt="" width="48" height="48">The Health &amp; Wealth Collective</a>
+  <div class="links">{% for n in nav %}<a href="{{ n[1] }}"{% if page.url and page.url.startsWith(n[1]) %} aria-current="page"{% endif %}>{{ n[0] }}</a>{% endfor %}</div>
+  <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <a class="btn cta" href="/book/">Book next event</a>
+</div></nav>
+<main id="main">
+{{ content | safe }}
+</main>
+<section class="news"><div class="wrap news-in">
+  <div><div class="eyebrow">The Collective newsletter</div><h2>Stay in the loop</h2><p>{{ site.newsletter_blurb }}</p></div>
+  <form name="newsletter" method="POST" action="/thank-you/" data-netlify="true" netlify-honeypot="company_website" class="news-form">
+    <input type="hidden" name="form-name" value="newsletter">
+    <p class="hp"><label>Leave this empty <input name="company_website" tabindex="-1" autocomplete="off"></label></p>
+    <label class="sr" for="nl-name">First name</label><input id="nl-name" name="first_name" placeholder="First name" autocomplete="given-name">
+    <label class="sr" for="nl-email">Email</label><input id="nl-email" type="email" name="email" placeholder="Email address" required autocomplete="email">
+    <button class="btn" type="submit">Subscribe</button>
+  </form>
+</div></section>
+<footer><div class="wrap">
+  <div><img src="/assets/img/logo-400.webp" alt="{{ site.name }}" width="120" height="120"><div>{{ site.tagline }}</div></div>
+  <div><h4>Explore</h4><a href="/events/">Events calendar</a><a href="/book/">Book next event</a><a href="/gallery/">Gallery</a><a href="/updates/">Updates</a><a href="/courses/">Courses</a><a href="/vendors/">Vendors</a><a href="/call/">Book a discovery call</a></div>
+  <div><h4>Connect</h4>
+    {% if site.instagram %}<a href="{{ site.instagram }}">Instagram</a>{% endif %}
+    {% if site.facebook %}<a href="{{ site.facebook }}">Facebook</a>{% endif %}
+    {% if site.tiktok %}<a href="{{ site.tiktok }}">TikTok</a>{% endif %}
+    {% if site.youtube %}<a href="{{ site.youtube }}">YouTube</a>{% endif %}
+    <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+    {% if site.phone %}<a href="tel:{{ site.phone }}">{{ site.phone }}</a>{% endif %}
+    <span style="display:block;padding:4px 0">{{ site.region }}</span>
+    <a href="/vendors/hub/">Vendor hub</a>
+  </div>
+</div><div class="legal"><span>© {% year %} {{ site.name }}</span><span>Site by <a href="https://builtbyyoma.com" style="display:inline">Built by Yoma</a></span></div></footer>
+<script src="/assets/js/site.js" defer></script>
+<script>if(/(invite|recovery|confirmation)_token=/.test(location.hash))location.replace("/admin/"+location.hash);</script>
+</body>
+</html>

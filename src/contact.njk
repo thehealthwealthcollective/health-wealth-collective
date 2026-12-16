@@ -1,0 +1,20 @@
+---
+layout: page.njk
+title: Join the Collective
+eyebrow: Get in touch
+intro: Tell us a little about you. We'll reach out personally and keep you first in line for new experiences and courses.
+permalink: /contact/
+---
+<section class="band"><div class="wrap formwrap">
+  <div>
+    <h2>We'd love to hear from you</h2>
+    <p class="lead" style="margin-top:16px">Questions about an experience, a course or partnering with us? Send a note and we'll get back to you soon.</p>
+    <ul class="contact-list">
+      <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+      {% if site.phone %}<li><a href="tel:{{ site.phone }}">{{ site.phone }}</a></li>{% endif %}
+      {% if site.instagram %}<li><a href="{{ site.instagram }}">Instagram @thehealthwealthcollective</a></li>{% endif %}
+      <li>{{ site.region }}</li>
+    </ul>
+  </div>
+  {% include "lead-form.njk" %}
+</div></section>

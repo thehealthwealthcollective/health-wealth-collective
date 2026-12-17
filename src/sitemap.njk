@@ -1,0 +1,10 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for p in collections.all %}{% if p.url and not p.data.draft and not p.data.noindex and p.url != "/404.html" and "/thank-you" not in p.url and "/vendors/hub" not in p.url and "/book/confirmed" not in p.url %}
+  <url><loc>{{ site.url }}{{ p.url }}</loc>{% if p.date %}<lastmod>{{ p.date | isoDate }}</lastmod>{% endif %}</url>
+{%- endif %}{% endfor %}
+</urlset>

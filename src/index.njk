@@ -2,7 +2,7 @@
 layout: base.njk
 title: The Health & Wealth Collective
 ---
-{%- from "macros.njk" import icon, xpRow, postCard, courseCard -%}
+{%- from "macros.njk" import icon, xpRow, postCard, courseCard, testimonialsBand -%}
 <header class="hero"><div class="wrap">
   <div class="arch l">{% include "art-still.njk" %}</div>
   <div class="mid center">
@@ -20,6 +20,8 @@ title: The Health & Wealth Collective
   <p class="lead" style="margin-top:16px">{{ home.pillars_intro }}</p>
   <div class="grid4">{% for p in home.pillars %}<div class="pil">{{ icon(p.icon) }}<h3>{{ p.title }}</h3><p>{{ p.text }}</p></div>{% endfor %}</div>
 </div></section>
+
+{{ testimonialsBand(testimonials) }}
 
 <section class="band"><div class="wrap">
   <div class="head"><div><div class="eyebrow">Gather with us</div><h2>Upcoming events</h2></div><a class="btn ghost" href="/events/">View calendar</a></div>

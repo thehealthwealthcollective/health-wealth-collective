@@ -1,0 +1,7 @@
+---
+layout: base.njk
+---
+<header class="phead"><div class="eyebrow" style="justify-content:center">Policies · Last updated {{ updated | longdate }}</div><h1>{{ title }}</h1>{% if summary %}<p>{{ summary }}</p>{% endif %}</header>
+<section class="band"><div class="wrap"><div class="prose" style="margin:0 auto">{{ content | safe }}
+<p class="note" style="margin-top:40px">Questions? Email <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+<p class="policy-links"><a href="/policies/terms/">Terms</a> · <a href="/policies/refunds/">Refunds &amp; cancellations</a> · <a href="/policies/privacy/">Privacy</a></p></div></div></section>

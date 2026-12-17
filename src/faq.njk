@@ -1,0 +1,10 @@
+---
+layout: page.njk
+title: Questions, answered
+eyebrow: FAQ
+intro: Everything you might want to know before you book. Still curious? Email us anytime.
+permalink: /faq/
+---
+{%- from "macros.njk" import faqList %}
+<section class="band"><div class="wrap"><div style="max-width:780px;margin:0 auto">{{ faqList(faq.items) }}
+<p class="note" style="margin-top:32px">Didn't find your answer? Email <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p></div></div></section>

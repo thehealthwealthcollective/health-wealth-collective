@@ -193,6 +193,53 @@
     },
   });
 
+
+  // ---------- Policies ----------
+  var PolicyPreview = createClass({
+    render: function () {
+      var e = this.props.entry;
+      return h("div", null, bar("Policy page"),
+        h("header", { className: "phead" }, h("div", { className: "eyebrow", style: { justifyContent: "center" } }, "Policies · Last updated " + fmt(d(e, "updated"), { month: "long", day: "numeric", year: "numeric" })),
+          h("h1", null, d(e, "title")), d(e, "summary") ? h("p", null, d(e, "summary")) : null),
+        h("section", { className: "band" }, h("div", { className: "wrap" }, h("div", { className: "prose", style: { margin: "0 auto" } }, this.props.widgetFor("body")))));
+    },
+  });
+
+  // ---------- FAQ ----------
+  function linkify(t) {
+    var out = [], re = /\[([^\]]+)\]\(([^)\s]+)\)/g, last = 0, m, k = 0;
+    t = t || "";
+    while ((m = re.exec(t))) { out.push(t.slice(last, m.index)); out.push(h("a", { key: k++, href: "#" }, m[1])); last = m.index + m[0].length; }
+    out.push(t.slice(last)); return out;
+  }
+  var FaqPreview = createClass({
+    render: function () {
+      var e = this.props.entry, items = d(e, "items") || [];
+      return h("div", null, bar("FAQ page"),
+        h("header", { className: "phead" }, h("div", { className: "eyebrow", style: { justifyContent: "center" } }, "FAQ"), h("h1", null, d(e, "title")), h("p", null, d(e, "intro"))),
+        h("section", { className: "band" }, h("div", { className: "wrap" }, h("div", { style: { maxWidth: "780px", margin: "0 auto" } },
+          h("div", { className: "faq" }, items.map(function (f, k) { return h("details", { key: k, open: true }, h("summary", null, f.q), h("div", { className: "faq-a" }, h("p", null, linkify(f.a)))); }))))));
+    },
+  });
+
+  // ---------- Testimonials ----------
+  var QuotesPreview = createClass({
+    render: function () {
+      var e = this.props.entry, p = this.props, items = (d(e, "items") || []).filter(function (x) { return x && x.quote && !x.hidden; });
+      return h("div", null, bar("Testimonials", "Home page and Book page"),
+        h("section", { className: "band center" }, h("div", { className: "wrap" },
+          h("div", { className: "eyebrow" }, "In their words"), h("h2", null, d(e, "title")),
+          items.length ? h("div", { className: "quotes" }, items.slice(0, 6).map(function (x, k) {
+            var src = asset(p, x.photo);
+            return h("figure", { key: k, className: "quote" }, src ? h("img", { src: src, alt: "" }) : null, h("blockquote", null, "\u201C" + x.quote + "\u201D"),
+              h("figcaption", null, h("b", null, x.name), x.detail ? h("span", null, x.detail) : null)); }))
+            : h("p", { className: "pv-empty", style: { marginTop: "24px" } }, "No testimonials yet. Add one on the left and this section appears on your site."))));
+    },
+  });
+
+  CMS.registerPreviewTemplate("policies", PolicyPreview);
+  CMS.registerPreviewTemplate("faq", FaqPreview);
+  CMS.registerPreviewTemplate("testimonials", QuotesPreview);
   CMS.registerPreviewTemplate("events", EventPreview);
   CMS.registerPreviewTemplate("updates", PostPreview);
   CMS.registerPreviewTemplate("gallery", AlbumPreview);

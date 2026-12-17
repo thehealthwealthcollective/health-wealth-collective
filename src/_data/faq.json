@@ -1,0 +1,30 @@
+{
+  "title": "Questions, answered",
+  "intro": "Everything you might want to know before you book. Still curious? Email us anytime.",
+  "items": [
+    {
+      "q": "Can I bring my kids?",
+      "a": "Yes, kids are welcome with a parent or guardian. When you book, add each child with their name and date of birth. Some events have passes just for kids, and the booking form shows which passes each guest can choose."
+    },
+    {
+      "q": "Where exactly is the event?",
+      "a": "Each event page shows the city. We send the full address in your confirmation email and again in a reminder the day before."
+    },
+    {
+      "q": "What should I wear and bring?",
+      "a": "Every event page lists a dress code and what to bring. If there's a movement session, comfortable clothes you can stretch in are perfect."
+    },
+    {
+      "q": "Can I get a refund if my plans change?",
+      "a": "Yes, cancel 7 or more days before the event for a full refund. Closer to the date you can transfer your ticket or move it to a future event. [Read the full refund policy](/policies/refunds/)."
+    },
+    {
+      "q": "I didn't get my confirmation email.",
+      "a": "It usually arrives within a few minutes. Check your spam or promotions folder for an email from team@thehealthwealthcollective.com. If it's not there, email us with your name and we'll resend it."
+    },
+    {
+      "q": "Can I join as a vendor, sponsor or instructor?",
+      "a": "We'd love that. [Join the vendor list](/vendors/) and we'll reach out about upcoming events."
+    }
+  ]
+}

@@ -11,6 +11,12 @@
 <meta property="og:title" content="{{ title or site.name }}">
 <meta property="og:description" content="{{ description or summary or site.description }}">
 <meta property="og:type" content="website">
+{%- set shareImg = (image or cover or "/assets/img/share.jpg") %}{% set shareImg = shareImg if shareImg.startsWith("http") else site.url + shareImg %}
+<meta property="og:image" content="{{ shareImg }}">
+<meta property="og:url" content="{{ site.url }}{{ page.url }}">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{ site.url }}{{ page.url }}">
 <link rel="icon" href="/assets/img/favicon-64.png" type="image/png"><link rel="apple-touch-icon" href="/assets/img/logo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -48,7 +54,7 @@
     <span style="display:block;padding:4px 0">{{ site.region }}</span>
     <a href="/vendors/hub/">Vendor hub</a>
   </div>
-</div><div class="legal"><span>© {% year %} {{ site.name }}</span><span>Site by <a href="https://builtbyyoma.com" style="display:inline">Built by Yoma</a></span></div></footer>
+</div><div class="legal"><span>© {% year %} {{ site.name }} · <a href="/policies/terms/" style="display:inline">Terms</a> · <a href="/policies/refunds/" style="display:inline">Refunds</a> · <a href="/policies/privacy/" style="display:inline">Privacy</a> · <a href="/faq/" style="display:inline">FAQ</a></span><span>Site by <a href="https://builtbyyoma.com" style="display:inline">Built by Yoma</a></span></div></footer>
 <script src="/assets/js/site.js" defer></script>
 <script>if(/(invite|recovery|confirmation)_token=/.test(location.hash))location.replace("/admin/"+location.hash);</script>
 </body>

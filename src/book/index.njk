@@ -27,7 +27,7 @@ permalink: /book/
     <label class="check"><input type="checkbox" name="sms_ok" checked> Text me my confirmation and event reminders</label>
     <div class="total"><span>Total</span><b id="total">$0</b></div>
     <button class="btn" type="submit" id="book-submit">Continue to secure checkout</button>
-    <p class="note" style="margin:0">Payments are processed by Stripe. Free passes are confirmed instantly.</p>
+    <p class="note" style="margin:0">Payments are processed securely by Stripe. Free passes are confirmed instantly. By booking you agree to our <a href="/policies/terms/">terms</a> and <a href="/policies/refunds/">refund policy</a>.</p>
   </form>
   <aside class="ev-side" id="ev-side"></aside>
 </div>
@@ -35,6 +35,9 @@ permalink: /book/
 <div class="empty"><h3>Booking opens soon</h3><p>There's no event open for booking right now. Join the newsletter and we'll email you the moment tickets open.</p><a class="btn" href="/contact/">Get first access</a></div>
 {% endif %}
 </div></section>
+{%- from "macros.njk" import faqList, testimonialsBand %}
+{{ testimonialsBand(testimonials, true) }}
+<section class="band"><div class="wrap"><div class="faq-wrap"><div><div class="eyebrow">Good to know</div><h2>{{ faq.title }}</h2><p class="lead" style="margin-top:14px">{{ faq.intro }}</p><a class="btn ghost" href="/faq/" style="margin-top:10px">All questions</a></div>{{ faqList(faq.items | limit(4)) }}</div></div></section>
 <template id="guest-tpl">
   <fieldset class="guest"><legend><span class="gtype">Adult guest</span> <button type="button" class="link rm">Remove</button></legend>
     <div class="seg" role="radiogroup" aria-label="Guest type">

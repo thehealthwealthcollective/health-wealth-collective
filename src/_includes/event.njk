@@ -26,7 +26,7 @@ layout: base.njk
       </div>
       {% else %}<p class="note">Ticket details coming soon.</p>{% endfor %}
       {% if open %}<a class="btn" id="book-now" style="width:100%;margin-top:18px" href="/book/?event={{ page.fileSlug }}">Book now</a>
-      <p class="note" style="margin-top:12px">Secure checkout. You'll get a confirmation by email (and text) with all the details.</p>{% endif %}
+      <p class="note" style="margin-top:12px">Secure checkout. You'll get a confirmation by email with all the details. See our <a href="/policies/refunds/">refund policy</a>.</p>{% endif %}
     </div>
   </div>
   {% if content | trim %}<div class="prose" style="margin-top:48px">{{ content | safe }}</div>{% endif %}
@@ -35,7 +35,9 @@ layout: base.njk
   <div class="strip">{% for ph in a.data.photos | limit(4) %}<a href="{{ a.url }}"><img src="{{ ph.image }}" alt="{{ ph.caption or a.data.title }}" loading="lazy"></a>{% endfor %}</div>
   {% endif %}{% endfor %}
 </div></section>
-<section class="band alt center"><div class="wrap"><div class="eyebrow">Stay in the loop</div><h2>Be first to hear about the next event</h2><p class="lead" style="margin:16px auto 26px">Tickets go fast. Join the newsletter and we'll email you as soon as the next one opens.</p><a class="btn" href="/contact/">Join the Collective</a></div></section>
+{%- from "macros.njk" import faqList %}
+{% if faq.items.length and not past %}<section class="band alt"><div class="wrap"><div class="faq-wrap"><div><div class="eyebrow">Good to know</div><h2>Before you book</h2><a class="btn ghost" href="/faq/" style="margin-top:18px">All questions</a></div>{{ faqList(faq.items | limit(4)) }}</div></div></section>{% endif %}
+<section class="band{% if past or not faq.items.length %} alt{% endif %} center"><div class="wrap"><div class="eyebrow">Stay in the loop</div><h2>Be first to hear about the next event</h2><p class="lead" style="margin:16px auto 26px">Tickets go fast. Join the newsletter and we'll email you as soon as the next one opens.</p><a class="btn" href="/contact/">Join the Collective</a></div></section>
 {% if open %}<script>
 {
   fetch("/api/availability?event={{ page.fileSlug }}", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((a) => {

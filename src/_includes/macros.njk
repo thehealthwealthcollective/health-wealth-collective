@@ -34,3 +34,15 @@
   <a class="btn" href="{{ c.url }}">Learn more</a>
 </div>
 {%- endmacro %}
+
+{% macro faqList(items) -%}
+<div class="faq">{% for f in items %}<details{% if loop.first %} open{% endif %}><summary>{{ f.q }}</summary><div class="faq-a">{{ f.a | md | safe }}</div></details>{% endfor %}</div>
+{%- endmacro %}
+
+{% macro testimonialsBand(t, alt=false) -%}
+{% set shown = t.items | visibleQuotes %}
+{% if shown.length %}<section class="band{% if alt %} alt{% endif %} center"><div class="wrap">
+  <div class="eyebrow">In their words</div><h2>{{ t.title }}</h2>
+  <div class="quotes">{% for x in shown | limit(6) %}<figure class="quote">{% if x.photo %}<img src="{{ x.photo }}" alt="" loading="lazy">{% endif %}<blockquote>“{{ x.quote }}”</blockquote><figcaption><b>{{ x.name }}</b>{% if x.detail %}<span>{{ x.detail }}</span>{% endif %}</figcaption></figure>{% endfor %}</div>
+</div></section>{% endif %}
+{%- endmacro %}

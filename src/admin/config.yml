@@ -144,6 +144,21 @@ collections:
       - { label: Hide this course (draft), name: draft, widget: boolean, default: false }
       - { label: Course details, name: body, widget: markdown, required: false }
 
+  - name: policies
+    label: Policies
+    label_singular: Policy
+    description: "Your Terms, Refunds & cancellations, and Privacy pages. They're linked in the footer and on the booking form. Update the date when you change one."
+    folder: src/policies
+    create: false
+    delete: false
+    extension: md
+    summary: "{{title}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Short intro, name: summary, widget: string, required: false }
+      - { label: Last updated, name: updated, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
+      - { label: Policy text, name: body, widget: markdown }
+
   - name: settings
     label: Site settings
     description: "Your contact details, social media, announcement bar, home page and About page."
@@ -188,6 +203,38 @@ collections:
           - { label: Discovery call note, name: booking_note, widget: string, required: false }
           - { label: Newsletter blurb (footer), name: newsletter_blurb, widget: string, required: false }
           - { label: Extra note in confirmation emails, name: confirmation_note, widget: text, required: false, hint: "e.g. Please arrive 10–15 minutes early to check in." }
+      - label: FAQ
+        name: faq
+        file: src/_data/faq.json
+        fields:
+          - { label: Heading, name: title, widget: string }
+          - { label: Intro, name: intro, widget: text }
+          - label: Questions
+            name: items
+            label_singular: question
+            widget: list
+            summary: "{{fields.q}}"
+            hint: "Shown on the FAQ page, the Book page and upcoming event pages (the first four). Drag to reorder."
+            fields:
+              - { label: Question, name: q, widget: string }
+              - { label: Answer, name: a, widget: text, hint: "To add a link, write [link text](/page/), e.g. [Read the refund policy](/policies/refunds/)" }
+      - label: Testimonials
+        name: testimonials
+        file: src/_data/testimonials.json
+        fields:
+          - { label: Heading, name: title, widget: string }
+          - label: Testimonials
+            name: items
+            label_singular: testimonial
+            widget: list
+            summary: "{{fields.name}}"
+            hint: "Real words from real guests, shared with their permission. Shown on the home page and the Book page once you add one (up to six)."
+            fields:
+              - { label: Quote, name: quote, widget: text }
+              - { label: Name, name: name, widget: string, hint: "First name and last initial is plenty, e.g. Maria G." }
+              - { label: Detail, name: detail, widget: string, required: false, hint: "e.g. Winter Collective guest, or Vendor · Glow Candle Co." }
+              - { label: Photo, name: photo, widget: image, required: false, hint: "Optional small portrait." }
+              - { label: Hide for now, name: hidden, widget: boolean, default: false, required: false }
       - label: Home page
         name: home
         file: src/_data/home.json

@@ -105,3 +105,11 @@ The GitHub repository is public (Netlify's free plan allows only one contributor
 
 - Social accounts live in `site.json` → `socials` (platform + url). They show as icons in the footer and on the Contact page. LinkedIn and "Website" use a plain globe icon (Simple Icons doesn't include LinkedIn).
 - `site.json` → `announcement` shows an olive bar across the top of every page when `show` is on.
+
+## Policies, FAQ, testimonials, sharing and search
+
+- `src/policies/` holds Terms, Refunds & cancellations and Privacy (editable in the dashboard under Policies). They're linked in the footer, on the booking form and on event pages. These are plain-language drafts; the owners should review them, ideally with a lawyer.
+- `src/_data/faq.json` powers /faq/, the Book page and upcoming event pages (the first four questions). Answers allow `[links](/page/)`.
+- `src/_data/testimonials.json` shows a testimonials band on the home and Book pages once at least one is added (up to six).
+- `src/assets/img/share.jpg` (1200×630) is the default link preview image. Event pages use their own photo or flyer when one is set.
+- `/sitemap.xml` and `/robots.txt` are generated at build time. The sitemap is submitted in Google Search Console.

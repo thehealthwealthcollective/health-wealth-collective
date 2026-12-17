@@ -58,6 +58,10 @@ export default function (eleventyConfig) {
     const ic = ICONS[platform];
     return `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="currentColor">${ic ? `<path d="${ic.path}"/>` : LINK_ICON}</svg>`;
   });
+  // FAQ answers: plain text with [links](url) allowed
+  const esc = (t) => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  eleventyConfig.addFilter("md", (t) => esc(t).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|mailto:)[^)\s]+)\)/g, '<a href="$2">$1</a>').split(/\n{2,}/).map((p) => "<p>" + p.replace(/\n/g, "<br>") + "</p>").join(""));
+  eleventyConfig.addFilter("visibleQuotes", (items) => (items || []).filter((x) => x && x.quote && !x.hidden));
   eleventyConfig.addGlobalData("preview", preview);
   eleventyConfig.addShortcode("year", () => String(new Date().getFullYear()));
 

@@ -6,12 +6,20 @@
   "email": "team@thehealthwealthcollective.com",
   "phone": "",
   "region": "Southern California",
-  "instagram": "https://www.instagram.com/thehealthwealthcollective/",
-  "facebook": "",
-  "tiktok": "",
-  "youtube": "",
   "booking_url": "https://calendly.com/team-thehealthwealthcollective/30min",
-  "booking_note": "Choose a time for a free 20-minute discovery call.",
+  "booking_note": "Choose a time for a free 30-minute discovery call.",
   "confirmation_note": "Please arrive 10–15 minutes early to check in. We can't wait to celebrate with you!",
-  "newsletter_blurb": "Event announcements, tips and first access to tickets."
+  "newsletter_blurb": "Event announcements, tips and first access to tickets.",
+  "socials": [
+    {
+      "platform": "Instagram",
+      "url": "https://www.instagram.com/thehealthwealthcollective/"
+    }
+  ],
+  "announcement": {
+    "show": false,
+    "text": "",
+    "link_label": "",
+    "link": ""
+  }
 }

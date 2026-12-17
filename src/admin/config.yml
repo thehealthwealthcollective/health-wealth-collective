@@ -1,5 +1,6 @@
-# Dashboard for The Health & Wealth Collective (Decap CMS)
+# Dashboard for The Health & Wealth Collective (Decap CMS) · Built by Yoma
 # Editors log in at /admin. Every save commits to the site's GitHub repo and Netlify rebuilds in about a minute.
+# The look of the dashboard lives in admin.css; the branded previews live in preview.js.
 backend:
   name: git-gateway
   branch: main
@@ -18,50 +19,68 @@ collections:
   - name: events
     label: Events
     label_singular: Event
-    description: Your events. Anything dated today or later shows as Upcoming and can be booked; older ones move to Past automatically.
+    description: "Your events. Anything dated today or later shows as Upcoming and can be booked; older ones move to Past on their own. Changes go live about 1–2 minutes after you click Publish."
     folder: src/events
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
-    sortable_fields: [date, title]
     summary: "{{date | date('MMM D, YYYY')}} · {{title}}"
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: "Hidden (drafts)", field: draft, pattern: true }
+      - { label: "Booking closed", field: registration_open, pattern: false }
+    view_groups:
+      - { label: Year, field: date, pattern: '\d{4}' }
     fields:
-      - { label: Title, name: title, widget: string }
+      - { label: Event title, name: title, widget: string, hint: "Shown everywhere the event appears. A short subtitle after a colon works well, e.g. The Spring Reset: Move, Learn & Connect." }
       - { label: Date, name: date, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
-      - { label: Time, name: time, widget: string, required: false, hint: "e.g. 11 AM – 3 PM" }
-      - { label: City (shown publicly), name: location, widget: string, required: false, hint: "e.g. Menifee, CA" }
-      - { label: Full address (only sent in confirmation emails), name: address, widget: string, required: false }
-      - { label: Short description, name: summary, widget: text }
-      - { label: Photo or flyer, name: image, widget: image, required: false }
-      - { label: Booking open, name: registration_open, widget: boolean, default: true, hint: "Turn off to show the event without taking bookings yet." }
-      - { label: Total spots for the event (optional), name: capacity, widget: number, value_type: int, min: 0, required: false, hint: "Leave empty for no limit. When all spots are taken the event shows Sold out." }
+      - { label: Time, name: time, widget: string, required: false, hint: "Written the way guests should read it, e.g. 10 AM – 2 PM" }
+      - { label: City (shown publicly), name: location, widget: string, required: false, hint: "e.g. Temecula, CA. The full address goes in the next field." }
+      - { label: Full address (private), name: address, widget: string, required: false, hint: "Only sent to guests in their confirmation and reminder emails. Never shown on the website." }
+      - { label: Short description, name: summary, widget: text, hint: "One or two sentences. Shown on the event page, the calendar and in search results." }
+      - { label: Photo or flyer, name: image, widget: image, required: false, hint: "JPG or PNG under 2 MB. A landscape or square photo looks best." }
+      - { label: Booking open, name: registration_open, widget: boolean, default: true, hint: "Turn off to show the event with \"Opening soon\" before tickets go on sale." }
+      - { label: Total spots for the event, name: capacity, widget: number, value_type: int, min: 0, required: false, hint: "Optional. Leave empty for no limit. When every spot is taken the event shows Sold out by itself." }
       - label: What's included
         name: includes
+        label_singular: item
         widget: list
+        collapsed: false
         required: false
+        hint: "Short bullet points, e.g. Guided yoga flow, Vendor market, Lunch."
         field: { label: Item, name: item, widget: string }
       - { label: Dress code, name: dress_code, widget: text, required: false }
       - { label: What to bring, name: what_to_bring, widget: text, required: false }
       - label: Ticket passes
         name: passes
+        label_singular: pass
         widget: list
         summary: "{{fields.name}} · ${{fields.price}}"
+        hint: "Add one pass per ticket type. Price 0 makes a pass free."
         fields:
-          - { label: Pass name, name: name, widget: string }
-          - { label: Price (USD, 0 = free), name: price, widget: number, value_type: float, min: 0 }
-          - { label: Description, name: description, widget: text }
-          - { label: Spots for this pass (optional), name: capacity, widget: number, value_type: int, min: 0, required: false, hint: "e.g. 25 VIP mats. Leave empty for no limit." }
-          - { label: Highlight this pass, name: featured, widget: boolean, default: false }
-      - { label: Vendor group chat link (WhatsApp or GroupMe), name: vendor_chat_link, widget: string, required: false, hint: "Only shown in the Vendor hub after the vendor passcode is entered." }
-      - { label: Vendor notes (load-in time, setup, parking), name: vendor_info, widget: text, required: false }
-      - { label: Hide (draft), name: draft, widget: boolean, default: false }
-      - { label: Details / recap, name: body, widget: markdown, required: false }
+          - { label: Pass name, name: name, widget: string, hint: "e.g. General Admission, VIP" }
+          - { label: Price (USD), name: price, widget: number, value_type: float, min: 0, default: 0 }
+          - { label: What this pass includes, name: description, widget: text }
+          - { label: Spots for this pass, name: capacity, widget: number, value_type: int, min: 0, required: false, hint: "Optional, e.g. 25 VIP mats. Leave empty for no limit." }
+          - { label: Highlight this pass, name: featured, widget: boolean, default: false, hint: "Gives the pass a gold outline, good for VIP." }
+      - label: Vendor group chat link (private)
+        name: vendor_chat_link
+        widget: string
+        required: false
+        pattern: ['^$|^https?://', 'Paste the full invite link, starting with https://']
+        hint: "WhatsApp or GroupMe invite link. Only shown in the Vendor hub after the vendor passcode is entered."
+      - { label: Vendor notes (private), name: vendor_info, widget: text, required: false, hint: "Load-in time, setup, parking. Only shown in the Vendor hub." }
+      - { label: Hide this event (draft), name: draft, widget: boolean, default: false, hint: "Turn on to keep the event off the website while you work on it." }
+      - { label: More details or recap, name: body, widget: markdown, required: false, hint: "Optional longer text. After the event, this is a nice place for a short recap." }
 
   - name: gallery
-    label: Gallery (photo albums)
+    label: Gallery
     label_singular: Album
+    description: "Photo albums from past events. Each album gets its own page, and the newest photos appear on the home page."
     folder: src/gallery
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{date | date('MMM D, YYYY')}} · {{title}}"
+    sortable_fields: [date, title]
     fields:
       - { label: Album title, name: title, widget: string }
       - { label: Date, name: date, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
@@ -73,21 +92,44 @@ collections:
         value_field: "{{slug}}"
         display_fields: [title]
         required: false
-        hint: "Links the album to its event page."
+        hint: "Pick the event these photos are from. The album then shows on that event's page too."
       - { label: Short description, name: summary, widget: text, required: false }
-      - { label: Cover photo, name: cover, widget: image, required: false }
+      - { label: Cover photo, name: cover, widget: image, required: false, hint: "Shown on the Gallery page. If empty, the first photo is used." }
       - label: Photos
         name: photos
+        label_singular: photo
         widget: list
         summary: "{{fields.caption}}"
+        hint: "Add photos in the order you want them shown. JPG or PNG under 2 MB each."
         fields:
           - { label: Photo, name: image, widget: image }
           - { label: Caption, name: caption, widget: string, required: false }
-      - { label: Hide (draft), name: draft, widget: boolean, default: false }
+      - { label: Hide this album (draft), name: draft, widget: boolean, default: false }
+
+  - name: updates
+    label: Updates
+    label_singular: Update
+    description: "News and blog posts. The three newest show on the home page."
+    folder: src/updates
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{date | date('MMM D, YYYY')}} · {{title}}"
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: "Hidden (drafts)", field: draft, pattern: true }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Publish date, name: date, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
+      - { label: Pillar, name: pillar, widget: select, options: [Wellness, Community, Financial Education, Real Estate & Investing], required: false }
+      - { label: Short description, name: summary, widget: text, hint: "One or two sentences shown on the post card." }
+      - { label: Cover image, name: image, widget: image, required: false, hint: "A wide (landscape) photo looks best." }
+      - { label: Hide this post (draft), name: draft, widget: boolean, default: false }
+      - { label: Post, name: body, widget: markdown }
 
   - name: courses
     label: Courses
     label_singular: Course
+    description: "Online or multi-week courses. While a course has no payment link it shows a Join the waitlist button."
     folder: src/courses
     create: true
     slug: "{{slug}}"
@@ -95,49 +137,54 @@ collections:
       - { label: Title, name: title, widget: string }
       - { label: Pillar, name: pillar, widget: select, options: [Wellness, Community, Financial Education, Real Estate & Investing] }
       - { label: Length, name: duration, widget: string, required: false, hint: "e.g. 4 weeks" }
-      - { label: Price (USD, 0 = free), name: price, widget: number, value_type: float, min: 0 }
+      - { label: Price (USD), name: price, widget: number, value_type: float, min: 0, hint: "0 makes it free." }
       - { label: Short description, name: summary, widget: text }
       - { label: Image, name: image, widget: image, required: false }
       - { label: Stripe payment link, name: stripe_link, widget: string, required: false, hint: "Leave empty to show a Join the waitlist button." }
-      - { label: Hide (draft), name: draft, widget: boolean, default: false }
+      - { label: Hide this course (draft), name: draft, widget: boolean, default: false }
       - { label: Course details, name: body, widget: markdown, required: false }
-
-  - name: updates
-    label: Updates (news & blog)
-    label_singular: Update
-    folder: src/updates
-    create: true
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
-    sortable_fields: [date, title]
-    fields:
-      - { label: Title, name: title, widget: string }
-      - { label: Publish date, name: date, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
-      - { label: Pillar, name: pillar, widget: select, options: [Wellness, Community, Financial Education, Real Estate & Investing], required: false }
-      - { label: Short description, name: summary, widget: text }
-      - { label: Cover image, name: image, widget: image, required: false }
-      - { label: Hide (draft), name: draft, widget: boolean, default: false }
-      - { label: Post, name: body, widget: markdown }
 
   - name: settings
     label: Site settings
-    editor: { preview: false }
+    description: "Your contact details, social media, announcement bar, home page and About page."
     files:
-      - label: Contact & links
+      - label: Contact, social media & announcement
         name: site
         file: src/_data/site.json
         fields:
+          - label: Announcement bar
+            name: announcement
+            widget: object
+            collapsed: false
+            hint: "A thin olive bar across the top of every page, for news like \"Spring Reset tickets are on sale\"."
+            fields:
+              - { label: Show the announcement bar, name: show, widget: boolean, default: false }
+              - { label: Message, name: text, widget: string, required: false, hint: "Keep it short, about 10 words." }
+              - { label: Link text, name: link_label, widget: string, required: false, hint: "e.g. Get tickets" }
+              - { label: Link, name: link, widget: string, required: false, hint: "A page on your site like /book/, or a full web address." }
+          - label: Social media accounts
+            name: socials
+            label_singular: account
+            widget: list
+            required: false
+            summary: "{{fields.platform}}"
+            hint: "Each account shows as an icon in the footer and on the Contact page. Drag to change the order."
+            fields:
+              - { label: Platform, name: platform, widget: select, options: [Instagram, Facebook, TikTok, YouTube, LinkedIn, X, Threads, Pinterest, Spotify, Apple Podcasts, Snapchat, Website] }
+              - label: Profile link
+                name: url
+                widget: string
+                pattern: ['^https?://', 'Paste the full link, starting with https://']
+                hint: "Open your profile in a browser and copy the address, e.g. https://www.instagram.com/thehealthwealthcollective/"
+              - { label: Hide for now, name: hidden, widget: boolean, default: false, required: false }
           - { label: Business name, name: name, widget: string }
           - { label: Tagline, name: tagline, widget: string }
-          - { label: Site description (Google), name: description, widget: text }
-          - { label: Website address, name: url, widget: string }
-          - { label: Email, name: email, widget: string }
-          - { label: Phone, name: phone, widget: string, required: false }
+          - { label: Email, name: email, widget: string, hint: "Shown on the site and used as the reply-to address on emails." }
+          - { label: Phone, name: phone, widget: string, required: false, hint: "Optional. Leave empty to keep it off the website." }
           - { label: Region, name: region, widget: string }
-          - { label: Instagram link, name: instagram, widget: string, required: false }
-          - { label: Facebook link, name: facebook, widget: string, required: false }
-          - { label: TikTok link, name: tiktok, widget: string, required: false }
-          - { label: YouTube link, name: youtube, widget: string, required: false }
-          - { label: Discovery call link (Calendly or Cal.com), name: booking_url, widget: string, required: false, hint: "Paste your scheduling link. The /call page embeds it." }
+          - { label: Site description (Google), name: description, widget: text, hint: "One sentence that Google shows under your site's name." }
+          - { label: Website address, name: url, widget: string, hint: "Used in emails. Only change this if the domain changes." }
+          - { label: Discovery call link (Calendly), name: booking_url, widget: string, required: false, hint: "Your Calendly link. The Book a call page shows it." }
           - { label: Discovery call note, name: booking_note, widget: string, required: false }
           - { label: Newsletter blurb (footer), name: newsletter_blurb, widget: string, required: false }
           - { label: Extra note in confirmation emails, name: confirmation_note, widget: text, required: false, hint: "e.g. Please arrive 10–15 minutes early to check in." }
@@ -145,7 +192,7 @@ collections:
         name: home
         file: src/_data/home.json
         fields:
-          - { label: Hero text, name: hero_intro, widget: text }
+          - { label: Welcome text (under the logo), name: hero_intro, widget: text }
           - { label: Main button, name: hero_primary_label, widget: string }
           - { label: Second button, name: hero_secondary_label, widget: string }
           - { label: Pillars heading, name: pillars_title, widget: string }
@@ -154,12 +201,13 @@ collections:
             name: pillars
             widget: list
             allow_add: false
+            summary: "{{fields.title}}"
             fields:
-              - { label: Icon, name: icon, widget: select, options: [wellness, community, finance, realestate] }
+              - { label: Icon, name: icon, widget: select, options: [{ label: Wellness (leaves), value: wellness }, { label: Community (people), value: community }, { label: Finance (coins), value: finance }, { label: Real estate (house), value: realestate }] }
               - { label: Title, name: title, widget: string }
               - { label: Text, name: text, widget: text }
-          - { label: Booking heading, name: book_title, widget: string }
-          - { label: Booking text, name: book_text, widget: text }
+          - { label: Discovery call heading, name: book_title, widget: string }
+          - { label: Discovery call text, name: book_text, widget: text }
       - label: About page
         name: about
         file: src/_data/about.json
@@ -169,15 +217,19 @@ collections:
           - { label: Founder story, name: story, widget: text }
           - label: Founders
             name: founders
+            label_singular: founder
             widget: list
+            summary: "{{fields.name}}"
             fields:
               - { label: Name, name: name, widget: string }
-              - { label: Role, name: role, widget: string }
-              - { label: Photo, name: photo, widget: image, required: false }
+              - { label: Role, name: role, widget: string, hint: "e.g. Co-founder · Wellness" }
+              - { label: Photo, name: photo, widget: image, required: false, hint: "A portrait (taller than wide) looks best." }
               - { label: Bio, name: bio, widget: text }
           - label: Values
             name: values
+            label_singular: value
             widget: list
+            summary: "{{fields.title}}"
             fields:
               - { label: Title, name: title, widget: string }
               - { label: Text, name: text, widget: text }

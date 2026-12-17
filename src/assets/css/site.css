@@ -233,3 +233,11 @@ footer a{display:block;text-decoration:none;padding:4px 0;overflow-wrap:anywhere
 .avail-note{margin:-6px 0 0;color:#8a3b22;font-size:14px}
 .so{font-style:normal;color:#8a3b22;font-size:13px}.few{font-style:normal;color:var(--bronze);font-size:13px}
 .pass .sold{font-size:14px;color:#8a3b22}
+
+/* social icons + announcement bar */
+.social{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 10px}
+footer .social a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--line);color:var(--bronze);background:var(--ivory);transition:background .2s,color .2s,border-color .2s}
+footer .social a:hover{background:var(--gold);border-color:var(--gold);color:var(--ivory)}
+.social-line{display:inline-flex;align-items:center;gap:10px}.social-line svg{color:var(--bronze)}
+.announce{background:var(--olive);color:var(--ivory);text-align:center;font-size:14px;letter-spacing:.02em;padding:10px max(5vw,18px)}
+.announce a{color:var(--gold-light);text-decoration:underline;text-underline-offset:3px;margin-left:6px;white-space:nowrap}

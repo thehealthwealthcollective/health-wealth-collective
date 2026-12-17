@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import * as si from "simple-icons";
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/assets");
@@ -47,11 +48,27 @@ export default function (eleventyConfig) {
       registration_open: e.data.registration_open !== false,
       passes: (e.data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, description: p.description || "", limited: Number(p.capacity) > 0 })),
     })));
+  // Social media links: platform icons come from Simple Icons (CC0). LinkedIn and personal sites use a plain globe icon.
+  const ICONS = { Instagram: si.siInstagram, Facebook: si.siFacebook, TikTok: si.siTiktok, YouTube: si.siYoutube, X: si.siX, Threads: si.siThreads, Pinterest: si.siPinterest, Spotify: si.siSpotify, "Apple Podcasts": si.siApplepodcasts, Snapchat: si.siSnapchat };
+  const LINK_ICON = '<g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></g>';
+  const socialList = (site) => (site.socials || []).filter((s) => s && s.url && !s.hidden);
+  eleventyConfig.addFilter("socials", (site) => socialList(site));
+  eleventyConfig.addFilter("socialUrl", (site, platform) => (socialList(site).find((s) => s.platform === platform) || {}).url || "");
+  eleventyConfig.addFilter("socialIcon", (platform) => {
+    const ic = ICONS[platform];
+    return `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="currentColor">${ic ? `<path d="${ic.path}"/>` : LINK_ICON}</svg>`;
+  });
   eleventyConfig.addGlobalData("preview", preview);
   eleventyConfig.addShortcode("year", () => String(new Date().getFullYear()));
 
   // After each build, write private data the serverless functions need (never published to the site).
-  eleventyConfig.on("eleventy.after", () => {
+  eleventyConfig.on("eleventy.after", ({ dir, directories }) => {
+    // Social icons for the dashboard's live preview of Contact & links
+    const icons = Object.fromEntries(["Instagram", "Facebook", "TikTok", "YouTube", "X", "Threads", "Pinterest", "Spotify", "Apple Podcasts", "Snapchat", "LinkedIn", "Website"].map((p) => [p, eleventyConfig.getFilter("socialIcon")(p)]));
+    const outDir = (directories && directories.output) || dir.output;
+    fs.mkdirSync(path.join(outDir, "admin"), { recursive: true });
+    fs.writeFileSync(path.join(outDir, "admin", "social-icons.js"), "window.HWC_ICONS=" + JSON.stringify(icons) + ";\n");
+
     const out = path.resolve("netlify/functions/_data");
     fs.mkdirSync(out, { recursive: true });
     const site = JSON.parse(fs.readFileSync("src/_data/site.json", "utf8"));

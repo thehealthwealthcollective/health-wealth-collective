@@ -1,0 +1,122 @@
+/* The Health & Wealth Collective: dashboard theme (Built by Yoma)
+   Restyles Decap CMS in the site's colors. It targets Decap's named parts ([class*="-Name"]),
+   so a Decap update can occasionally rename one; anything unstyled just falls back to Decap's default look. */
+:root{
+  --hwc-cream:#F4ECDF;--hwc-ivory:#FBF6EE;--hwc-sand:#E9DCC6;--hwc-line:#DFD0B8;
+  --hwc-gold:#B48A45;--hwc-gold-dark:#9A743A;--hwc-gold-light:#E2C47E;--hwc-bronze:#8A6A3C;
+  --hwc-olive:#4F5634;--hwc-sage:#8D9467;--hwc-ink:#3D3227;--hwc-soft:#6F604F;--hwc-danger:#A4543F;
+  --hwc-serif:"Cormorant Garamond",Georgia,serif;--hwc-sans:Jost,"Helvetica Neue",Arial,sans-serif;
+}
+
+/* ---------- base ---------- */
+html,body{background:var(--hwc-cream)!important;color:var(--hwc-ink)}
+body,button,input,textarea,select{font-family:var(--hwc-sans)!important}
+[class*="-AppMainContainer"]{background:transparent}
+::selection{background:var(--hwc-gold-light)}
+a{color:var(--hwc-bronze)}
+
+/* ---------- login ---------- */
+[class*="-StyledAuthenticationPage"]{background:radial-gradient(1200px 600px at 50% 0%,var(--hwc-ivory),var(--hwc-cream))!important}
+[class*="-StyledAuthenticationPage"] img{filter:drop-shadow(0 14px 30px rgba(61,50,39,.18))}
+[class*="-LoginButton"]{background:var(--hwc-gold)!important;color:#fff!important;border-radius:999px!important;padding:0 28px!important;height:44px!important;font-size:15px!important;letter-spacing:.04em;box-shadow:0 10px 24px rgba(180,138,69,.28)!important}
+[class*="-LoginButton"]:hover{background:var(--hwc-gold-dark)!important}
+[class*="-GoBackButtonStyle"]{color:var(--hwc-soft)!important}
+[class*="-NetlifyCreditIcon"],[class*="-DecapLogoIcon"]{opacity:.35}
+
+/* ---------- top bar ---------- */
+[class*="-AppHeader"]:not([class*="-AppHeader"] *){background:var(--hwc-ivory)!important;box-shadow:none!important;border-bottom:1px solid var(--hwc-line)}
+[class*="-AppHeaderNavLink"]{color:var(--hwc-soft)!important}
+[class*="-AppHeaderNavLink"].header-link-active,[class*="-AppHeaderNavLink"]:hover{color:var(--hwc-bronze)!important}
+[class*="-AppHeaderNavLink"].header-link-active svg path,[class*="-AppHeaderNavLink"]:hover svg path{fill:var(--hwc-gold)!important}
+[class*="-AppHeaderQuickNewButton"],[class*="-AppHeaderActions"] [class*="-StyledDropdownButton"]{background:var(--hwc-olive)!important;color:var(--hwc-ivory)!important;border-radius:999px!important;padding:0 18px!important}
+[class*="-AppHeaderSiteLink"],[class*="-AppHeaderTestRepoIndicator"]{color:var(--hwc-soft)!important}
+[class*="-AppHeaderSiteLink"]:hover{color:var(--hwc-bronze)!important}
+
+/* ---------- left menu ---------- */
+[class*="-SidebarContainer"]{background:var(--hwc-ivory)!important;border:1px solid var(--hwc-line);box-shadow:0 8px 28px rgba(61,50,39,.06)!important;border-radius:16px!important;overflow:hidden}
+[class*="-SidebarHeading"]{font-family:var(--hwc-serif)!important;font-weight:600!important;font-size:26px!important;color:var(--hwc-ink)!important;letter-spacing:.01em}
+[class*="-SidebarNavLink"]{color:var(--hwc-soft)!important;border-left-color:transparent!important}
+[class*="-SidebarNavLink"] svg path{fill:var(--hwc-sage)!important}
+[class*="-SidebarNavLink"]:hover,[class*="-SidebarNavLink"].sidebar-active{background:var(--hwc-sand)!important;color:var(--hwc-ink)!important;border-left-color:var(--hwc-gold)!important}
+[class*="-SidebarNavLink"].sidebar-active svg path,[class*="-SidebarNavLink"]:hover svg path{fill:var(--hwc-gold)!important}
+[class*="-SearchContainer"]{background:var(--hwc-cream)!important;border-radius:999px!important}
+[class*="-SearchInput"]{background:transparent!important;color:var(--hwc-ink)!important}
+
+/* ---------- collection page ---------- */
+[class*="-CollectionTopContainer"]{background:var(--hwc-ivory)!important;border:1px solid var(--hwc-line);box-shadow:0 8px 28px rgba(61,50,39,.06)!important;border-radius:16px!important}
+[class*="-CollectionTopHeading"]{font-family:var(--hwc-serif)!important;font-weight:600!important;font-size:34px!important;color:var(--hwc-ink)!important;letter-spacing:.01em}
+[class*="-CollectionTopDescription"]{color:var(--hwc-soft)!important;font-size:15px!important;line-height:1.55!important}
+[class*="-CollectionTopNewButton"]{background:var(--hwc-gold)!important;color:#fff!important;border-radius:999px!important;box-shadow:0 8px 20px rgba(180,138,69,.25)!important;padding:0 22px!important}
+[class*="-CollectionTopNewButton"]:hover{background:var(--hwc-gold-dark)!important}
+[class*="-ViewControls"]{color:var(--hwc-soft)!important}
+[class*="-ViewControlsButton"] svg path{fill:var(--hwc-sage)!important}
+[class*="-ViewControlsButton"][class*="-active"] svg path,[class*="-ViewControlsButton"]:hover svg path{fill:var(--hwc-gold)!important}
+[class*="-ListCard"]:not([class*="-ListCard"] *),[class*="-GridCard"]:not([class*="-GridCard"] *){background:var(--hwc-ivory)!important;border:1px solid var(--hwc-line)!important;box-shadow:none!important;border-radius:14px!important;transition:border-color .15s,transform .15s}
+[class*="-ListCard"]:hover,[class*="-GridCard"]:hover{border-color:var(--hwc-gold)!important}
+[class*="-ListCardTitle"],[class*="-CardHeading"]{font-family:var(--hwc-serif)!important;font-weight:600!important;font-size:21px!important;color:var(--hwc-ink)!important}
+[class*="-CollectionLabel"]{color:var(--hwc-bronze)!important}
+[class*="-PaginationMessage"],[class*="-NoEntriesMessage"]{color:var(--hwc-soft)!important}
+
+/* ---------- editor ---------- */
+[class*="-EditorContainer"],[class*="-StyledSplitPane"]{background:var(--hwc-cream)!important}
+[class*="-ControlPaneContainer"]{background:var(--hwc-cream)!important;color:var(--hwc-ink)}
+[class*="-PreviewPaneContainer"]{background:var(--hwc-ivory)!important}
+[class*="-ToolbarContainer"]{background:var(--hwc-ivory)!important;box-shadow:none!important;border-bottom:1px solid var(--hwc-line)}
+[class*="-ToolbarSectionBackLink"],[class*="-BackCollection"]{color:var(--hwc-ink)!important}
+[class*="-BackArrow"]{color:var(--hwc-gold)!important}
+[class*="-BackStatus"]{color:var(--hwc-olive)!important}
+[class*="-ToolbarButton"],[class*="-StyledToolbarButton"],[class*="-PublishButton"],[class*="-StatusButton"]{border-radius:999px!important}
+[class*="-ToolbarSubSectionFirst"] [class*="-StyledDropdownButton"],[class*="-PublishButton"],[class*="-PublishedToolbarButton"]{background:var(--hwc-gold)!important;color:#fff!important}
+[class*="-ToolbarSubSectionFirst"] [class*="-StyledDropdownButton"]:hover,[class*="-PublishButton"]:hover{background:var(--hwc-gold-dark)!important}
+[class*="-DeleteButton"],[class*="-ToolbarButton"][class*="-delete"]{background:transparent!important;color:var(--hwc-danger)!important;border:1px solid rgba(164,84,63,.35)!important}
+[class*="-PreviewLink"]{color:var(--hwc-bronze)!important}
+[class*="-EditorControlBar"]{background:transparent!important}
+/* fields */
+[class*="-ControlContainer"]{margin-bottom:26px!important}
+[class*="-FieldLabel"]{background:transparent!important;color:var(--hwc-bronze)!important;border:0!important;padding:0 2px 8px!important;font:500 12px/1 var(--hwc-sans)!important;letter-spacing:.12em!important;text-transform:uppercase}
+[class*="-ControlContainer"]:focus-within [class*="-FieldLabel"]{color:var(--hwc-gold)!important}
+[class*="-ControlContainer"] input:not([type=checkbox]):not([type=file]),[class*="-ControlContainer"] textarea,[class*="-ControlContainer"] select,
+[class*="-TextControl"],[class*="-StringControl"],[class*="-DateTimeControl"],[class*="-InputContainer"],[class*="-ListControl"] > div,[class*="-NestedObjectLabel"]{
+  background:var(--hwc-ivory)!important;border-color:var(--hwc-line)!important;border-radius:12px!important;color:var(--hwc-ink)!important}
+[class*="-ControlContainer"] input:focus,[class*="-ControlContainer"] textarea:focus,[class*="-ControlContainer"]:focus-within [class*="-InputContainer"]{border-color:var(--hwc-gold)!important;box-shadow:0 0 0 3px rgba(180,138,69,.15)!important;outline:none}
+[class*="-ControlHint"]{color:var(--hwc-soft)!important;font-size:13px!important;font-style:italic;margin-top:6px!important}
+[class*="-ToggleBackground"]{background:var(--hwc-line)!important}
+[class*="-ToggleContainer"][aria-checked="true"] [class*="-ToggleBackground"]{background:var(--hwc-olive)!important}
+[class*="-ToggleHandle"]{background:#fff!important;box-shadow:0 1px 3px rgba(61,50,39,.3)!important}
+[class*="-FileWidgetButton"],[class*="-AddButton"],[class*="-ExpandButton"] + button,[class*="-TopBarButton"]{background:var(--hwc-sand)!important;color:var(--hwc-bronze)!important;border-radius:999px!important}
+[class*="-FileWidgetButton"]:hover,[class*="-AddButton"]:hover{background:var(--hwc-gold)!important;color:#fff!important}
+[class*="-TopBar"]:not([class*="-TopBarButton"]):not([class*="-TopBarContainer"]){background:var(--hwc-sand)!important;border-color:var(--hwc-line)!important}
+[class*="-ListItem"]{border-color:var(--hwc-line)!important}
+
+/* ---------- media library ---------- */
+[class*="-StyledModal"]{background:var(--hwc-ivory)!important;border-radius:18px!important}
+[class*="-LibraryTitle"]{font-family:var(--hwc-serif)!important;font-weight:600!important;color:var(--hwc-ink)!important}
+[class*="-StyledButtonPrimary"]{background:var(--hwc-gold)!important;color:#fff!important;border-radius:999px!important}
+[class*="-StyledButtonSecondary"]{background:var(--hwc-sand)!important;color:var(--hwc-bronze)!important;border-radius:999px!important}
+
+/* ---------- small screens ---------- */
+@media (max-width: 799px){[class*="-SidebarHeading"]{font-size:22px!important}[class*="-CollectionTopHeading"]{font-size:28px!important}}
+
+/* ---------- details ---------- */
+[class*="-FieldLabel"]::after,[class*="-FieldLabel"]::before{display:none!important}
+[class*="-ControlTopbar"]{align-items:flex-end}
+[class*="-ControlContainer"] > div:not([class*="-ControlTopbar"]):not([class*="-ControlHint"]):not([class*="-ControlErrorsList"]){border-color:var(--hwc-line)!important;border-radius:12px!important}
+[class*="-ControlContainer"] > div:not([class*="-ControlTopbar"]):not([class*="-ControlHint"]):not([class*="-ControlErrorsList"]){background:var(--hwc-ivory)!important}
+[class*="-TopBarContainer"]{background:var(--hwc-sand)!important;color:var(--hwc-ink)!important}
+[class*="-TopBarContainer"] svg path{fill:var(--hwc-bronze)!important}
+[class*="-PublishedButton"],[class*="-PublishedToolbarButton"]{background:var(--hwc-sand)!important;color:var(--hwc-olive)!important}
+[class*="-AvatarPlaceholderIcon"]{background:var(--hwc-sand)!important;color:var(--hwc-bronze)!important}
+[class*="-ControlContainer"]:focus-within > div:not([class*="-ControlTopbar"]):not([class*="-ControlHint"]){border-color:var(--hwc-gold)!important}
+[class*="-DateTimeControl"] button,[class*="-ControlContainer"] button[class*="-StyledButton"]{background:var(--hwc-sand)!important;color:var(--hwc-bronze)!important;border-radius:999px!important;padding:4px 12px!important}
+.Resizer.vertical:before{background-color:var(--hwc-line)!important}
+.Resizer.vertical:hover:before,.Resizer.vertical:active:before{background-color:var(--hwc-gold)!important}
+[class*="-EditorToggle"]{background:var(--hwc-ivory)!important;color:var(--hwc-gold)!important;border:1px solid var(--hwc-line)!important;box-shadow:0 4px 14px rgba(61,50,39,.12)!important}
+[class*="-EditorToggle"] svg path{fill:var(--hwc-gold)!important}
+[class*="-PreviewButtonContainer"],[class*="-PreviewButtonContainer"] a{color:var(--hwc-bronze)!important}
+[class*="-PreviewButtonContainer"] svg path{fill:var(--hwc-gold)!important}
+[class*="-ToolbarToggleLabel"]{color:var(--hwc-olive)!important}
+[class*="-AppHeaderQuickNewButton"],[class*="-AppHeaderActions"] [class*="-StyledDropdownButton"]{gap:6px}
+[class*="-AppHeaderActions"] [class*="-StyledDropdownButton"]:after{border-top-color:var(--hwc-ivory)!important;margin-left:8px!important}
+[class*="-ControlErrorsList"]{color:var(--hwc-danger)!important}
+[class*="-ListItem"] > div:not([class*="-StyledListItemTopBar"]):not([class*="-TopBar"]){background:var(--hwc-ivory)!important;border-color:var(--hwc-line)!important}
+[class*="-ListItem"] > div:not([class*="-TopBar"]){border-radius:0 0 10px 10px}

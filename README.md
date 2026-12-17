@@ -94,3 +94,14 @@ Content: `src/events`, `src/gallery`, `src/updates`, `src/courses` (Markdown) an
 ## Public repository note
 
 The GitHub repository is public (Netlify's free plan allows only one contributor on private repositories). Nothing secret is stored in the code: all keys, passwords and the vendor passcode live in Netlify's environment variables, and the Google Sheets secret lives only in the Apps Script copy inside her Google account. Never put a password or key in a file in this repository or in a dashboard field.
+
+## Dashboard look and previews
+
+- `src/admin/admin.css` restyles the dashboard in the brand colors. It targets Decap's named parts (`[class*="-Name"]`), so after a major Decap update, glance at /admin and touch up any part that has gone back to Decap's default gray and blue.
+- `src/admin/preview.js` draws the live previews with the site's own stylesheet and markup (events, updates, albums, courses, home, About, and Contact & links). Private event fields show in a dashed "Only you see this" box.
+- `social-icons.js` is generated at build time from Simple Icons (CC0) for the Contact & links preview.
+
+## Social media and announcement bar
+
+- Social accounts live in `site.json` → `socials` (platform + url). They show as icons in the footer and on the Contact page. LinkedIn and "Website" use a plain globe icon (Simple Icons doesn't include LinkedIn).
+- `site.json` → `announcement` shows an olive bar across the top of every page when `show` is on.

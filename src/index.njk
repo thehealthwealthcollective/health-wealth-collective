@@ -2,7 +2,7 @@
 layout: base.njk
 title: The Health & Wealth Collective
 ---
-{%- from "macros.njk" import icon, xpRow, postCard, courseCard, testimonialsBand -%}
+{%- from "macros.njk" import icon, xpRow, postCard, courseCard, testimonialsBand, vendorCard -%}
 <header class="hero"><div class="wrap">
   <div class="arch l">{% include "art-still.njk" %}</div>
   <div class="mid center">
@@ -22,6 +22,13 @@ title: The Health & Wealth Collective
 </div></section>
 
 {{ testimonialsBand(testimonials) }}
+
+{% set fv = collections.spotlights | featured %}{% if fv.length %}
+<section class="band"><div class="wrap">
+  <div class="head"><div><div class="eyebrow">Meet the makers</div><h2>Vendors we love</h2></div><a class="btn ghost" href="/vendors/meet/">Meet all our vendors</a></div>
+  <div class="vgrid">{% for v in fv | limit(4) %}{{ vendorCard(v) }}{% endfor %}</div>
+</div></section>
+{% endif %}
 
 <section class="band"><div class="wrap">
   <div class="head"><div><div class="eyebrow">Gather with us</div><h2>Upcoming events</h2></div><a class="btn ghost" href="/events/">View calendar</a></div>

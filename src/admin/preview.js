@@ -240,6 +240,45 @@
   CMS.registerPreviewTemplate("policies", PolicyPreview);
   CMS.registerPreviewTemplate("faq", FaqPreview);
   CMS.registerPreviewTemplate("testimonials", QuotesPreview);
+
+  // ---------- Vendor spotlight ----------
+  var SpotlightPreview = createClass({
+    render: function () {
+      var e = this.props.entry, p = this.props, src = asset(p, d(e, "photo")), title = d(e, "title") || "Business name";
+      var ig = d(e, "instagram") || "", web = d(e, "website") || "";
+      var handle = (ig.match(/instagram\.com\/([^/?#]+)/i) || [])[1];
+      return h("div", null, bar("Vendor card", d(e, "featured") ? "Featured on the home page" : null),
+        h("section", { className: "band" }, h("div", { className: "wrap" },
+          h("div", { className: "vgrid", style: { maxWidth: "340px", margin: "0 auto" } },
+            h("article", { className: "vcard" },
+              h("div", { className: "vphoto" }, src ? h("img", { src: src, alt: "" }) : h("span", null, title.charAt(0))),
+              d(e, "category") ? h("div", { className: "tag" }, d(e, "category")) : null,
+              h("h3", null, title), d(e, "owner") ? h("div", { className: "vowner" }, d(e, "owner")) : null,
+              d(e, "bio") ? h("p", null, d(e, "bio")) : null,
+              ig || web ? h("div", { className: "vlinks" },
+                ig ? h("a", { href: "#", dangerouslySetInnerHTML: { __html: ((window.HWC_ICONS || {}).Instagram || "") + (handle ? "@" + handle : "Instagram") } }) : null,
+                web ? h("a", { href: "#", dangerouslySetInnerHTML: { __html: ((window.HWC_ICONS || {}).Website || "") + "Website" } }) : null) : null)),
+          h("p", { className: "pv-empty", style: { textAlign: "center", marginTop: "28px" } }, "Shows on Meet our vendors, the Vendors page and the events you link it to."))));
+    },
+  });
+
+  // ---------- Custom page ----------
+  var PagePreview = createClass({
+    render: function () {
+      var e = this.props.entry, p = this.props, cover = asset(p, d(e, "cover")), photos = d(e, "photos") || [];
+      return h("div", null, bar("Page", d(e, "draft") ? "Hidden (draft): not on the website yet" : null),
+        h("header", { className: "phead" }, h("div", { className: "eyebrow", style: { justifyContent: "center" } }, d(e, "eyebrow") || "Move · Learn · Connect · Grow"),
+          h("h1", null, d(e, "title") || h("span", { className: "pv-empty" }, "Page title")), d(e, "intro") ? h("p", null, d(e, "intro")) : null),
+        h("section", { className: "band" }, h("div", { className: "wrap" },
+          cover ? h("div", { className: "thumb", style: { maxWidth: "960px", margin: "0 auto 44px", aspectRatio: "16/8" } }, h("img", { src: cover, alt: "" })) : null,
+          h("div", { className: "prose", style: { margin: "0 auto" } }, p.widgetFor("body")),
+          photos.length ? h("div", { className: "photos", style: { marginTop: "44px" } }, photos.map(function (ph, k) { return h("figure", { key: k, className: "photo static" }, h("img", { src: asset(p, ph.image), alt: "" }), ph.caption ? h("figcaption", null, ph.caption) : null); })) : null,
+          d(e, "button_label") ? h("p", { style: { textAlign: "center", marginTop: "44px" } }, h("span", { className: "btn" }, d(e, "button_label"))) : null)));
+    },
+  });
+
+  CMS.registerPreviewTemplate("spotlights", SpotlightPreview);
+  CMS.registerPreviewTemplate("pages", PagePreview);
   CMS.registerPreviewTemplate("events", EventPreview);
   CMS.registerPreviewTemplate("updates", PostPreview);
   CMS.registerPreviewTemplate("gallery", AlbumPreview);

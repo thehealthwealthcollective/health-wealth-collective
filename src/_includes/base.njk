@@ -27,7 +27,7 @@
 {% if site.announcement and site.announcement.show and site.announcement.text %}<div class="announce" role="note"><span>{{ site.announcement.text }}</span>{% if site.announcement.link %} <a href="{{ site.announcement.link }}">{{ site.announcement.link_label or "Learn more" }} →</a>{% endif %}</div>{% endif %}
 <nav class="nav" id="nav" aria-label="Main"><div class="in">
   <a class="brand" href="/"><img src="/assets/img/logo-160.webp" alt="" width="48" height="48">The Health &amp; Wealth Collective</a>
-  <div class="links">{% for n in nav %}<a href="{{ n[1] }}"{% if page.url and page.url.startsWith(n[1]) %} aria-current="page"{% endif %}>{{ n[0] }}</a>{% endfor %}</div>
+  <div class="links">{% for n in nav %}<a href="{{ n[1] }}"{% if page.url and page.url.startsWith(n[1]) %} aria-current="page"{% endif %}>{{ n[0] }}</a>{% endfor %}{% for cp in collections.customPages %}{% if cp.data.show_in_menu %}<a href="{{ cp.url }}"{% if page.url == cp.url %} aria-current="page"{% endif %}>{{ cp.data.menu_label or cp.data.title }}</a>{% endif %}{% endfor %}</div>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
   <a class="btn cta" href="/book/">Book next event</a>
 </div></nav>
@@ -46,7 +46,7 @@
 </div></section>
 <footer><div class="wrap">
   <div><img src="/assets/img/logo-400.webp" alt="{{ site.name }}" width="120" height="120"><div>{{ site.tagline }}</div></div>
-  <div><h4>Explore</h4><a href="/events/">Events calendar</a><a href="/book/">Book next event</a><a href="/gallery/">Gallery</a><a href="/updates/">Updates</a><a href="/courses/">Courses</a><a href="/vendors/">Vendors</a><a href="/call/">Book a discovery call</a></div>
+  <div><h4>Explore</h4><a href="/events/">Events calendar</a><a href="/book/">Book next event</a><a href="/gallery/">Gallery</a><a href="/updates/">Updates</a><a href="/courses/">Courses</a><a href="/vendors/">Vendors</a>{% if collections.spotlights.length %}<a href="/vendors/meet/">Meet our vendors</a>{% endif %}<a href="/call/">Book a discovery call</a>{% for cp in collections.customPages %}{% if cp.data.show_in_footer %}<a href="{{ cp.url }}">{{ cp.data.menu_label or cp.data.title }}</a>{% endif %}{% endfor %}</div>
   <div><h4>Connect</h4>
     {% set soc = site | socials %}{% if soc.length %}<div class="social">{% for s in soc %}<a href="{{ s.url }}" target="_blank" rel="noopener" aria-label="{{ s.platform }}" title="{{ s.platform }}">{{ s.platform | socialIcon | safe }}</a>{% endfor %}</div>{% endif %}
     <a href="mailto:{{ site.email }}">{{ site.email }}</a>

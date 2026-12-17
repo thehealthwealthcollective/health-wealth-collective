@@ -1,0 +1,16 @@
+---
+layout: page.njk
+title: Meet our vendors
+eyebrow: The makers behind the Collective
+intro: The local businesses, makers and instructors who bring our events to life. Support them, follow them, and say hi at the next event.
+permalink: /vendors/meet/
+---
+{%- from "macros.njk" import vendorCard %}
+<section class="band"><div class="wrap">
+  {% if collections.spotlights.length %}
+  <div class="vgrid">{% for v in collections.spotlights %}{{ vendorCard(v) }}{% endfor %}</div>
+  {% else %}
+  <div class="empty"><h3>Vendor spotlights are coming soon</h3><p>We're putting together profiles of the amazing businesses at our events.</p></div>
+  {% endif %}
+</div></section>
+<section class="band alt center"><div class="wrap"><div class="eyebrow">Partner with us</div><h2>Want to be featured here?</h2><p class="lead" style="margin:16px auto 26px">Join our vendor list and we'll reach out when booths open for the next event.</p><a class="btn" href="/vendors/">Join the vendor list</a></div></section>

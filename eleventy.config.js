@@ -20,6 +20,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection("past", (api) => api.getFilteredByGlob("src/events/*.md").filter((p) => live(p) && p.date < today()).sort(byDate).reverse());
   eleventyConfig.addCollection("courses", (api) => api.getFilteredByGlob("src/courses/*.md").filter(live));
   eleventyConfig.addCollection("posts", (api) => api.getFilteredByGlob("src/updates/*.md").filter(live).sort(byDate).reverse());
+  const byOrder = (a, b) => (Number(a.data.order) || 999) - (Number(b.data.order) || 999) || String(a.data.title).localeCompare(String(b.data.title));
+  eleventyConfig.addCollection("spotlights", (api) => api.getFilteredByGlob("src/vendor-spotlights/*.md").filter((p) => !p.data.draft).sort(byOrder));
+  eleventyConfig.addCollection("customPages", (api) => api.getFilteredByGlob("src/pages/*.md").filter((p) => !p.data.draft).sort(byOrder));
   eleventyConfig.addCollection("albums", (api) => api.getFilteredByGlob("src/gallery/*.md").filter(live).sort(byDate).reverse());
 
   const fmt = (o) => (d) => new Date(d).toLocaleDateString("en-US", { timeZone: "UTC", ...o });
@@ -62,6 +65,10 @@ export default function (eleventyConfig) {
   const esc = (t) => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   eleventyConfig.addFilter("md", (t) => esc(t).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|mailto:)[^)\s]+)\)/g, '<a href="$2">$1</a>').split(/\n{2,}/).map((p) => "<p>" + p.replace(/\n/g, "<br>") + "</p>").join(""));
   eleventyConfig.addFilter("visibleQuotes", (items) => (items || []).filter((x) => x && x.quote && !x.hidden));
+  // Vendor spotlights for one event (relation values may include the date prefix)
+  eleventyConfig.addFilter("spotlightsFor", (items, eventSlug) => (items || []).filter((v) => (v.data.events || []).some((e) => String(e).replace(/^\d{4}-\d{2}-\d{2}-/, "") === eventSlug)));
+  eleventyConfig.addFilter("featured", (items) => (items || []).filter((v) => v.data.featured));
+  eleventyConfig.addFilter("handle", (u) => { const m = String(u || "").match(/instagram\.com\/([^/?#]+)/i); return m ? "@" + m[1] : String(u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""); });
   eleventyConfig.addGlobalData("preview", preview);
   eleventyConfig.addShortcode("year", () => String(new Date().getFullYear()));
 

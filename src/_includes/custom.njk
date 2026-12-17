@@ -1,0 +1,10 @@
+---
+layout: base.njk
+---
+<header class="phead"><div class="eyebrow" style="justify-content:center">{{ eyebrow or site.tagline }}</div><h1>{{ title }}</h1>{% if intro %}<p>{{ intro }}</p>{% endif %}</header>
+<section class="band"><div class="wrap">
+  {% if cover %}<div class="thumb" style="max-width:960px;margin:0 auto 44px;aspect-ratio:16/8"><img src="{{ cover }}" alt=""></div>{% endif %}
+  {% if content | trim %}<div class="prose" style="margin:0 auto">{{ content | safe }}</div>{% endif %}
+  {% if photos and photos.length %}<div class="photos" style="margin-top:44px">{% for ph in photos %}<figure class="photo static"><img src="{{ ph.image }}" alt="{{ ph.caption or title }}" loading="lazy">{% if ph.caption %}<figcaption>{{ ph.caption }}</figcaption>{% endif %}</figure>{% endfor %}</div>{% endif %}
+  {% if button_label and button_link %}<p style="text-align:center;margin-top:44px"><a class="btn" href="{{ button_link }}">{{ button_label }}</a></p>{% endif %}
+</div></section>

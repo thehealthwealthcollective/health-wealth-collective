@@ -113,3 +113,8 @@ The GitHub repository is public (Netlify's free plan allows only one contributor
 - `src/_data/testimonials.json` shows a testimonials band on the home and Book pages once at least one is added (up to six).
 - `src/assets/img/share.jpg` (1200×630) is the default link preview image. Event pages use their own photo or flyer when one is set.
 - `/sitemap.xml` and `/robots.txt` are generated at build time. The sitemap is submitted in Google Search Console.
+
+## Vendor spotlights and custom pages
+
+- `src/vendor-spotlights/*.md` (dashboard: Vendor spotlights) are cards only, with no page of their own. They show on /vendors/meet/ (all), the Vendors page (first 3), the home page (featured, up to 4) and event pages (vendors linked to that event). Order by `order`, then by name.
+- `src/pages/*.md` (dashboard: Pages) are her own pages with layout `custom.njk`. The URL is `/<slug>/`, except slugs that match a built-in page (about, events, book…), which go to `/pages/<slug>/`, so a page can never break the site. `show_in_menu` and `show_in_footer` add a page to the navigation.

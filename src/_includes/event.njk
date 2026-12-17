@@ -35,7 +35,13 @@ layout: base.njk
   <div class="strip">{% for ph in a.data.photos | limit(4) %}<a href="{{ a.url }}"><img src="{{ ph.image }}" alt="{{ ph.caption or a.data.title }}" loading="lazy"></a>{% endfor %}</div>
   {% endif %}{% endfor %}
 </div></section>
-{%- from "macros.njk" import faqList %}
+{%- from "macros.njk" import faqList, vendorCard %}
+{% set ev = collections.spotlights | spotlightsFor(page.fileSlug) %}{% if ev.length %}
+<section class="band"><div class="wrap">
+  <div class="head"><div><div class="eyebrow">Shop &amp; connect</div><h2>Vendors at this event</h2></div><a class="btn ghost" href="/vendors/meet/">Meet all our vendors</a></div>
+  <div class="vgrid">{% for v in ev %}{{ vendorCard(v) }}{% endfor %}</div>
+</div></section>
+{% endif %}
 {% if faq.items.length and not past %}<section class="band alt"><div class="wrap"><div class="faq-wrap"><div><div class="eyebrow">Good to know</div><h2>Before you book</h2><a class="btn ghost" href="/faq/" style="margin-top:18px">All questions</a></div>{{ faqList(faq.items | limit(4)) }}</div></div></section>{% endif %}
 <section class="band{% if past or not faq.items.length %} alt{% endif %} center"><div class="wrap"><div class="eyebrow">Stay in the loop</div><h2>Be first to hear about the next event</h2><p class="lead" style="margin:16px auto 26px">Tickets go fast. Join the newsletter and we'll email you as soon as the next one opens.</p><a class="btn" href="/contact/">Join the Collective</a></div></section>
 {% if open %}<script>

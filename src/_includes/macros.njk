@@ -46,3 +46,14 @@
   <div class="quotes">{% for x in shown | limit(6) %}<figure class="quote">{% if x.photo %}<img src="{{ x.photo }}" alt="" loading="lazy">{% endif %}<blockquote>“{{ x.quote }}”</blockquote><figcaption><b>{{ x.name }}</b>{% if x.detail %}<span>{{ x.detail }}</span>{% endif %}</figcaption></figure>{% endfor %}</div>
 </div></section>{% endif %}
 {%- endmacro %}
+
+{% macro vendorCard(v) -%}
+<article class="vcard">
+  <div class="vphoto">{% if v.data.photo %}<img src="{{ v.data.photo }}" alt="{{ v.data.title }}" loading="lazy">{% else %}<span>{{ v.data.title | first }}</span>{% endif %}</div>
+  {% if v.data.category %}<div class="tag">{{ v.data.category }}</div>{% endif %}
+  <h3>{{ v.data.title }}</h3>
+  {% if v.data.owner %}<div class="vowner">{{ v.data.owner }}</div>{% endif %}
+  {% if v.data.bio %}<p>{{ v.data.bio }}</p>{% endif %}
+  {% if v.data.instagram or v.data.website %}<div class="vlinks">{% if v.data.instagram %}<a href="{{ v.data.instagram }}" target="_blank" rel="noopener">{{ "Instagram" | socialIcon | safe }}{{ v.data.instagram | handle }}</a>{% endif %}{% if v.data.website %}<a href="{{ v.data.website }}" target="_blank" rel="noopener">{{ "Website" | socialIcon | safe }}Website</a>{% endif %}</div>{% endif %}
+</article>
+{%- endmacro %}

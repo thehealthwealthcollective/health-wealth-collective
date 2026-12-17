@@ -27,3 +27,10 @@ permalink: /vendors/
     <button class="btn" type="submit">Join the vendor list</button>
   </form>
 </div></section>
+{%- from "macros.njk" import vendorCard %}
+{% if collections.spotlights.length %}
+<section class="band alt"><div class="wrap">
+  <div class="head"><div><div class="eyebrow">Our community</div><h2>Meet our vendors</h2></div><a class="btn ghost" href="/vendors/meet/">See all vendors</a></div>
+  <div class="vgrid">{% for v in collections.spotlights | limit(3) %}{{ vendorCard(v) }}{% endfor %}</div>
+</div></section>
+{% endif %}

@@ -106,6 +106,83 @@ collections:
           - { label: Caption, name: caption, widget: string, required: false }
       - { label: Hide this album (draft), name: draft, widget: boolean, default: false }
 
+  - name: spotlights
+    label: Vendor spotlights
+    label_singular: Vendor
+    description: "Profiles of the vendors, makers, sponsors and instructors you want to feature. They appear on the Meet our vendors page, on the Vendors page, on the events you link them to, and on the home page if you mark them as featured."
+    folder: src/vendor-spotlights
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}}"
+    sortable_fields: [title, order]
+    view_filters:
+      - { label: "Featured on home page", field: featured, pattern: true }
+      - { label: "Hidden", field: draft, pattern: true }
+    fields:
+      - { label: Business name, name: title, widget: string }
+      - { label: Owner or contact name, name: owner, widget: string, required: false, hint: "e.g. Maria Lopez, Owner" }
+      - { label: What they offer, name: category, widget: string, required: false, hint: "Short, e.g. Handmade candles, Skincare, Sound healing" }
+      - { label: Photo or logo, name: photo, widget: image, required: false, hint: "Square works best (it shows in a circle). JPG or PNG under 2 MB." }
+      - { label: About them, name: bio, widget: text, required: false, hint: "Two or three sentences in a warm, personal voice." }
+      - label: Instagram link
+        name: instagram
+        widget: string
+        required: false
+        pattern: ['^$|^https?://', 'Paste the full link, starting with https://']
+        hint: "e.g. https://www.instagram.com/theirbusiness/"
+      - label: Website
+        name: website
+        widget: string
+        required: false
+        pattern: ['^$|^https?://', 'Paste the full link, starting with https://']
+      - label: Events they're part of
+        name: events
+        widget: relation
+        collection: events
+        search_fields: [title]
+        value_field: "{{slug}}"
+        display_fields: [title]
+        multiple: true
+        required: false
+        hint: "They'll show under \"Vendors at this event\" on each event you pick."
+      - { label: Feature on the home page, name: featured, widget: boolean, default: false, required: false, hint: "Up to four featured vendors show on the home page." }
+      - { label: Display order, name: order, widget: number, value_type: int, required: false, hint: "Optional. Lower numbers show first, e.g. 1, 2, 3." }
+      - { label: Hide for now, name: draft, widget: boolean, default: false, required: false }
+
+  - name: pages
+    label: Pages
+    label_singular: Page
+    description: "Extra pages you create yourself, like a sponsors page, a story about a past retreat or a partnership. Each page gets its own web address from its title, and you can add it to the top menu or the footer."
+    folder: src/pages
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}}"
+    view_filters:
+      - { label: "Hidden (drafts)", field: draft, pattern: true }
+    fields:
+      - { label: Page title, name: title, widget: string, hint: "The web address comes from this when you first save, e.g. Our Sponsors → thehealthwealthcollective.com/our-sponsors/" }
+      - { label: Small heading above the title, name: eyebrow, widget: string, required: false, hint: "e.g. Partnerships. Leave empty to show your tagline." }
+      - { label: Intro, name: intro, widget: text, required: false, hint: "One or two sentences under the title." }
+      - { label: Cover photo, name: cover, widget: image, required: false, hint: "A wide (landscape) photo looks best." }
+      - { label: Page content, name: body, widget: markdown, required: false, hint: "Write freely. Use the toolbar for headings, bold text, lists, links and photos." }
+      - label: Photo grid
+        name: photos
+        label_singular: photo
+        widget: list
+        required: false
+        summary: "{{fields.caption}}"
+        hint: "Optional. Photos shown in a grid under the content."
+        fields:
+          - { label: Photo, name: image, widget: image }
+          - { label: Caption, name: caption, widget: string, required: false }
+      - { label: Button text, name: button_label, widget: string, required: false, hint: "Optional button at the bottom, e.g. Book your spot" }
+      - { label: Button link, name: button_link, widget: string, required: false, hint: "e.g. /book/ or a full web address" }
+      - { label: Show in the top menu, name: show_in_menu, widget: boolean, default: false, required: false, hint: "Keep the top menu short. One or two extra pages at most." }
+      - { label: Short name for the menu, name: menu_label, widget: string, required: false, hint: "Optional, e.g. Sponsors" }
+      - { label: Show in the footer, name: show_in_footer, widget: boolean, default: true, required: false }
+      - { label: Order in menus, name: order, widget: number, value_type: int, required: false }
+      - { label: Hide this page (draft), name: draft, widget: boolean, default: false }
+
   - name: updates
     label: Updates
     label_singular: Update

@@ -258,3 +258,14 @@ footer .social a:hover{background:var(--gold);border-color:var(--gold);color:var
 .quote blockquote{margin:0;font:500 21px/1.45 var(--serif);color:var(--ink)}
 .quote figcaption{display:flex;flex-direction:column;gap:2px;margin-top:auto;font-size:14px;color:var(--soft)}.quote figcaption b{font-weight:500;color:var(--bronze);letter-spacing:.04em}
 .policy-links{margin-top:10px;font-size:14px;color:var(--soft)}.policy-links a{color:var(--bronze)}
+
+/* vendor spotlights + custom pages */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
+.vcard{background:var(--ivory);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px 24px 24px;display:flex;flex-direction:column;text-align:center}
+.vphoto{width:132px;height:132px;margin:0 auto 18px;border-radius:50%;overflow:hidden;background:var(--sand);border:1px solid var(--line);display:grid;place-items:center}
+.vphoto img{width:100%;height:100%;object-fit:cover}.vphoto span{font:500 46px var(--serif);color:var(--bronze)}
+.vcard .tag{margin-bottom:6px}.vcard h3{font-size:24px;margin:0}.vowner{font-size:14px;color:var(--soft);margin-top:4px}
+.vcard p{font-size:15px;color:var(--soft);margin:12px 0 0;flex:1}
+.vlinks{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px}
+.vlinks a{display:inline-flex;align-items:center;gap:6px;color:var(--bronze);text-decoration:none}.vlinks svg{width:16px;height:16px}
+.photo.static{margin:0;cursor:default}.photo.static figcaption{font-size:13px;color:var(--soft);padding:8px 2px 0}

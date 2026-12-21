@@ -46,7 +46,7 @@ A manual way to pay while card payments aren't ready. Rachelle runs it from **Pa
 3. **Payment received:** when the money shows in the bank app, she taps this on the Payments page. The guest then gets the normal confirmation email, and the guest list, newsletter and reminders work as usual.
 4. **Release spot** frees an unpaid hold early. Holds that run out free their spots on their own, but stay on the list in case a payment comes in late.
 
-With `STRIPE_SECRET_KEY` also set, guests choose between card and Zelle. To go card-only, turn Zelle off on the Payments page. Refunds for Zelle payments are sent by hand.
+**Card payments** have their own switch on the same page, off by default. Turn it on once `STRIPE_SECRET_KEY` is set and the Stripe account is activated. With both on, guests choose. To go card-only, turn Zelle off. Refunds for Zelle payments are sent by hand.
 
 `/api/payments` checks the login with Netlify Identity on every request and stays locked unless registration is **invite only**. Anyone invited to the dashboard can see it.
 

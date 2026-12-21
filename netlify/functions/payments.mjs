@@ -21,14 +21,15 @@ async function list() {
   const open = events().filter((e) => !e.draft && e.date >= todayLA());
   const regs = (await Promise.all(open.map((e) => listRegs(e.slug)))).flat().filter((r) => r.payment_method === "zelle");
   return reply({
-    zelle: await loadZelle(), email_on: emailOn(),
+    zelle: await loadZelle(), stripe_key: !!process.env.STRIPE_SECRET_KEY, email_on: emailOn(),
     pending: regs.filter((r) => r.status === "pending_zelle").sort((a, b) => a.created_at.localeCompare(b.created_at)).map(row),
     paid: regs.filter((r) => r.status === "confirmed").sort((a, b) => b.confirmed_at.localeCompare(a.confirmed_at)).map(row),
   });
 }
 
 async function saveSettings(b, user) {
-  const z = { on: b.on === true, name: clean(b.name, 80), contact: clean(b.contact, 120), hold_hours: Math.round(Number(b.hold_hours)) };
+  const z = { card: b.card === true, on: b.on === true, name: clean(b.name, 80), contact: clean(b.contact, 120), hold_hours: Math.round(Number(b.hold_hours)) };
+  if (z.card && !process.env.STRIPE_SECRET_KEY) return reply({ error: "Card payments aren't connected yet. Ask Built by Yoma to finish the Stripe setup." }, 400);
   if (z.on && (!z.name || !z.contact)) return reply({ error: "Add your Zelle name and your email or phone before turning Zelle on." }, 400);
   if (z.contact && !contactOk(z.contact)) return reply({ error: "Enter the full email address or 10-digit phone number linked to your Zelle." }, 400);
   if (!(z.hold_hours >= 1 && z.hold_hours <= 168)) return reply({ error: "Choose between 1 and 168 hours to hold an unpaid spot." }, 400);

@@ -38,7 +38,9 @@
     try {
       const d = await api({ action: "list" });
       $("login").hidden = true; $("app").hidden = false; $("who").textContent = user.email;
-      $("z-on").checked = d.zelle.on; $("z-name").value = d.zelle.name; $("z-contact").value = d.zelle.contact; $("z-hours").value = d.zelle.hold_hours;
+      $("z-on").checked = d.zelle.on; $("z-card").checked = d.zelle.card; $("z-card").disabled = !d.stripe_key;
+      if (!d.stripe_key) $("card-note").textContent = "Card payments aren't connected yet.";
+      $("z-name").value = d.zelle.name; $("z-contact").value = d.zelle.contact; $("z-hours").value = d.zelle.hold_hours;
       drawLists(d);
     } catch (err) { say(err.message); }
   }
@@ -46,8 +48,8 @@
   $("settings").addEventListener("submit", async (e) => {
     e.preventDefault(); say(""); $("saved").textContent = ""; $("save").disabled = true;
     try {
-      await api({ action: "settings", on: $("z-on").checked, name: $("z-name").value, contact: $("z-contact").value, hold_hours: $("z-hours").value });
-      $("saved").textContent = $("z-on").checked ? "Saved. Guests can pay with Zelle." : "Saved. Zelle is off.";
+      await api({ action: "settings", on: $("z-on").checked, card: $("z-card").checked, name: $("z-name").value, contact: $("z-contact").value, hold_hours: $("z-hours").value });
+      $("saved").textContent = { "": "Saved. Paid tickets can't be booked until you turn on a way to pay.", zelle: "Saved. Guests can pay with Zelle.", card: "Saved. Guests can pay by card.", "zelle card": "Saved. Guests can pay with Zelle or by card." }[[$("z-on").checked && "zelle", $("z-card").checked && "card"].filter(Boolean).join(" ")];
     } catch (err) { say(err.message); }
     $("save").disabled = false;
   });

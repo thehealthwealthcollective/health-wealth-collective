@@ -33,7 +33,7 @@
       </section>
 
       <section>
-        <h2>Your Zelle details</h2>
+        <h2>How guests can pay</h2>
         <form class="card" id="settings">
           <label class="check"><input type="checkbox" id="z-on"> Let guests pay with Zelle</label>
           <div class="two">
@@ -41,7 +41,9 @@
             <label>Zelle email or phone<input id="z-contact" maxlength="120" autocomplete="off"></label>
           </div>
           <label>Hours to hold an unpaid spot<input id="z-hours" type="number" min="1" max="168" step="1" required></label>
-          <p class="note">Guests see the name and contact after they reserve, so enter them exactly as your bank shows them. Changes apply right away.</p>
+          <label class="check"><input type="checkbox" id="z-card"> Let guests pay by card</label>
+          <p class="note" id="card-note">Turn this on only after your Stripe account is activated.</p>
+          <p class="note">Guests see your Zelle name and contact after they reserve, so enter them exactly as your bank shows them. Changes apply right away.</p>
           <div class="btns"><button class="btn" type="submit" id="save">Save</button><button class="btn ghost" type="button" id="test">Send me a test email</button></div>
           <p class="note" id="saved" role="status"></p>
         </form>

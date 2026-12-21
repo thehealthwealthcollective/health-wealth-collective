@@ -8,7 +8,7 @@ These terms apply when you use thehealthwealthcollective.com or book a ticket fo
 ## Booking tickets
 
 - Your booking is confirmed once you receive a confirmation email from us.
-- Prices are shown in US dollars and include everything listed for your pass. Card payments are processed securely by Stripe; we never see or store your full card number.
+- Prices are shown in US dollars and include everything listed for your pass. Card payments are processed securely by Stripe; we never see or store your full card number. If you pay with Zelle, we hold your spot for a limited time and confirm your booking once your payment arrives.
 - Please check the date, time and passes before you pay. Changes and refunds follow our [refund policy](/policies/refunds/).
 - Guests under 18 must attend with a parent or guardian who is booked for the same event.
 

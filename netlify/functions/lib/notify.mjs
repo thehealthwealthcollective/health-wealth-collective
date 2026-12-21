@@ -2,6 +2,7 @@
 // Each service switches on only when its environment variables are set in Netlify.
 import nodemailer from "nodemailer";
 import { esc, money, prettyDate, settings } from "./data.mjs";
+import { payPageUrl, prettyDeadline, zelleDetails } from "./zelle.mjs";
 
 const env = (k) => process.env[k] || "";
 
@@ -103,7 +104,34 @@ export function adminEmail(reg, ev) {
   const lines = reg.attendees.map((a) => `<li>${esc(a.name)} (${a.type === "child" ? "child" : "adult"}, DOB ${esc(a.dob)}${a.phone ? ", " + esc(a.phone) : ""}${a.email ? ", " + esc(a.email) : ""}): ${esc(a.pass)}, ${money(a.price)}</li>`).join("");
   return `<p><b>New registration for ${esc(ev.title)}</b> (${esc(prettyDate(ev.date))})</p>
 <p>Confirmation #${esc(reg.id)}<br>Contact: ${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>Heard about us: ${esc(reg.referral || "-")}</p>
-<ul>${lines}</ul><p>Total: <b>${money(reg.total)}</b> · ${reg.total > 0 ? "Paid through Stripe" : "Free registration"}</p>`;
+<ul>${lines}</ul><p>Total: <b>${money(reg.total)}</b> · ${reg.total > 0 ? (reg.payment_method === "zelle" ? "Paid by Zelle" : "Paid through Stripe") : "Free registration"}</p>`;
+}
+
+// ---------- Zelle: "send your payment" (guest) and "watch for this payment" (Rachelle) ----------
+export function zelleEmail(reg, ev) {
+  const s = settings(), z = zelleDetails(), by = prettyDeadline(reg), link = payPageUrl(reg);
+  const rows = [["Amount", money(reg.total)], ["Send to", z.contact], ["Name on Zelle", z.name], ["Memo", reg.id]];
+  const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:Helvetica,Arial,sans-serif;color:#3D3227">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4ECDF;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FBF6EE;border:1px solid #DFD0B8;border-radius:18px;padding:32px">
+<tr><td align="center" style="padding-bottom:18px"><img src="${esc(s.url)}/assets/img/logo-email.png" width="120" height="120" alt="${esc(s.name)}" style="display:block"></td></tr>
+<tr><td align="center" style="font:600 28px Georgia,serif;padding:8px 0 6px">Send your Zelle payment</td></tr>
+<tr><td align="center" style="font:16px Helvetica,Arial;color:#6F604F;padding-bottom:22px">${esc(ev.title)}<br>${esc(prettyDate(ev.date))}${ev.time ? " · " + esc(ev.time) : ""}</td></tr>
+<tr><td style="font:15px/1.6 Helvetica,Arial">Hi ${esc(reg.contact.name.split(" ")[0])}, your spot is on hold but not confirmed yet. Please send your payment by <b>${esc(by)}</b>.</td></tr>
+<tr><td style="padding:16px 0"><table role="presentation" width="100%" style="font:15px Helvetica,Arial">${rows.map(([k, v]) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e6d9c3">${k}</td><td style="padding:8px 0;border-bottom:1px solid #e6d9c3;text-align:right"><b>${esc(v)}</b></td></tr>`).join("")}</table></td></tr>
+<tr><td style="font:15px/1.6 Helvetica,Arial">Check that the name matches before you send, and include the memo so we can find your payment. We'll email your confirmation once it arrives.</td></tr>
+<tr><td align="center" style="padding-top:18px"><a href="${esc(link)}" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:12px 26px;border-radius:999px;font:15px Helvetica,Arial">View payment details</a></td></tr>
+<tr><td align="center" style="font:13px/1.6 Helvetica,Arial;color:#6F604F;padding-top:22px">Questions? Just reply to this email.<br>${esc(s.name)} · Move · Learn · Connect · Grow</td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `Your spot for ${ev.title} is on hold but not confirmed yet.\nPlease send your Zelle payment by ${by}.\n\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\nCheck that the name matches before you send, and include the memo.\nPayment details: ${link}\nQuestions? Reply to this email.`;
+  return { html, text };
+}
+
+export function zelleAdminEmail(reg, ev) {
+  const url = settings().url + "/payments/";
+  return `<p><b>Zelle reservation for ${esc(ev.title)}</b>: not paid yet</p>
+<p>Look for <b>${money(reg.total)}</b> with memo <b>${esc(reg.id)}</b> in your bank app.<br>From: ${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>Spots: ${reg.attendees.length}, held until ${esc(prettyDeadline(reg))}</p>
+<p>Once the payment shows in your account, mark it received at <a href="${esc(url)}">${esc(url)}</a>. Only trust your bank app, not an email or screenshot saying the payment was sent.</p>`;
 }
 
 // ---------- Google Sheets (guest list + vendor list) ----------

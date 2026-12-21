@@ -2,7 +2,7 @@
 layout: page.njk
 title: Book your spot
 eyebrow: Reserve your pass
-intro: Choose your event and pass. Add everyone in your group, then check out securely. You'll get a confirmation email with all the details right away.
+intro: Choose your event and pass, then add everyone in your group. We'll email your confirmation with all the details as soon as your booking is paid.
 permalink: /book/
 ---
 <section class="band"><div class="wrap">
@@ -25,9 +25,13 @@ permalink: /book/
     <label>How did you hear about us?<input name="referral"></label>
     <label class="check"><input type="checkbox" name="newsletter" checked> Email me about future events</label>
     <label class="check"><input type="checkbox" name="sms_ok" checked> Text me my confirmation and event reminders</label>
+    <fieldset id="pay-box" hidden><legend>How would you like to pay?</legend>
+      <div class="seg"><label><input type="radio" name="method" value="card"> Card</label><label><input type="radio" name="method" value="zelle"> Zelle</label></div>
+    </fieldset>
+    <p class="note" id="zelle-note" style="margin:0" hidden>We'll hold your spot and show you where to send your Zelle payment. Your booking is confirmed once we receive it.</p>
     <div class="total"><span>Total</span><b id="total">$0</b></div>
     <button class="btn" type="submit" id="book-submit">Continue to secure checkout</button>
-    <p class="note" style="margin:0">Payments are processed securely by Stripe. Free passes are confirmed instantly. By booking you agree to our <a href="/policies/terms/">terms</a> and <a href="/policies/refunds/">refund policy</a>.</p>
+    <p class="note" style="margin:0"><span id="card-note">Card payments are processed securely by Stripe.</span> Free passes are confirmed instantly. By booking you agree to our <a href="/policies/terms/">terms</a> and <a href="/policies/refunds/">refund policy</a>.</p>
   </form>
   <aside class="ev-side" id="ev-side"></aside>
 </div>
@@ -91,13 +95,23 @@ permalink: /book/
           "<br><small>" + esc(p.description) + "</small></span></li>"; }).join("") + "</ul>" +
         '<p><a class="back" href="' + esc(e.url) + '">Full event details →</a></p>';
     }
+    // Only the ways to pay that are switched on show up; the choice appears when there's more than one.
+    const method = () => { const m = avail?.pay || []; return m.length > 1 ? form.querySelector('[name="method"]:checked')?.value || m[0] : m[0] || "card"; };
+    function drawPay(sum) {
+      const both = (avail?.pay || []).length > 1, m = method();
+      document.getElementById("pay-box").hidden = !(both && sum > 0);
+      form.querySelector('[name="method"][value="' + m + '"]').checked = true;
+      document.getElementById("zelle-note").hidden = !(m === "zelle" && sum > 0);
+      document.getElementById("card-note").hidden = m === "zelle";
+    }
     function total() {
       const prices = Object.fromEntries(ev().passes.map((p) => [p.name, p.price]));
       const sum = [...form.querySelectorAll(".pass-select")].reduce((s, x) => s + (prices[x.value] || 0), 0);
       totalEl.textContent = sum > 0 ? "$" + sum : "Free";
+      drawPay(sum);
       const btn = document.getElementById("book-submit");
       if (avail && avail.sold_out) { btn.disabled = true; btn.textContent = "Sold out"; return; }
-      btn.disabled = false; btn.textContent = sum > 0 ? "Continue to secure checkout" : "Confirm my free registration";
+      btn.disabled = false; btn.textContent = sum > 0 ? (method() === "zelle" ? "Reserve and see Zelle details" : "Continue to secure checkout") : "Confirm my free registration";
     }
     function show(msg) { alertBox.textContent = msg; alertBox.hidden = !msg; if (msg) alertBox.scrollIntoView({ behavior: "smooth", block: "center" }); }
     function setType(node, type) {
@@ -132,7 +146,7 @@ permalink: /book/
     }
 
     sel.addEventListener("change", () => loadAvail());
-    form.addEventListener("change", (e) => e.target.matches(".pass-select") && total());
+    form.addEventListener("change", (e) => e.target.matches('.pass-select, [name="method"]') && total());
     document.getElementById("add-adult").addEventListener("click", () => addGuest("adult"));
     document.getElementById("add-child").addEventListener("click", () => addGuest("child"));
     loadAvail(q.get("pass"));
@@ -148,7 +162,7 @@ permalink: /book/
       const f = new FormData(form);
       const body = {
         event: sel.value, name: f.get("name"), dob: f.get("dob"), phone: f.get("phone"), email: f.get("email"), pass: f.get("pass"),
-        referral: f.get("referral"), newsletter: !!f.get("newsletter"), sms_ok: !!f.get("sms_ok"), company_website: f.get("company_website"),
+        referral: f.get("referral"), newsletter: !!f.get("newsletter"), sms_ok: !!f.get("sms_ok"), company_website: f.get("company_website"), method: method(),
         guests: [...guests.children].map((g) => ({ name: g.querySelector(".g-name").value, dob: g.querySelector(".g-dob").value,
           phone: g.dataset.type === "child" ? "" : g.querySelector(".g-phone").value, email: g.dataset.type === "child" ? "" : g.querySelector(".g-email").value,
           pass: g.querySelector(".g-pass").value })),

@@ -21,7 +21,7 @@ If we cancel an event, you'll get a full refund. If we move it to a new date, yo
 
 ## How refunds are paid
 
-Refunds go back to the card you paid with. They usually appear within 5–10 business days, depending on your bank.
+If you paid by card, your refund goes back to that card and usually appears within 5–10 business days, depending on your bank. If you paid with Zelle, we send your refund back through Zelle.
 
 ## Vendors and sponsors
 

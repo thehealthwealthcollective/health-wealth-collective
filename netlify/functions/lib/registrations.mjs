@@ -1,6 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import { findEvent, settings, todayLA } from "./data.mjs";
 import { sendEmail, sendSMS, subscribe, confirmationEmail, adminEmail, toSheet } from "./notify.mjs";
+import { holdUntil } from "./zelle.mjs";
 
 // Registrations are stored under "<event-slug>/<confirmation-id>" so one event's list is quick to read.
 export const store = () => getStore({ name: "registrations", consistency: "strong" });
@@ -17,8 +18,9 @@ export async function listRegs(event) {
 }
 
 // A pending (unpaid) checkout holds its spots for 65 minutes, the life of a Stripe checkout page.
+// A Zelle reservation holds them until its pay-by time.
 const HOLD_MS = 65 * 60 * 1000;
-const holds = (r) => r.status === "confirmed" || (r.status === "pending_payment" && Date.now() - Date.parse(r.created_at) < HOLD_MS);
+const holds = (r) => r.status === "confirmed" || (r.status === "pending_zelle" && holdUntil(r) > new Date()) || (r.status === "pending_payment" && Date.now() - Date.parse(r.created_at) < HOLD_MS);
 
 // Spots left per pass and for the whole event (null = no limit).
 export async function availability(ev) {

@@ -1,0 +1,58 @@
+---
+layout: page.njk
+title: Send your Zelle payment
+eyebrow: One more step
+intro: Your spot is on hold but not confirmed yet. Send your payment with Zelle and we'll email your confirmation once it arrives.
+permalink: /book/zelle/
+noindex: true
+---
+<section class="band"><div class="wrap">
+  <div class="alert" id="z-alert" role="alert" hidden></div>
+  <div class="empty" id="z-done" hidden><h2 id="z-done-title"></h2><p id="z-done-text"></p><a class="btn" id="z-done-link" href="/events/">Back to events</a></div>
+  <div class="book-wrap" id="z-pay" hidden>
+    <div class="card zcard">
+      <dl class="zrows">
+        <div><dt>Amount</dt><dd id="z-total"></dd></div>
+        <div><dt>Send to</dt><dd id="z-contact"></dd><button type="button" class="btn ghost sm" data-copy="z-contact">Copy</button></div>
+        <div><dt>Name on Zelle</dt><dd id="z-name"></dd></div>
+        <div><dt>Put in the memo</dt><dd id="z-memo"></dd><button type="button" class="btn ghost sm" data-copy="z-memo">Copy</button></div>
+      </dl>
+      <p class="note" style="margin:0">Please pay by <span id="z-by"></span>. After that, we may offer the spot to someone else.</p>
+    </div>
+    <aside class="ev-side"><div class="tag">How to pay</div><h3 id="z-event"></h3>
+      <ol class="zsteps">
+        <li>Open Zelle in your bank's app.</li>
+        <li>Send the exact amount. Check that the name matches before you send.</li>
+        <li>Add the memo so we can match the payment to you.</li>
+        <li>We check payments by hand, then email your confirmation with the full address.</li>
+      </ol>
+      <small>We emailed you these details too. Questions? <a href="mailto:{{ site.email }}">{{ site.email }}</a></small>
+    </aside>
+  </div>
+</div></section>
+<script>
+{
+  const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
+  const done = (title, text, label, href) => {
+    document.querySelector(".phead").hidden = true;
+    $("z-done-title").textContent = title; $("z-done-text").textContent = text; $("z-done-link").textContent = label; $("z-done-link").href = href; $("z-done").hidden = false;
+  };
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; } catch { b.textContent = "Press and hold to copy"; }
+    setTimeout(() => (b.textContent = "Copy"), 1800);
+  }));
+  (async () => {
+    try {
+      const r = await fetch("/api/zelle?event=" + encodeURIComponent(q.get("event") || "") + "&id=" + encodeURIComponent(q.get("id") || ""), { cache: "no-store" });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
+      if (d.status === "confirmed") return done("You're booked!", "We received your payment. Your confirmation email has all the details.", "Back to events", "/events/");
+      if (d.status !== "pending_zelle") return done("This hold has ended", "Please don't send a payment for it. If you already paid, email us and we'll sort it out. Otherwise you can book again.", "Book again", "/book/");
+      $("z-total").textContent = "$" + Number(d.total).toFixed(2).replace(/\.00$/, "");
+      $("z-contact").textContent = d.zelle.contact; $("z-name").textContent = d.zelle.name; $("z-memo").textContent = d.id;
+      $("z-by").textContent = d.pay_by; $("z-event").textContent = d.event;
+      $("z-pay").hidden = false;
+    } catch (err) { $("z-alert").textContent = err.message; $("z-alert").hidden = false; }
+  })();
+}
+</script>

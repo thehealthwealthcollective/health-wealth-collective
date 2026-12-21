@@ -287,8 +287,9 @@
   CMS.registerPreviewTemplate("about", AboutPreview);
   CMS.registerPreviewTemplate("site", SitePreview);
 
-  // Handy links in the top bar
+  // Handy links in the left menu
   if (CMS.registerAdditionalLink) {
+    CMS.registerAdditionalLink({ id: "payments", title: "Payments", data: "/admin/payments/", options: { icon: "check" } });
     CMS.registerAdditionalLink({ id: "live-site", title: "View website", data: "https://thehealthwealthcollective.com", options: { icon: "page" } });
   }
 })();

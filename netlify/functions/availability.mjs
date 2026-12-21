@@ -8,7 +8,7 @@ export default async (req) => {
   const ev = findEvent(new URL(req.url).searchParams.get("event") || "");
   if (!ev) return json({ error: "Not found" }, 404);
   const a = await availability(ev);
-  return new Response(JSON.stringify({ ...a, pay: payMethods() }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  return new Response(JSON.stringify({ ...a, pay: await payMethods() }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
 };
 
 export const config = { path: "/api/availability" };

@@ -2,16 +2,17 @@
 // Each service switches on only when its environment variables are set in Netlify.
 import nodemailer from "nodemailer";
 import { esc, money, prettyDate, settings } from "./data.mjs";
-import { payPageUrl, prettyDeadline, zelleDetails } from "./zelle.mjs";
+import { payPageUrl, prettyDeadline } from "./zelle.mjs";
 
 const env = (k) => process.env[k] || "";
 
 // Outgoing email: works with Google Workspace (default) or any SMTP provider via SMTP_HOST/SMTP_PORT.
 const smtpUser = () => env("SMTP_USER") || env("GMAIL_USER");
 const smtpPass = () => env("SMTP_PASS") || env("GMAIL_APP_PASSWORD");
+export const emailOn = () => !!(smtpUser() && smtpPass());
 let transporter;
 function mailer() {
-  if (!smtpUser() || !smtpPass()) return null;
+  if (!emailOn()) return null;
   const port = Number(env("SMTP_PORT") || 465);
   transporter ||= nodemailer.createTransport({
     host: env("SMTP_HOST") || "smtp.gmail.com", port, secure: port === 465,
@@ -108,8 +109,8 @@ export function adminEmail(reg, ev) {
 }
 
 // ---------- Zelle: "send your payment" (guest) and "watch for this payment" (Rachelle) ----------
-export function zelleEmail(reg, ev) {
-  const s = settings(), z = zelleDetails(), by = prettyDeadline(reg), link = payPageUrl(reg);
+export function zelleEmail(reg, ev, z) {
+  const s = settings(), by = prettyDeadline(reg), link = payPageUrl(reg);
   const rows = [["Amount", money(reg.total)], ["Send to", z.contact], ["Name on Zelle", z.name], ["Memo", reg.id]];
   const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:Helvetica,Arial,sans-serif;color:#3D3227">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4ECDF;padding:28px 12px"><tr><td align="center">
@@ -128,7 +129,7 @@ export function zelleEmail(reg, ev) {
 }
 
 export function zelleAdminEmail(reg, ev) {
-  const url = settings().url + "/payments/";
+  const url = settings().url + "/admin/payments/";
   return `<p><b>Zelle reservation for ${esc(ev.title)}</b>: not paid yet</p>
 <p>Look for <b>${money(reg.total)}</b> with memo <b>${esc(reg.id)}</b> in your bank app.<br>From: ${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>Spots: ${reg.attendees.length}, held until ${esc(prettyDeadline(reg))}</p>
 <p>Once the payment shows in your account, mark it received at <a href="${esc(url)}">${esc(url)}</a>. Only trust your bank app, not an email or screenshot saying the payment was sent.</p>`;

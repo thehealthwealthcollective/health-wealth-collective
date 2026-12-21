@@ -1,0 +1,20 @@
+/* Payments page in the dashboard. Builds on the site's own stylesheet. */
+.ptop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;background:var(--ivory);border-bottom:1px solid var(--line);padding:14px max(5vw,18px);font-size:15px;color:var(--soft)}
+.ptop a{color:var(--bronze);text-decoration:none}
+.ptop span{overflow-wrap:anywhere}
+.pwrap{max-width:820px;margin:0 auto;padding:clamp(28px,5vw,56px) 18px 80px}
+.pwrap h1{font-size:clamp(38px,5vw,52px);margin-bottom:20px}
+.pwrap h2{font-size:30px;margin-bottom:8px}
+.pwrap section{margin-top:36px}
+.pwrap .lead{font-size:16px;margin:0 0 16px}
+.pwrap .lead a{color:var(--bronze)}
+.pwrap .alert{margin-bottom:16px}
+.pwrap .card{margin-bottom:16px}
+.pwrap .note{margin:0}
+.res-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.res-row b{font:500 28px var(--serif);font-variant-numeric:lining-nums}
+.memo{font-size:16px;margin:0 0 8px}.memo b{font-weight:500}
+.hub-ev .btns{margin-top:16px}
+.paid{list-style:none;margin:0;padding:0}
+.paid li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 16px;border-top:1px solid var(--line);padding:12px 0;font-size:16px}
+.paid span{color:var(--soft)}

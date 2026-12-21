@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import { findEvent, settings, todayLA, json } from "./lib/data.mjs";
 import { saveReg, finalize, availability } from "./lib/registrations.mjs";
 import { sendEmail, zelleEmail, zelleAdminEmail } from "./lib/notify.mjs";
-import { payMethods, zelleHours } from "./lib/zelle.mjs";
+import { loadZelle, payMethods } from "./lib/zelle.mjs";
 
 const clean = (v, n = 120) => String(v ?? "").trim().slice(0, n);
 const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -62,15 +62,15 @@ export default async (req) => {
   }
 
   const total = attendees.reduce((s, a) => s + a.price, 0);
-  const methods = payMethods();
+  const methods = await payMethods();
   const method = total === 0 ? "free" : methods.includes(b.method) ? b.method : methods[0];
   if (!method) return json({ error: "Online payments aren't switched on yet. Please contact us to reserve." }, 503);
-  const zelle = method === "zelle";
+  const zelle = method === "zelle" ? await loadZelle() : null;
   const id = "HWC-" + crypto.randomBytes(3).toString("hex").toUpperCase();
   const reg = { id, event: ev.slug, event_title: ev.title, event_date: ev.date,
     contact: { name: lead.name, email: lead.email, phone: lead.phone }, attendees, total,
     referral: clean(b.referral, 200), newsletter: b.newsletter !== false, sms_ok: !!b.sms_ok,
-    payment_method: method, ...(zelle ? { hold_hours: zelleHours() } : {}),
+    payment_method: method, ...(zelle ? { hold_hours: zelle.hold_hours } : {}),
     status: zelle ? "pending_zelle" : total > 0 ? "pending_payment" : "pending", created_at: new Date().toISOString() };
   await saveReg(reg);
 
@@ -80,7 +80,7 @@ export default async (req) => {
     return json({ ok: true, redirect: `/book/confirmed/?id=${id}` });
   }
   if (zelle) {
-    const msg = zelleEmail(reg, ev);
+    const msg = zelleEmail(reg, ev, zelle);
     const sent = await Promise.allSettled([
       sendEmail({ to: lead.email, subject: `Send your Zelle payment: ${ev.title}`, html: msg.html, text: msg.text }),
       sendEmail({ to: process.env.NOTIFY_EMAIL || settings().email, subject: `Zelle payment to watch for: ${lead.name} (${id})`, html: zelleAdminEmail(reg, ev), replyTo: lead.email }),

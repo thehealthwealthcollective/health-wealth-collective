@@ -55,7 +55,7 @@ collections:
         label_singular: pass
         widget: list
         summary: "{{fields.name}} · ${{fields.price}}"
-        hint: "Add one pass per ticket type. Price 0 makes a pass free."
+        hint: "Add one pass per ticket type. Price 0 makes a pass free. To take Zelle, open Payments in the left menu."
         fields:
           - { label: Pass name, name: name, widget: string, hint: "e.g. General Admission, VIP" }
           - { label: Price (USD), name: price, widget: number, value_type: float, min: 0, default: 0 }

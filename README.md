@@ -39,14 +39,16 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 
 ## Zelle payments
 
-A manual way to pay while card payments aren't ready. It turns on when `ZELLE_NAME`, `ZELLE_CONTACT` and `ADMIN_KEY` are all set.
+A manual way to pay while card payments aren't ready. Rachelle runs it from **Payments** in the dashboard (`/admin/payments/`), with her normal dashboard login.
 
-1. The guest books on `/book/` as usual. The reservation is saved as `pending_zelle` and holds its spots for 24 hours (`ZELLE_HOLD_HOURS`).
-2. They see the amount, where to send it and a memo (their confirmation number) on `/book/zelle/`, and get the same by email. Rachelle gets an email to watch for the payment.
-3. When the money shows in the bank app, Rachelle opens `/payments/`, enters the `ADMIN_KEY` and taps **Payment received**. The guest then gets the normal confirmation email, and the guest list, newsletter and reminders work as usual.
+1. **Zelle details:** she enters the name and email or phone on her Zelle, how long to hold unpaid spots, and turns it on. Changes apply right away, with no rebuild. They're stored in Netlify Blobs (`payment-settings`), not in this public repository. Ticket prices and spots stay on the event itself.
+2. **Booking:** the guest books on `/book/` as usual. The reservation is saved as `pending_zelle` and holds its spots. They see the amount, where to send it and a memo (their confirmation number) on `/book/zelle/`, and get the same by email. Rachelle gets an email to watch for the payment.
+3. **Payment received:** when the money shows in the bank app, she taps this on the Payments page. The guest then gets the normal confirmation email, and the guest list, newsletter and reminders work as usual.
 4. **Release spot** frees an unpaid hold early. Holds that run out free their spots on their own, but stay on the list in case a payment comes in late.
 
-With `STRIPE_SECRET_KEY` also set, guests choose between card and Zelle. To go card-only, remove `ZELLE_CONTACT`; confirm or release anything still on `/payments/` first. Refunds for Zelle payments are sent by hand.
+With `STRIPE_SECRET_KEY` also set, guests choose between card and Zelle. To go card-only, turn Zelle off on the Payments page. Refunds for Zelle payments are sent by hand.
+
+`/api/payments` checks the login with Netlify Identity on every request and stays locked unless registration is **invite only**. Anyone invited to the dashboard can see it.
 
 ## Environment variables (Netlify > Project configuration > Environment variables)
 
@@ -59,10 +61,7 @@ With `STRIPE_SECRET_KEY` also set, guests choose between card and Zelle. To go c
 | `SMTP_HOST` / `SMTP_PORT` | Only if the email is NOT on Google Workspace. Defaults are smtp.gmail.com and 465 (e.g. Microsoft 365: smtp.office365.com, 587) |
 | `FROM_EMAIL` | Optional. The "from" address, if different from the site email |
 | `NOTIFY_EMAIL` | Optional. Where "new registration" notices go (defaults to the site email) |
-| `ADMIN_KEY` | Any long random phrase; used to download the backup CSV and to open `/payments/` |
-| `ZELLE_NAME` | The name guests see on Zelle, exactly as the bank shows it |
-| `ZELLE_CONTACT` | The email or phone number enrolled with Zelle |
-| `ZELLE_HOLD_HOURS` | Optional. How long an unpaid Zelle reservation holds its spots (default 24) |
+| `ADMIN_KEY` | Any long random phrase; used to download the backup CSV |
 | `SHEETS_WEBHOOK_URL` | The Google Apps Script web app URL (see Google Sheet setup) |
 | `SHEETS_SECRET` | The same phrase you put in `SECRET` at the top of `google-sheets/Code.gs` |
 | `VENDOR_PASSCODE` | The Vendor hub passcode you give confirmed vendors. Set it here only, because the code repository is public |

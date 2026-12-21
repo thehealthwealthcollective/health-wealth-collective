@@ -270,7 +270,7 @@ footer .social a:hover{background:var(--gold);border-color:var(--gold);color:var
 .vlinks a{display:inline-flex;align-items:center;gap:6px;color:var(--bronze);text-decoration:none}.vlinks svg{width:16px;height:16px}
 .photo.static{margin:0;cursor:default}.photo.static figcaption{font-size:13px;color:var(--soft);padding:8px 2px 0}
 
-/* Zelle payment page and team payments list */
+/* Zelle payment page */
 [hidden]{display:none!important}
 .zcard{background:var(--ivory);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,3vw,36px)}
 .zrows{margin:0 0 18px}
@@ -278,5 +278,4 @@ footer .social a:hover{background:var(--gold);border-color:var(--gold);color:var
 .zrows dt{font-size:15px;color:var(--soft)}
 .zrows dd{margin:0;font:500 25px/1.2 var(--serif);font-variant-numeric:lining-nums;overflow-wrap:anywhere}
 .zsteps{padding-left:1.2em;margin:0 0 18px;font-size:15px}.zsteps li{margin:.6em 0}
-.pmemo{font-weight:500}
 @media(max-width:560px){.zrows div{grid-template-columns:minmax(0,1fr) auto}.zrows dt{grid-column:1/-1}}

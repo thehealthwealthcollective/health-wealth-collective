@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Payments | The Health &amp; Wealth Collective</title>
+  <link rel="icon" href="/assets/img/favicon-64.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/admin/payments/payments.css" />
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+  <header class="ptop"><a href="/admin/">← Dashboard</a><span id="who"></span></header>
+  <main class="pwrap">
+    <h1>Payments</h1>
+    <div class="alert" id="alert" role="alert" hidden></div>
+
+    <section class="empty" id="login" hidden>
+      <h2>Log in to see payments</h2><p>Use the same email and password as your dashboard.</p>
+      <button class="btn" id="login-btn">Log in</button>
+    </section>
+
+    <div id="app" hidden>
+      <div class="alert" id="email-off" hidden>Your website can't send emails yet, so guests won't get their payment details or confirmation by email. Ask Built by Yoma to finish the email setup before you open booking.</div>
+
+      <section>
+        <h2>Waiting for payment</h2>
+        <p class="lead">Find the memo and amount in your bank app first. Don't go by a screenshot or an email saying it was sent.</p>
+        <div id="pending"></div>
+      </section>
+
+      <section>
+        <h2>Your Zelle details</h2>
+        <form class="card" id="settings">
+          <label class="check"><input type="checkbox" id="z-on"> Let guests pay with Zelle</label>
+          <div class="two">
+            <label>Name on your Zelle<input id="z-name" maxlength="80" autocomplete="off"></label>
+            <label>Zelle email or phone<input id="z-contact" maxlength="120" autocomplete="off"></label>
+          </div>
+          <label>Hours to hold an unpaid spot<input id="z-hours" type="number" min="1" max="168" step="1" required></label>
+          <p class="note">Guests see the name and contact after they reserve, so enter them exactly as your bank shows them. Changes apply right away.</p>
+          <div class="btns"><button class="btn" type="submit" id="save">Save</button><button class="btn ghost" type="button" id="test">Send me a test email</button></div>
+          <p class="note" id="saved" role="status"></p>
+        </form>
+        <p class="lead">Ticket prices and number of spots are on each event. <a href="/admin/#/collections/events">Open your events</a></p>
+      </section>
+
+      <section id="paid-box" hidden><h2>Paid with Zelle</h2><ul class="paid" id="paid"></ul></section>
+    </div>
+  </main>
+  <script src="/admin/payments/payments.js"></script>
+</body>
+</html>

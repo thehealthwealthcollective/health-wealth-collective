@@ -287,9 +287,19 @@
   CMS.registerPreviewTemplate("about", AboutPreview);
   CMS.registerPreviewTemplate("site", SitePreview);
 
-  // Handy links in the left menu
-  if (CMS.registerAdditionalLink) {
-    CMS.registerAdditionalLink({ id: "payments", title: "Payments", data: "/admin/payments/", options: { icon: "check" } });
-    CMS.registerAdditionalLink({ id: "live-site", title: "View website", data: "https://thehealthwealthcollective.com", options: { icon: "page" } });
+  // Handy links at the end of the left menu. Decap has no setting for extra links,
+  // so they're added to the page whenever Decap draws the menu.
+  const LINKS = [["Payments", "/admin/payments/"], ["View website", "/"]];
+  function addLinks() {
+    const list = document.querySelector('ul[class*="-SidebarNavList"]');
+    const model = list && list.querySelector('a[class*="-SidebarNavLink"]');
+    if (!model || list.querySelector(".hwc-link")) return;
+    for (const [text, href] of LINKS) {
+      const li = document.createElement("li"), a = document.createElement("a");
+      li.className = "hwc-link"; a.className = model.className.replace(/\bsidebar-active\b/, "").trim();
+      a.href = href; a.textContent = text; li.append(a); list.append(li);
+    }
   }
+  new MutationObserver(addLinks).observe(document.body, { childList: true, subtree: true });
+  addLinks();
 })();

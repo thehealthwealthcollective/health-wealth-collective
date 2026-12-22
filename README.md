@@ -90,7 +90,7 @@ Every service is optional. If its variables aren't set, that step is skipped and
 8. **Newsletter:** create a MailerLite account and three groups (Subscribers, Attendees, Vendors), then set the API key and group IDs. Newsletters are written and sent from MailerLite.
 9. **Texts (later):** create a Twilio account and register the number for US texting (A2P 10DLC or toll-free verification). When it's approved, set the Twilio variables and `SMS_ENABLED=true`.
 10. **Vendor hub:** set `VENDOR_PASSCODE` in Netlify environment variables (not in the dashboard: the repository is public). Add each event's WhatsApp or GroupMe link in the event's vendor fields.
-11. **Daily rebuild:** create a Netlify build hook and add it as the `NETLIFY_BUILD_HOOK` secret in GitHub. This keeps "upcoming" vs "past" current.
+11. **Daily rebuild:** create a Netlify build hook and add it as the `NETLIFY_BUILD_HOOK` secret in GitHub. The site rebuilds the morning after an event, so it moves from "upcoming" to "past". Other mornings do nothing, because each Netlify deploy uses credits.
 12. **Domain (thehealthwealthcollective.com, purchased):** in Netlify, go to Domain management, add the domain, then either point the registrar's nameservers to Netlify DNS or add the A/CNAME records Netlify shows. Keep the existing MX/email records so team@ keeps working. Netlify issues the HTTPS certificate automatically. The site URL and dashboard are already set to this domain.
 
 ## Editing locally

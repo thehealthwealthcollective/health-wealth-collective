@@ -1,15 +1,28 @@
-# Rebuilds the site every morning so past experiences move out of "Upcoming" on their own.
+# Rebuilds the site the morning after an event, so it moves out of "Upcoming" on its own.
+# Every Netlify production deploy uses credits, so other mornings do nothing.
 # Setup: in Netlify, create a Build hook (Site configuration > Build & deploy > Build hooks),
 # then add it in GitHub as a repository secret named NETLIFY_BUILD_HOOK.
+# To rebuild at any time: Actions > Daily rebuild > Run workflow.
 name: Daily rebuild
 on:
   schedule:
     - cron: "17 9 * * *"   # about 1-2 AM Pacific
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Netlify build
+      - uses: actions/checkout@v4
+      - name: Trigger Netlify build if an event was yesterday
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+          EVENT: ${{ github.event_name }}
         run: |
-          if [ -n "${{ secrets.NETLIFY_BUILD_HOOK }}" ]; then curl -s -X POST -d '{}' "${{ secrets.NETLIFY_BUILD_HOOK }}"; else echo "No build hook set"; fi
+          yesterday=$(TZ=America/Los_Angeles date -d yesterday +%F)
+          if [ "$EVENT" = schedule ] && ! grep -qE "^date: *[\"']?$yesterday" src/events/*.md; then
+            echo "No event on $yesterday, nothing to update"; exit 0
+          fi
+          if [ -z "$HOOK" ]; then echo "No build hook set"; exit 0; fi
+          curl -sS --fail -X POST -d '{}' "$HOOK"

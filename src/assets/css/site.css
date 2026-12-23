@@ -133,6 +133,8 @@ p{margin:0 0 1em}a{color:inherit}img{max-width:100%;display:block}
 .book p{max-width:560px;margin:16px auto 28px;color:var(--ink)}
 .cal{max-width:900px;margin:32px auto 0;background:var(--ivory);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line)}
 .cal iframe{width:100%;height:720px;border:0;display:block}
+.cal-call{scroll-margin-top:12px}.cal-call iframe{height:900px}
+@media(max-width:760px){.cal-call iframe{height:840px}}
 
 /* forms */
 .formwrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,80px);align-items:start}

@@ -7,7 +7,8 @@ permalink: /call/
 <section class="band"><div class="wrap center">
   <p class="lead" style="margin:0 auto">{{ home.book_text }}</p>
   {% if site.booking_url %}
-  <div class="cal"><iframe src="{{ site.booking_url }}" title="Book a call" loading="lazy"></iframe></div>
+  <div class="cal cal-call"><iframe id="call-frame" data-src="{{ site.booking_url }}" title="Book a call"></iframe></div>
+  <script>{% include "call-frame.js" %}</script>
   <p class="note" style="margin-top:14px">Trouble loading? <a href="{{ site.booking_url }}">Open the booking page</a>.</p>
   {% else %}
   <div class="empty" style="margin-top:36px"><h3>Online booking is coming soon</h3><p>For now, send us a note with a few times that work for you and we'll confirm by email.</p><a class="btn" href="/contact/?interest=Discovery%20call">Request a call</a></div>

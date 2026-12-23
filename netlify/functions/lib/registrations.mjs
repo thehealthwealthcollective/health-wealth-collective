@@ -64,6 +64,8 @@ export async function finalize(event, id, extra = {}) {
     }),
   ];
   const results = await Promise.allSettled(tasks);
+  // The "You're booked" page only says an email was sent once it really was
+  if (results[0].value === true) { reg.emailed_at = new Date().toISOString(); await saveReg(reg); }
   results.forEach((r) => r.status === "rejected" && console.error("[notify error]", r.reason));
   return reg;
 }

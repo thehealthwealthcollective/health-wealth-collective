@@ -3,6 +3,8 @@
 import nodemailer from "nodemailer";
 import { esc, money, prettyDate, settings } from "./data.mjs";
 import { payPageUrl, prettyDeadline } from "./zelle.mjs";
+import { directionsUrl, googleCalendarUrl } from "./calendar.mjs";
+import { bookingUrl, icsUrl } from "./links.mjs";
 
 const env = (k) => process.env[k] || "";
 
@@ -66,37 +68,50 @@ export async function subscribe({ email, name, phone, group }) {
 
 // ---------- Confirmation message ----------
 export function confirmationEmail(reg, ev) {
-  const s = settings();
-  const rows = reg.attendees.map((a) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e6d9c3">${esc(a.name)}</td><td style="padding:8px 0;border-bottom:1px solid #e6d9c3">${esc(a.pass)}</td><td style="padding:8px 0;border-bottom:1px solid #e6d9c3;text-align:right">${money(a.price)}</td></tr>`).join("");
-  const list = (arr) => arr.map((i) => `<li style="margin:4px 0">${esc(i)}</li>`).join("");
-  const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:Helvetica,Arial,sans-serif;color:#3D3227">
+  const s = settings(), first = reg.contact.name.split(" ")[0], page = bookingUrl(reg), ics = icsUrl(reg), map = directionsUrl(ev), google = googleCalendarUrl(reg, ev);
+  const eventPage = `${s.url}/events/${ev.slug}/`;
+  const f = "Helvetica,Arial,sans-serif", line = "border-bottom:1px solid #e6d9c3";
+  const link = (href, label) => `<a href="${esc(href)}" style="color:#8A6A3C">${label}</a>`;
+  const head = (t) => `<div style="font:600 22px Georgia,serif;padding:26px 0 8px">${t}</div>`;
+  const rows = reg.attendees.map((a) => `<tr><td style="padding:10px 0;${line}">${esc(a.name)}<br><span style="color:#6F604F;font-size:14px">${esc(a.pass)}</span></td><td style="padding:10px 0;${line};text-align:right;vertical-align:top">${money(a.price)}</td></tr>`).join("");
+  const know = [["What to wear", ev.dress_code], ["What to bring", ev.what_to_bring], ["When you arrive", s.confirmation_note]].filter(([, v]) => v);
+  const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:${f};color:#3D3227">
+<div style="display:none;max-height:0;overflow:hidden">Your spot is saved. Here's everything you need for the day.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4ECDF;padding:28px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FBF6EE;border:1px solid #DFD0B8;border-radius:18px;padding:32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FBF6EE;border:1px solid #DFD0B8;border-radius:18px;padding:32px 28px">
 <tr><td align="center" style="padding-bottom:18px"><img src="${esc(s.url)}/assets/img/logo-email.png" width="120" height="120" alt="${esc(s.name)}" style="display:block"></td></tr>
-<tr><td align="center" style="font:13px Helvetica,Arial;letter-spacing:3px;color:#8A6A3C;text-transform:uppercase">You're booked</td></tr>
-<tr><td align="center" style="font:600 30px Georgia,serif;padding:8px 0 6px">${esc(ev.title)}</td></tr>
-<tr><td align="center" style="font:16px Helvetica,Arial;color:#6F604F;padding-bottom:22px">${esc(prettyDate(ev.date))}${ev.time ? " · " + esc(ev.time) : ""}<br>${esc(ev.address || ev.location)}</td></tr>
-<tr><td style="font:15px/1.6 Helvetica,Arial">Hi ${esc(reg.contact.name.split(" ")[0])}, thank you for registering! Here are your details. Please keep this email; your confirmation number is <b>${esc(reg.id)}</b>.</td></tr>
-<tr><td style="padding:16px 0"><table role="presentation" width="100%" style="font:15px Helvetica,Arial">${rows}
-${reg.promo ? `<tr><td colspan="2" style="padding:10px 0 0">Promo code ${esc(reg.promo.code)}</td><td style="padding:10px 0 0;text-align:right">-${money(reg.discount)}</td></tr>` : ""}
-<tr><td colspan="2" style="padding:10px 0;font-weight:bold">Total paid</td><td style="padding:10px 0;text-align:right;font-weight:bold">${money(reg.total)}</td></tr></table></td></tr>
-${ev.includes?.length ? `<tr><td style="font:15px/1.6 Helvetica,Arial"><b>What's included</b><ul style="padding-left:18px;margin:6px 0 14px">${list(ev.includes)}</ul></td></tr>` : ""}
-${ev.dress_code ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px"><b>Dress code:</b> ${esc(ev.dress_code)}</td></tr>` : ""}
-${ev.what_to_bring ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px"><b>What to bring:</b> ${esc(ev.what_to_bring)}</td></tr>` : ""}
-${s.confirmation_note ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px">${esc(s.confirmation_note)}</td></tr>` : ""}
-<tr><td align="center" style="padding-top:14px"><a href="${esc(s.url)}/events/${esc(ev.slug)}/" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:12px 26px;border-radius:999px;font:15px Helvetica,Arial">View event details</a></td></tr>
-<tr><td align="center" style="font:13px/1.6 Helvetica,Arial;color:#6F604F;padding-top:22px">Questions? Just reply to this email.<br>${esc(s.name)} · Move · Learn · Connect · Grow</td></tr>
+<tr><td align="center" style="font:600 34px/1.15 Georgia,serif;padding:4px 0 10px">You're booked, ${esc(first)}!</td></tr>
+<tr><td align="center" style="font:16px/1.6 ${f};color:#6F604F;padding-bottom:24px">Thank you for showing up for yourself. We can't wait to see you. 🤍</td></tr>
+<tr><td align="center" style="background:#F4ECDF;border:1px solid #DFD0B8;border-radius:14px;padding:24px 18px">
+<div style="font:600 25px/1.2 Georgia,serif">${esc(ev.title)}</div>
+<div style="font:16px/1.6 ${f};padding-top:10px">${esc(prettyDate(ev.date))}${ev.time ? "<br>" + esc(ev.time) : ""}${ev.address || ev.location ? "<br>" + esc(ev.address || ev.location) : ""}</div>
+${map ? `<div style="font:15px ${f};padding-top:8px">${link(map, "Get directions")}</div>` : ""}
+<div style="padding-top:18px"><a href="${esc(page || eventPage)}" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:13px 28px;border-radius:999px;font:15px ${f}">${page ? "View your booking" : "View event details"}</a></div>
+<div style="font:14px/1.6 ${f};color:#6F604F;padding-top:16px">Add to calendar: ${link(google, "Google")}${ics ? " or " + link(ics, "Apple and Outlook") : ""}</div>
+</td></tr>
+<tr><td>${head("Your passes")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:15px/1.5 ${f}">${rows}
+${reg.promo ? `<tr><td style="padding:10px 0 0">Promo code ${esc(reg.promo.code)}</td><td style="padding:10px 0 0;text-align:right">-${money(reg.discount)}</td></tr>` : ""}
+<tr><td style="padding:10px 0 0;font-weight:bold">Total paid</td><td style="padding:10px 0 0;text-align:right;font-weight:bold">${money(reg.total)}</td></tr></table>
+<div style="font:14px/1.6 ${f};color:#6F604F;padding-top:10px">Confirmation number: <b>${esc(reg.id)}</b></div></td></tr>
+${know.length ? `<tr><td>${head("Good to know")}${know.map(([k, v]) => `<div style="font:15px/1.6 ${f};padding-bottom:10px"><b>${k}</b><br>${esc(v)}</div>`).join("")}</td></tr>` : ""}
+${ev.includes?.length ? `<tr><td>${head("What's included")}<ul style="font:15px/1.6 ${f};padding-left:18px;margin:0">${ev.includes.map((i) => `<li style="margin:4px 0">${esc(i)}</li>`).join("")}</ul></td></tr>` : ""}
+<tr><td align="center" style="padding-top:28px"><div style="border-top:1px solid #DFD0B8;padding-top:22px;font:15px/1.6 ${f}"><b>Better with your person</b><br>Know someone who'd love this? ${link(eventPage, "Send them the event")}.</div></td></tr>
+<tr><td align="center" style="font:13px/1.6 ${f};color:#6F604F;padding-top:22px">Questions? Just reply to this email.<br>${esc(s.name)} · Move · Learn · Connect · Grow</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `You're booked: ${ev.title}
-${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}
-${ev.address || ev.location}
+  const text = `You're booked, ${first}!
 
-Confirmation #${reg.id}
+${ev.title}
+${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}
+${ev.address || ev.location || ""}${map ? "\nDirections: " + map : ""}
+
+Confirmation number: ${reg.id}
 ${reg.attendees.map((a) => `- ${a.name}: ${a.pass} (${money(a.price)})`).join("\n")}${reg.promo ? `\nPromo code ${reg.promo.code}: -${money(reg.discount)}` : ""}
 Total paid: ${money(reg.total)}
-${ev.dress_code ? "\nDress code: " + ev.dress_code : ""}
+${know.map(([k, v]) => `\n${k}: ${v}`).join("")}
+${ev.includes?.length ? "\nWhat's included:\n" + ev.includes.map((i) => "- " + i).join("\n") + "\n" : ""}
+${page ? "Your booking: " + page + "\n" : ""}Add to Google Calendar: ${google}${ics ? "\nApple or Outlook calendar: " + ics : ""}
+Know someone who'd love this? Send them the event: ${eventPage}
 
-Event details: ${s.url}/events/${ev.slug}/
 Questions? Reply to this email.`;
   const sms = `${s.name}: You're booked for ${ev.title} on ${prettyDate(ev.date)}${ev.time ? ", " + ev.time : ""}${ev.location ? " in " + ev.location : ""}. Confirmation #${reg.id}. Details were emailed to you. Reply STOP to opt out.`;
   return { html, text, sms };

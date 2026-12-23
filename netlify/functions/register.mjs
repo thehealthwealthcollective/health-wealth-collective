@@ -6,6 +6,7 @@ import { findEvent, settings, todayLA, json } from "./lib/data.mjs";
 import { saveReg, finalize, availability } from "./lib/registrations.mjs";
 import { sendEmail, zelleEmail, zelleAdminEmail } from "./lib/notify.mjs";
 import { loadZelle, payMethods } from "./lib/zelle.mjs";
+import { bookingQuery, confirmedPath, newKey } from "./lib/links.mjs";
 import { applyDiscount, checkCode, loadVendor } from "./lib/promos.mjs";
 
 const clean = (v, n = 120) => String(v ?? "").trim().slice(0, n);
@@ -83,7 +84,7 @@ export default async (req) => {
   if (!method) return json({ error: "Online payments aren't switched on yet. Please contact us to reserve." }, 503);
   const zelle = method === "zelle" ? await loadZelle() : null;
   const id = "HWC-" + crypto.randomBytes(3).toString("hex").toUpperCase();
-  const reg = { id, event: ev.slug, event_title: ev.title, event_date: ev.date,
+  const reg = { id, key: newKey(), event: ev.slug, event_title: ev.title, event_date: ev.date,
     contact: { name: lead.name, email: lead.email, phone: lead.phone }, attendees, total, ...promo,
     ...(vendor?.on ? { vendor: { slug: vendor.slug, name: vendor.name } } : {}),
     referral, newsletter: b.newsletter !== false, sms_ok: !!b.sms_ok,
@@ -94,7 +95,7 @@ export default async (req) => {
   const site = process.env.URL || "http://localhost:8888";
   if (total === 0) {
     await finalize(ev.slug, id);
-    return json({ ok: true, redirect: `/book/confirmed/?id=${id}` });
+    return json({ ok: true, redirect: confirmedPath(reg) });
   }
   if (zelle) {
     const msg = zelleEmail(reg, ev, zelle);
@@ -103,7 +104,7 @@ export default async (req) => {
       sendEmail({ to: process.env.NOTIFY_EMAIL || settings().email, subject: `Zelle payment to watch for: ${lead.name} (${id})`, html: zelleAdminEmail(reg, ev), replyTo: lead.email }),
     ]);
     sent.forEach((r) => r.status === "rejected" && console.error("[notify error]", r.reason));
-    return json({ ok: true, redirect: `/book/zelle/?event=${encodeURIComponent(ev.slug)}&id=${id}` });
+    return json({ ok: true, redirect: "/book/zelle/?" + bookingQuery(reg) });
   }
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -122,7 +123,7 @@ export default async (req) => {
       quantity: g.qty,
       price_data: { currency: "usd", unit_amount: g.cents, product_data: { name: `${ev.title}: ${g.name}${promo ? ` (code ${promo.promo.code})` : ""}` } },
     })),
-    success_url: `${site}/book/confirmed/?id=${id}`,
+    success_url: site + confirmedPath(reg),
     cancel_url: `${site}/book/?event=${ev.slug}&canceled=1`,
     expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
   });

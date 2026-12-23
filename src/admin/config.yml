@@ -35,7 +35,7 @@ collections:
       - { label: Date, name: date, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
       - { label: Time, name: time, widget: string, required: false, hint: "Written the way guests should read it, e.g. 10 AM – 2 PM" }
       - { label: City (shown publicly), name: location, widget: string, required: false, hint: "e.g. Temecula, CA. The full address goes in the next field." }
-      - { label: Full address (private), name: address, widget: string, required: false, hint: "Only sent to guests in their confirmation and reminder emails. Never shown on the website." }
+      - { label: Full address (private), name: address, widget: string, required: false, hint: "Only booked guests see it: in their emails, and on their private \"You're booked\" page with a directions link. Never shown on the public website." }
       - { label: Short description, name: summary, widget: text, hint: "One or two sentences. Shown on the event page, the calendar and in search results." }
       - { label: Photo or flyer, name: image, widget: image, required: false, hint: "JPG or PNG under 2 MB. A landscape or square photo looks best." }
       - { label: Booking open, name: registration_open, widget: boolean, default: true, hint: "Turn off to show the event with \"Opening soon\" before tickets go on sale." }
@@ -327,9 +327,9 @@ collections:
           - { label: Site description (Google), name: description, widget: text, hint: "One sentence that Google shows under your site's name." }
           - { label: Website address, name: url, widget: string, hint: "Used in emails. Only change this if the domain changes." }
           - { label: Discovery call link (Calendly), name: booking_url, widget: string, required: false, hint: "Your Calendly link. The Book a call page shows it." }
-          - { label: Discovery call note, name: booking_note, widget: string, required: false }
+          - { label: Discovery call length (minutes), name: call_minutes, widget: number, value_type: int, min: 5, max: 240, required: false, hint: "Shown on the home page and the Book a call page. Calendly sets the real length of the call, so change it there too." }
           - { label: Newsletter blurb (footer), name: newsletter_blurb, widget: string, required: false }
-          - { label: Extra note in confirmation emails, name: confirmation_note, widget: text, required: false, hint: "e.g. Please arrive 10–15 minutes early to check in." }
+          - { label: Arrival note for booked guests, name: confirmation_note, widget: text, required: false, hint: "Shown on the \"You're booked\" page and in confirmation and reminder emails, e.g. Please arrive 10–15 minutes early to check in." }
       - label: FAQ
         name: faq
         file: src/_data/faq.json
@@ -381,7 +381,7 @@ collections:
               - { label: Title, name: title, widget: string }
               - { label: Text, name: text, widget: text }
           - { label: Discovery call heading, name: book_title, widget: string }
-          - { label: Discovery call text, name: book_text, widget: text }
+          - { label: Discovery call text, name: book_text, widget: text, hint: "Leave the number of minutes out of this text. The length shows under it and is set in Contact, social media & announcement." }
       - label: About page
         name: about
         file: src/_data/about.json

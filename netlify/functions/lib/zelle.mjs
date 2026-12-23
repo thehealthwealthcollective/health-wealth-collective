@@ -3,6 +3,7 @@
 // They're kept in Netlify Blobs, not in the code, because the repository is public.
 import { getStore } from "@netlify/blobs";
 import { settings } from "./data.mjs";
+import { bookingQuery } from "./links.mjs";
 
 const store = () => getStore({ name: "payment-settings", consistency: "strong" });
 // card: she switches this on once her Stripe account is activated, because the key alone doesn't mean it can take payments.
@@ -22,4 +23,4 @@ export const holdUntil = (reg) => new Date(Date.parse(reg.created_at) + (reg.hol
 export const prettyDeadline = (reg) =>
   holdUntil(reg).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }) + " Pacific";
 
-export const payPageUrl = (reg) => `${settings().url}/book/zelle/?event=${encodeURIComponent(reg.event)}&id=${reg.id}`;
+export const payPageUrl = (reg) => settings().url + "/book/zelle/?" + bookingQuery(reg);

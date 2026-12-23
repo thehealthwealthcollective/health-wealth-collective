@@ -46,6 +46,7 @@ noindex: true
       const r = await fetch("/api/zelle?event=" + encodeURIComponent(q.get("event") || "") + "&id=" + encodeURIComponent(q.get("id") || ""), { cache: "no-store" });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
+      if (d.status === "confirmed" && q.get("key")) return location.replace("/book/confirmed/" + location.search);
       if (d.status === "confirmed") return done("You're booked!", "We received your payment. Your confirmation email has all the details.", "Back to events", "/events/");
       if (d.status !== "pending_zelle") return done("This hold has ended", "Please don't send a payment for it. If you already paid, email us and we'll sort it out. Otherwise you can book again.", "Book again", "/book/");
       $("z-total").textContent = "$" + Number(d.total).toFixed(2).replace(/\.00$/, "");

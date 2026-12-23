@@ -64,6 +64,7 @@ title: The Health & Wealth Collective
   <div class="eyebrow" style="justify-content:center">One-on-one</div>
   <h2>{{ home.book_title }}</h2>
   <p>{{ home.book_text }}</p>
+  {% if site.call_minutes %}<p class="call-len">{{ site.call_minutes }} minutes · Free</p>{% endif %}
   <a class="btn" href="/call/">Choose a time</a>
 </div></section>
 

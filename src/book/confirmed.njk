@@ -1,12 +1,103 @@
 ---
-layout: page.njk
+layout: base.njk
 title: You're booked!
-eyebrow: Registration confirmed
-intro: Thank you! Your confirmation email is on its way with your passes, the time and location, and everything you need to know. Check your spam folder if you don't see it in a few minutes.
 permalink: /book/confirmed/
+noindex: true
 ---
-<section class="band center"><div class="wrap">
-  <p class="lead" id="conf-id" style="margin:0 auto 28px"></p>
-  <div class="btns" style="justify-content:center"><a class="btn" href="/events/">Back to events</a>{% set ig = site | socialUrl("Instagram") %}{% if ig %}<a class="btn ghost" href="{{ ig }}">Follow on Instagram</a>{% endif %}</div>
+<header class="phead bk-head">
+  <svg class="bk-sprig" viewBox="0 0 220 60" aria-hidden="true"><use href="#bk-branch"/><use href="#bk-branch" transform="translate(220 0) scale(-1 1)"/><circle cx="110" cy="32" r="3.5" fill="var(--gold)"/>
+    <defs><g id="bk-branch"><path d="M100 34C74 40 44 36 14 16" fill="none" stroke="var(--stem)" stroke-width="1.4" stroke-linecap="round"/><g fill="var(--sage)"><path d="M84 37c-4-10-1-17 5-22 4 9 2 16-5 22Z"/><path d="M62 36c-7-8-6-16-2-22 6 7 7 14 2 22Z"/><path d="M41 30c-8-6-9-14-6-20 7 5 10 12 6 20Z"/><path d="M14 16C8 14 4 9 3 3c7 1 11 6 11 13Z"/></g><g fill="var(--leaf2)"><path d="M75 38c0 9-5 15-12 17 0-9 4-15 12-17Z"/><path d="M52 34c-2 9-8 13-15 14 1-9 7-14 15-14Z"/><path d="M29 25c-4 8-10 10-17 9 3-8 9-11 17-9Z"/></g></g></defs></svg>
+  <div class="eyebrow" id="bk-eyebrow" style="justify-content:center">Registration confirmed</div>
+  <h1 id="bk-title">You're booked!</h1>
+  <p id="bk-intro">Thank you for showing up for yourself. We can't wait to see you.</p>
+</header>
+<section class="band"><div class="wrap">
+  <div id="bk" hidden>
+    <div class="feat bk-card">
+      <div class="fl">
+        <div class="tag">Your event</div>
+        <h2 id="bk-event"></h2>
+        <dl class="bk-facts">
+          <div><dt>When</dt><dd id="bk-when"></dd></div>
+          <div id="bk-where-row"><dt>Where</dt><dd><span id="bk-where"></span><a id="bk-map" target="_blank" rel="noopener" hidden>Get directions</a></dd></div>
+        </dl>
+        <div class="bk-cal"><b>Add it to your calendar</b>
+          <div class="btns"><a class="btn" id="bk-ics">Apple or Outlook</a><a class="btn ghost" id="bk-google" target="_blank" rel="noopener">Google</a></div></div>
+      </div>
+      <div class="fr">
+        <div class="tag">Your passes</div>
+        <ul class="bk-people" id="bk-people"></ul>
+        <div class="total"><span>Total paid</span><b id="bk-total"></b></div>
+        <p class="bk-id">Confirmation number <b id="bk-id"></b></p>
+        <p class="note" id="bk-email"></p>
+      </div>
+    </div>
+    <div id="bk-know" class="bk-know"></div>
+  </div>
+  <div class="empty" id="bk-plain"><h2 id="bk-plain-title">Your spot is saved</h2><p id="bk-plain-text">Your confirmation email has your passes, the time and location, and everything you need to know.</p><a class="btn" id="bk-plain-link" href="/events/">Back to events</a></div>
 </div></section>
-<script>{ const id = new URLSearchParams(location.search).get("id"); if (id && /^HWC-[A-F0-9]{6}$/.test(id)) document.getElementById("conf-id").textContent = "Your confirmation number is " + id + "."; }</script>
+<section class="band alt center" id="bk-share-band"><div class="wrap">
+  <div class="eyebrow">Better together</div><h2>Send this to your person</h2>
+  <p class="lead" style="margin:16px auto 26px">Know someone who'd love to come? Share the event with them.</p>
+  <div class="btns"><button class="btn" type="button" id="bk-share">Invite a friend</button>{% set ig = site | socialUrl("Instagram") %}{% if ig %}<a class="btn ghost" href="{{ ig }}">Follow on Instagram</a>{% endif %}</div>
+  <p class="note" id="bk-shared" role="status" style="margin:16px 0 0"></p>
+</div></section>
+<script>
+{
+  const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), query = location.search;
+  const money = (n) => (n > 0 ? "$" + Number(n).toFixed(2).replace(/\.00$/, "") : "Free");
+  const add = (parent, tag, text, cls) => { const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls; parent.append(el); return el; };
+  let share = { title: {{ site.name | json | safe }}, text: "Come with me to the next Health & Wealth Collective event!", url: location.origin + "/events/" };
+
+  function head(eyebrow, title, intro) { $("bk-eyebrow").textContent = eyebrow; $("bk-title").textContent = title; $("bk-intro").textContent = intro; }
+  function plain(title, text, label, href) {
+    $("bk").hidden = true; $("bk-plain").hidden = false;
+    $("bk-plain-title").textContent = title; $("bk-plain-text").textContent = text; $("bk-plain-link").textContent = label; $("bk-plain-link").href = href;
+  }
+
+  function draw(d) {
+    const e = d.event;
+    head("Registration confirmed", "You're booked, " + d.first_name + "!", "Thank you for showing up for yourself. We can't wait to see you.");
+    $("bk-event").textContent = e.title;
+    $("bk-when").textContent = e.day + (e.time ? ", " + e.time : "");
+    $("bk-where").textContent = e.address || e.location; $("bk-where-row").hidden = !(e.address || e.location);
+    $("bk-map").hidden = !d.directions; if (d.directions) $("bk-map").href = d.directions;
+    $("bk-ics").href = "/api/calendar" + query; $("bk-google").href = d.google;
+    $("bk-people").replaceChildren(); for (const p of d.people) { const li = add($("bk-people"), "li", ""); add(li, "b", p.name); add(li, "span", p.pass); }
+    $("bk-total").textContent = money(d.total); $("bk-id").textContent = d.id;
+    $("bk-email").textContent = d.emailed ? "We sent these details to " + d.email + ". Check your spam folder if you don't see them."
+      : "Save this page or take a screenshot, so you have your details on the day.";
+    const know = $("bk-know"); know.replaceChildren();
+    for (const [k, v] of [["What to wear", e.dress_code], ["What to bring", e.what_to_bring], ["When you arrive", d.note]]) if (v) { const c = add(know, "div", "", "value"); add(c, "h3", k); add(c, "p", v); }
+    if (e.includes.length) { const c = add(know, "div", "", "value"); add(c, "h3", "What's included"); const ul = add(c, "ul", "", "inc"); e.includes.forEach((i) => add(ul, "li", i)); }
+    share = { title: e.title, text: "I'm going to " + e.title + " on " + e.day + ". Come with me!", url: location.origin + e.url };
+    $("bk-plain").hidden = true; $("bk").hidden = false;
+  }
+
+  $("bk-share").addEventListener("click", async () => {
+    if (navigator.share) { try { await navigator.share(share); } catch {} return; }
+    try { await navigator.clipboard.writeText(share.text + " " + share.url); $("bk-shared").textContent = "Copied. Paste it into a text or email."; }
+    catch { $("bk-shared").textContent = "Send them this link: " + share.url; }
+  });
+
+  // Card payments: Stripe tells our site about the payment a moment after sending the guest here, so check a few times.
+  const load = async (tries) => {
+    const again = () => tries < 8 && setTimeout(() => load(tries + 1), 1500 + tries * 500);
+    let r, d;
+    try { r = await fetch("/api/booking" + query, { cache: "no-store" }); d = await r.json(); } catch { if (!again()) unsure(); return; }
+    if (r.status === 404) return plain("Your booking details are in your email", "Look for an email from {{ site.email }}. If you can't find it, write to us and we'll help.", "Back to events", "/events/");
+    if (!r.ok) { if (!again()) unsure(); return; }
+    if (d.status === "confirmed") { draw(d); if (!d.emailed && tries < 3) again(); return; }
+    if (d.method === "zelle" && d.status === "pending_zelle") return location.replace("/book/zelle/" + query);
+    if (d.status === "expired") { $("bk-share-band").hidden = true; head("Booking", "This hold has ended", "We didn't receive a payment for it, so the spot was released."); return plain("Want to come?", "You can book again if there are spots left.", "Book again", "/book/"); }
+    head("Almost there", "Finishing your booking", "This only takes a moment. Please keep this page open.");
+    plain("Confirming your payment", "Your details will show up here as soon as it's done.", "Back to events", "/events/");
+    if (!again()) unsure();
+  };
+  function unsure() {
+    head("Almost there", "We're still confirming your booking", "It's taking longer than usual.");
+    plain("Please don't pay again", "We'll email you once your booking is confirmed. If you don't hear from us today, write to {{ site.email }}" + (q.get("id") ? " with " + q.get("id") : "") + ".", "Back to events", "/events/");
+  }
+  if (q.get("key")) load(0);
+}
+</script>

@@ -29,7 +29,7 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 4. **Live guest list (Google Sheet):** each confirmed guest is added to Rachelle's Google Sheet, on a tab per event, with a "Checked in" checkbox for the door. Adults have name, date of birth, phone and email; kids have name and date of birth. Every row also shows the pass, price and who booked.
 5. A backup CSV of everything is at `https://YOUR-SITE/api/registrations?key=ADMIN_KEY`. Add `&event=event-slug` for one event.
 
-**Guests:** the person booking always gives full name, date of birth, phone and email. Adult guests (18+ on the event day) need the same. Children only need full name and date of birth. The form switches automatically from the date of birth, and the server enforces the same rule.
+**Guests:** the person booking always gives full name, date of birth, phone and email. Adult guests (18+ on the event day) need the same. Children only need full name and date of birth. Everyone booking also answers "Who referred you, or how did you hear about us?"; the newsletter and text checkboxes stay optional. The form switches automatically from the date of birth, and the server enforces the same rule.
 
 **Sold-out limits:** in the dashboard, each event has an optional "Total spots" and each pass an optional "Spots for this pass". The booking page and event page show "Only N left" and "Sold out" live. An unpaid checkout holds its spots for about an hour, then releases them.
 

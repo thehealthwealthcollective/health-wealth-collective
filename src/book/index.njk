@@ -15,14 +15,15 @@ permalink: /book/
       {% for e in collections.upcoming %}<option value="{{ e.page.fileSlug }}">{{ e.data.title }} · {{ e.date | mon }} {{ e.date | day }}</option>{% endfor %}
     </select></label>
     <h3 class="fs-title">Your details</h3>
-    <div class="two"><label>Full name<input name="name" required autocomplete="name"></label><label>Date of birth<input type="date" name="dob" required autocomplete="bday"></label></div>
+    <label>Full name<input name="name" required autocomplete="name"></label>
+    <fieldset class="dob" data-name="dob"><legend>Date of birth</legend></fieldset>
     <div class="two"><label>Phone<input type="tel" name="phone" required autocomplete="tel" placeholder="(555) 555-5555"></label><label>Email<input type="email" name="email" required autocomplete="email"></label></div>
     <label>Your pass<select name="pass" class="pass-select" required></select></label>
     <p class="avail-note" id="avail-note" hidden></p>
     <div id="guests"></div>
     <div class="add-row"><button type="button" class="btn ghost" id="add-adult">+ Add an adult</button><button type="button" class="btn ghost" id="add-child">+ Add a child</button></div>
-    <p class="note" style="margin:-6px 0 0">Adults need a phone and email. For kids under 18, just their name and date of birth.</p>
-    <label>How did you hear about us?<input name="referral"></label>
+    <p class="note" style="margin:-6px 0 0">Every question needs an answer; the email and text checkboxes are up to you. Adults need a phone and email. For kids under 18, just their name and date of birth.</p>
+    <label>Who referred you, or how did you hear about us?<input name="referral" required maxlength="200" placeholder="A friend's name, a vendor, Instagram…"></label>
     <label class="check"><input type="checkbox" name="newsletter" checked> Email me about future events</label>
     <label class="check"><input type="checkbox" name="sms_ok" checked> Text me my confirmation and event reminders</label>
     <fieldset id="pay-box" hidden><legend>How would you like to pay?</legend>
@@ -48,7 +49,8 @@ permalink: /book/
       <label><input type="radio" class="g-type" value="adult" checked> Adult (18+)</label>
       <label><input type="radio" class="g-type" value="child"> Child (under 18)</label>
     </div>
-    <div class="two"><label>Full name<input class="g-name" required autocomplete="off"></label><label>Date of birth<input type="date" class="g-dob" required></label></div>
+    <label>Full name<input class="g-name" required autocomplete="off"></label>
+    <fieldset class="dob" data-class="g-dob"><legend>Date of birth</legend></fieldset>
     <div class="two adult-only"><label>Phone<input type="tel" class="g-phone" placeholder="(555) 555-5555" autocomplete="off"></label><label>Email<input type="email" class="g-email" autocomplete="off"></label></div>
     <label>Pass<select class="g-pass pass-select" required></select></label>
   </fieldset>
@@ -72,6 +74,41 @@ permalink: /book/
 
     const ageOn = (dob, day) => { if (!dob) return null; const [y, m, d] = dob.split("-").map(Number), [Y, M, D] = day.split("-").map(Number); return Y - y - (M < m || (M === m && D < d) ? 1 : 0); };
     const leftFor = (name) => avail?.passes?.find((p) => p.name === name)?.left ?? null;
+
+    // Date of birth: month, day and year menus, plus a calendar button. The date input holds the value (YYYY-MM-DD).
+    function setupDob(box) {
+      const now = new Date(), thisYear = now.getFullYear(), pad = (n) => String(n).padStart(2, "0");
+      const today = thisYear + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+      const opts = (label, list) => '<option value="">' + label + "</option>" + list.map(([v, t]) => '<option value="' + v + '">' + t + "</option>").join("");
+      const months = Array.from({ length: 12 }, (_, i) => [pad(i + 1), new Date(2000, i, 1).toLocaleDateString("en-US", { month: "short" })]);
+      const years = Array.from({ length: thisYear - 1900 }, (_, i) => [thisYear - i, thisYear - i]);
+      box.insertAdjacentHTML("beforeend", '<div class="dob-row">' +
+        '<select class="dob-m" aria-label="Birth month" required>' + opts("Month", months) + "</select>" +
+        '<select class="dob-d" aria-label="Birth day" required></select>' +
+        '<select class="dob-y" aria-label="Birth year" required>' + opts("Year", years) + "</select>" +
+        '<span class="dob-cal"><input type="date" tabindex="-1" aria-hidden="true" min="1901-01-01" max="' + today + '">' +
+        '<button type="button" aria-label="Choose date of birth from a calendar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8V7M16 2.8V7"/></svg></button></span></div>');
+      const [m, d, y] = ["m", "d", "y"].map((k) => box.querySelector(".dob-" + k)), date = box.querySelector('[type="date"]');
+      if (box.dataset.name) date.name = box.dataset.name;
+      if (box.dataset.class) date.classList.add(box.dataset.class);
+      const fillDays = () => {
+        const keep = d.value, n = m.value ? new Date(+y.value || 2000, +m.value, 0).getDate() : 31;
+        d.innerHTML = opts("Day", Array.from({ length: n }, (_, i) => [pad(i + 1), i + 1]));
+        d.value = +keep <= n ? keep : "";
+      };
+      const check = () => d.setCustomValidity(date.value > today ? "Date of birth can't be in the future." : "");
+      fillDays();
+      [m, d, y].forEach((s) => s.addEventListener("change", () => {
+        fillDays();
+        date.value = m.value && d.value && y.value ? y.value + "-" + m.value + "-" + d.value : "";
+        check(); date.dispatchEvent(new Event("change", { bubbles: true }));
+      }));
+      date.addEventListener("change", (e) => {
+        if (!e.isTrusted || !date.value) return;
+        const [Y, M, D] = date.value.split("-"); y.value = Y; m.value = M; fillDays(); d.value = D; check();
+      });
+      box.querySelector("button").addEventListener("click", () => { try { date.showPicker(); } catch { date.focus(); date.click(); } });
+    }
 
     function fillPasses(select, wanted) {
       const keep = wanted || select.value;
@@ -138,6 +175,7 @@ permalink: /book/
       const n = guests.children.length;
       node.querySelectorAll(".g-type").forEach((r) => { r.name = "gtype-" + Date.now() + "-" + n; r.addEventListener("change", () => setType(node, r.value)); });
       node.querySelector(".rm").addEventListener("click", () => { node.remove(); total(); });
+      setupDob(node.querySelector(".dob"));
       node.querySelector(".g-dob").addEventListener("change", (e) => { const a = ageOn(e.target.value, ev().date); if (a !== null) setType(node, a < 18 ? "child" : "adult"); });
       guests.appendChild(node); setType(node, type); fillPasses(node.querySelector(".g-pass"));
       const kid = ev().passes.find((p) => /kid|child/i.test(p.name) && leftFor(p.name) !== 0);
@@ -145,6 +183,7 @@ permalink: /book/
       total(); node.querySelector(".g-name").focus();
     }
 
+    setupDob(form.querySelector(".dob"));
     sel.addEventListener("change", () => loadAvail());
     form.addEventListener("change", (e) => e.target.matches('.pass-select, [name="method"]') && total());
     document.getElementById("add-adult").addEventListener("click", () => addGuest("adult"));

@@ -1,0 +1,65 @@
+---
+layout: base.njk
+---
+{%- from "macros.njk" import testimonialsBand -%}
+{% set ev = collections.upcoming | eventFor(event) %}
+<section class="lp">
+  <img class="lp-logo" src="/assets/img/logo-400.webp" alt="{{ site.name }}" width="104" height="104">
+  <div class="lp-in">
+    <div class="lp-copy">
+      {% if eyebrow %}<div class="eyebrow">{{ eyebrow }}</div>{% endif %}
+      <h1>{{ title }}</h1>
+      {% if ev %}<p class="lp-when">{{ ev.date | weekday }}, {{ ev.date | longdate }}{% if ev.data.time %} · {{ ev.data.time }}{% endif %}{% if ev.data.location %} · {{ ev.data.location }}{% endif %}</p>
+      {% elif details and not event %}<p class="lp-when">{{ details }}</p>{% endif %}
+      <p class="lp-intro">{{ intro }}</p>
+    </div>
+    <div class="lp-form">
+      <form class="lp-card" id="lead" method="post" data-page="{{ page.fileSlug }}">
+        <h2>{{ form_title or "Join the list" }}</h2>
+        <p class="hp"><label>Leave this empty <input name="company_website" tabindex="-1" autocomplete="off"></label></p>
+        <label>First name<input name="first_name" required maxlength="80" autocomplete="given-name"></label>
+        <label>Email<input type="email" name="email" required maxlength="160" autocomplete="email"></label>
+        {% if phone_field != "Don't ask" %}<label>Phone{% if phone_field != "Required" %} (optional){% endif %}<input type="tel" name="phone" maxlength="30" autocomplete="tel"{% if phone_field == "Required" %} required{% endif %}></label>{% endif %}
+        {% if question and choices and choices.length %}<fieldset><legend>{{ question }}</legend><div class="chips">{% for c in choices %}<label><input type="checkbox" name="answers" value="{{ c }}">{{ c }}</label>{% endfor %}</div></fieldset>{% endif %}
+        <div class="alert" id="lead-error" role="alert" hidden></div>
+        <button class="btn" type="submit">{{ button_label or "Sign me up" }}</button>
+        <p class="note">We'll send you news and event invites by email. Unsubscribe anytime. <a href="/policies/privacy/" target="_blank" rel="noopener">Privacy policy</a></p>
+      </form>
+      <div class="lp-card" id="lead-thanks" hidden>
+        <h2 tabindex="-1">{{ thanks_title or "You're on the list" }}</h2>
+        {% if thanks_text %}<p>{{ thanks_text }}</p>{% endif %}
+        {% set ig = site | socialUrl("Instagram") %}
+        {% if ev and ev.data.registration_open != false %}<a class="btn" href="/book/?event={{ ev.page.fileSlug }}">Get your ticket</a>
+        {% elif ig %}<a class="btn" href="{{ ig }}">Follow us on Instagram</a>{% endif %}
+      </div>
+    </div>
+    {% if points and points.length %}<div class="lp-more"><ul class="inc">{% for x in points %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="lp-pic arch">{% if image %}<img src="{{ image }}" alt="">{% else %}{% include "art-still.njk" %}{% endif %}</div>
+  </div>
+</section>
+{{ testimonialsBand(testimonials) }}
+<div class="lp-foot">© {% year %} {{ site.name }} · <a href="/policies/privacy/">Privacy</a> · <a href="/policies/terms/">Terms</a> · <a href="mailto:{{ site.email }}">{{ site.email }}</a></div>
+<script>
+{
+  const form = document.getElementById("lead"), error = document.getElementById("lead-error"), button = form.querySelector("button");
+  const from = new URLSearchParams(location.search);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); error.hidden = true; button.disabled = true;
+    const f = new FormData(form);
+    const body = { ...Object.fromEntries(f), answers: f.getAll("answers"), page: form.dataset.page };
+    // Which ad brought them here, from the ad's link
+    for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) body[k] = from.get(k) || "";
+    try {
+      const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error);
+      const thanks = document.getElementById("lead-thanks");
+      form.hidden = true; thanks.hidden = false;
+      thanks.scrollIntoView({ block: "center" }); thanks.querySelector("h2").focus({ preventScroll: true });
+    } catch (err) {
+      error.textContent = err.message && !(err instanceof TypeError) ? err.message : "That didn't go through. Please check your connection and try again.";
+      error.hidden = false; button.disabled = false;
+    }
+  });
+}
+</script>

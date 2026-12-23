@@ -277,6 +277,29 @@
     },
   });
 
+  // ---------- Landing page for ads ----------
+  var LandingPreview = createClass({
+    render: function () {
+      var e = this.props.entry, photo = asset(this.props, d(e, "image")), points = d(e, "points") || [], choices = d(e, "choices") || [], phone = d(e, "phone_field") || "Optional";
+      var field = function (label) { return h("label", { key: label }, label, h("input", { readOnly: true })); };
+      return h("div", { className: "look-" + (d(e, "look") || "gold") }, bar("Ad page", d(e, "draft") ? "Hidden (draft): not on the website yet" : null),
+        h("section", { className: "lp" }, h("div", { className: "lp-in" },
+          h("div", { className: "lp-copy" }, d(e, "eyebrow") ? h("div", { className: "eyebrow" }, d(e, "eyebrow")) : null,
+            h("h1", null, d(e, "title") || h("span", { className: "pv-empty" }, "Headline")),
+            d(e, "event") ? h("p", { className: "pv-empty" }, "The event's date, time and city show here.") : d(e, "details") ? h("p", { className: "lp-when" }, d(e, "details")) : null,
+            h("p", { className: "lp-intro" }, d(e, "intro"))),
+          h("div", { className: "lp-form" }, h("div", { className: "card lp-card" },
+            h("h2", null, d(e, "form_title") || "Join the list"), field("First name"), field("Email"),
+            phone === "Don't ask" ? null : field(phone === "Required" ? "Phone" : "Phone (optional)"),
+            d(e, "question") && choices.length ? h("fieldset", null, h("legend", null, d(e, "question")), h("div", { className: "chips" }, choices.map(function (c, k) { return h("label", { key: k }, c); }))) : null,
+            h("span", { className: "btn" }, d(e, "button_label") || "Sign me up"))),
+          h("div", { className: "lp-more" }, h("ul", { className: "inc" }, points.map(function (x, k) { return h("li", { key: k }, x); }))),
+          photo ? h("div", { className: "lp-pic arch" }, h("img", { src: photo, alt: "" })) : null)),
+        h("section", { className: "band center" }, h("p", { className: "pv-empty" }, "After they sign up:"), h("h2", null, d(e, "thanks_title") || "You're on the list"), h("p", { className: "lead" }, d(e, "thanks_text"))));
+    },
+  });
+
+  CMS.registerPreviewTemplate("landing", LandingPreview);
   CMS.registerPreviewTemplate("spotlights", SpotlightPreview);
   CMS.registerPreviewTemplate("pages", PagePreview);
   CMS.registerPreviewTemplate("events", EventPreview);
@@ -289,7 +312,7 @@
 
   // Handy links at the end of the left menu. Decap has no setting for extra links,
   // so they're added to the page whenever Decap draws the menu.
-  const LINKS = [["Payments", "/admin/payments/"], ["Promos & vendor links", "/admin/promos/"], ["View website", "/"]];
+  const LINKS = [["Payments", "/admin/payments/"], ["Promos & vendor links", "/admin/promos/"], ["Ad leads", "/admin/leads/"], ["View website", "/"]];
   function addLinks() {
     const list = document.querySelector('ul[class*="-SidebarNavList"]');
     const model = list && list.querySelector('a[class*="-SidebarNavLink"]');

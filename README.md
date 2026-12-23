@@ -15,6 +15,7 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 | Vendor hub | `/vendors/hub/` | Confirmed vendors enter a passcode to see load-in notes and each event's group chat link |
 | About, Contact | `/about/`, `/contact/` | Founders and the general lead form |
 | Discovery call | `/call/` | Embeds Calendly or Cal.com |
+| Ad pages | `/go/<name>/` | Landing pages for ads, with a short sign-up form and no menu. Not linked from the site or listed in search |
 | Dashboard | `/admin/` | Where Rachelle edits everything |
 | Promos & vendor links | `/admin/promos/` | Promo codes, vendor links and the bookings each one brought in |
 
@@ -59,6 +60,13 @@ Rachelle runs both from **Promos & vendor links** in the dashboard (`/admin/prom
 - **Vendor links:** any page with `?vendor=their-name` on the end. `site.js` remembers the vendor in the guest's browser for 30 days (the latest link wins), and the booking is saved with that vendor. A link can come with a promo code, which fills in on the booking form.
 - **Results:** the page counts confirmed bookings, people and ticket sales per code and per vendor. Commissions aren't calculated. The "new registration" email shows the vendor and code too, and both are sent with each guest to the Google Sheet (`promo_code`, `vendor_link`).
 - A code or link that has bookings can be turned off but not deleted, so its results stay.
+
+## Landing pages for ads
+
+1. **Pages:** Rachelle creates them under **Ad pages** in the dashboard (`src/landing/*.md`, layout `landing.njk`). Each lives at `/go/<name>/`, uses `bare: true` in `base.njk` to drop the menu, newsletter and footer, and is `noindex`.
+2. **Sign-ups:** the form posts to `/api/lead`, which saves the person in Netlify Blobs (`leads`), adds them to the MailerLite Subscribers group and emails a notice, if those are set up. Signing up twice on one page keeps one entry.
+3. **Which ad worked:** the page passes along `utm_source`, `utm_medium`, `utm_campaign` and `utm_content` from its link. No cookies or tracking pixels are used.
+4. **Ad leads** (`/admin/leads/`, dashboard login) lists sign-ups by page and ad, downloads them as a CSV, and has each page's link plus the tracking text for Meta's "URL parameters" box.
 
 ## Environment variables (Netlify > Project configuration > Environment variables)
 

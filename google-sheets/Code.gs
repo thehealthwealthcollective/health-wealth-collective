@@ -26,7 +26,8 @@ const GUEST_HEADERS = ['Checked in', 'Confirmation #', 'Guest name', 'Adult / Ch
   'Price', 'Paid', 'Booked by', 'Booker phone', 'Booker email', 'Heard about us', 'Booked at', 'Notes'];
 const ALL_GUESTS = 'All guests';
 const ALL_HEADERS = ['Event', 'Event date', 'Guest name', 'Adult / Child', 'Date of birth', 'Phone', 'Email', 'Pass',
-  'Price', 'Paid', 'Confirmation #', 'Booked by', 'Booker phone', 'Booker email', 'Heard about us', 'Booked at', 'Follow-up notes'];
+  'Price', 'Paid', 'Confirmation #', 'Booked by', 'Booker phone', 'Booker email', 'Heard about us', 'Booked at', 'Promo code', 'Vendor link',
+  'Follow-up notes'];
 const DAY = 'mmm d, yyyy', DAY_TIME = 'mmm d, yyyy h:mm am/pm';
 const VENDOR_HEADERS = ['Submitted', 'Name', 'Business name', 'Phone', 'Email', 'Joining as', 'What they sell / offer',
   'Instagram / website', 'Event interest', 'Message', 'Status', 'Notes'];
@@ -92,7 +93,8 @@ function addGuests(data) {
 
   addToAllGuests(data.rows.map(function (r) {
     return [data.event, data.event_date, r.name, r.type, r.dob, r.phone, r.email, r.pass, r.price, r.paid,
-      r.confirmation, r.booked_by, r.booked_by_phone, r.booked_by_email, r.referral, new Date(r.booked_at), ''];
+      r.confirmation, r.booked_by, r.booked_by_phone, r.booked_by_email, r.referral, new Date(r.booked_at),
+      r.promo_code || '', r.vendor_link || '', ''];
   }));
 }
 

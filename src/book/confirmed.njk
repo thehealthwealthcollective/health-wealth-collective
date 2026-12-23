@@ -89,6 +89,7 @@ noindex: true
     if (!r.ok) { if (!again()) unsure(); return; }
     if (d.status === "confirmed") { draw(d); if (!d.emailed && tries < 3) again(); return; }
     if (d.method === "zelle" && d.status === "pending_zelle") return location.replace("/book/zelle/" + query);
+    if (d.status === "canceled") { $("bk-share-band").hidden = true; head("Booking", "This booking was canceled", "Your spot has been released."); return plain("Questions about it?", "Write to {{ site.email }} with " + d.id + " and we'll help.", "See upcoming events", "/events/"); }
     if (d.status === "expired") { $("bk-share-band").hidden = true; head("Booking", "This hold has ended", "We didn't receive a payment for it, so the spot was released."); return plain("Want to come?", "You can book again if there are spots left.", "Book again", "/book/"); }
     head("Almost there", "Finishing your booking", "This only takes a moment. Please keep this page open.");
     plain("Confirming your payment", "Your details will show up here as soon as it's done.", "Back to events", "/events/");

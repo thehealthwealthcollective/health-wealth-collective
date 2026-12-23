@@ -11,6 +11,8 @@
  *    with a "Checked in" checkbox column for the door. New bookings add rows automatically.
  *  - The "All guests" tab lists every guest from every event in one place, with their birthday and a notes column.
  *  - Vendor applications land on the "Vendors" tab with a Status dropdown.
+ *  - Check-ins, cancellations and vendor statuses are changed on the website's Guests page (/admin/guests/) and copied here.
+ *    Changing them here does not change the website.
  *  - You can edit, sort, filter and add columns or notes freely. New rows always go to the bottom.
  *
  * Updating an older copy: keep your own SECRET (and SHEET_ID), paste the rest, run setUpLists once, then
@@ -40,6 +42,8 @@ function doPost(e) {
     if (data.secret !== SECRET) return out({ ok: false, error: 'bad secret' });
     if (data.kind === 'guest') addGuests(data);
     else if (data.kind === 'vendor') addVendor(data.row);
+    else if (data.kind === 'guest-update') updateGuests(data);
+    else if (data.kind === 'vendor-update') updateVendor(data);
     else return out({ ok: false, error: 'unknown kind' });
     return out({ ok: true });
   } catch (err) {
@@ -139,11 +143,39 @@ function setUpLists() {
   [vendors, all].forEach(function (sh) { ss.setActiveSheet(sh); ss.moveActiveSheet(1); });
 }
 
+// Runs fn(row number, columns by header name) on every row the test matches. Finds columns by their header, so they can be moved.
+function eachRow(name, test, fn) {
+  const sh = book().getSheetByName(name);
+  if (!sh) return;
+  const values = sh.getDataRange().getValues(), col = {};
+  values[0].forEach(function (h, i) { col[h] = i; });
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    if (test(function (h) { return h in col ? String(row[col[h]]) : ''; })) fn(function (h, v) { if (h in col) sh.getRange(i + 1, col[h] + 1).setValue(v); });
+  }
+}
+
+// A check-in or cancellation made on the website's Guests page
+function updateGuests(data) {
+  const mine = function (get) { return get('Confirmation #') === data.confirmation && (!data.name || get('Guest name') === data.name); };
+  eachRow(tabName(data.event, data.event_date), mine, function (set) {
+    if (data.canceled) set('Paid', 'Canceled'); else set('Checked in', data.checked_in === true);
+  });
+  if (data.canceled) eachRow(ALL_GUESTS, mine, function (set) { set('Paid', 'Canceled'); });
+}
+
+// A vendor status changed on the website's Guests page
+function updateVendor(data) {
+  eachRow('Vendors', function (get) {
+    return get('Email') === String(data.email) && get('Business name') === String(data.business) && get('Name') === String(data.name);
+  }, function (set) { set('Status', data.status); });
+}
+
 function addVendor(r) {
   const sh = sheetFor('Vendors', VENDOR_HEADERS, '#E4D4BA');
   const row = sh.getLastRow() + 1;
   sh.getRange(row, 1, 1, VENDOR_HEADERS.length).setValues([[new Date(r.submitted_at), r.name, r.business, r.phone, r.email,
-    r.type, r.category, r.link, r.event, r.message, 'New', ''].map(plain)]);
+    r.type, r.category, r.link, r.event, r.message, r.status || 'New', ''].map(plain)]);
   sh.getRange(row, 1).setNumberFormat(DAY_TIME);
   const rule = SpreadsheetApp.newDataValidation().requireValueInList(['New', 'Contacted', 'Confirmed', 'Declined'], true).build();
   sh.getRange(row, 11).setDataValidation(rule);

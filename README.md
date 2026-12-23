@@ -17,6 +17,7 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 | Discovery call | `/call/` | Embeds Calendly or Cal.com |
 | Ad pages | `/go/<name>/` | Landing pages for ads, with a short sign-up form and no menu. Not linked from the site or listed in search |
 | Dashboard | `/admin/` | Where Rachelle edits everything |
+| Guests & vendors | `/admin/guests/` | Everyone coming to each event, their ticket, check-in, and the vendor list |
 | Promos & vendor links | `/admin/promos/` | Promo codes, vendor links and the bookings each one brought in |
 
 ## How booking works
@@ -38,6 +39,24 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 **Day-before reminders:** every morning at 9 AM Pacific (10 AM in summer), everyone booked for an event happening tomorrow gets a "See you tomorrow" email, plus a text if texting is on and they opted in. Each booking is reminded once.
 
 **Vendor list (Google Sheet):** each vendor form submission is added to the "Vendors" tab: name, business name, phone, email, type, what they sell, links, event interest and message, with a Status dropdown (New, Contacted, Confirmed, Declined).
+
+## "You're booked" page and email
+
+After booking, guests land on `/book/confirmed/` with their event, passes, full address, directions, what to wear and bring, "add to calendar" (Google, or a file for Apple and Outlook) and "invite a friend". The confirmation email has the same and links back to it.
+
+- The link holds a private random key (`key` on the booking, `lib/links.mjs`). `/api/booking` and `/api/calendar` need it, so nobody else can look up a guest or the address. Bookings from before this have no key and get a general page.
+- After a card payment the page waits for Stripe's message, checking a few times. It says an email was sent only when one really was.
+- Calendar times are read from the event's Time text (`lib/calendar.mjs`). With no readable time, it's an all-day entry; with only a start time, it blocks out two hours.
+- **Discovery call length** is set in the dashboard under Contact, social media & announcement. Calendly sets the real length, so change it there too.
+
+## Guests & vendors page
+
+`/admin/guests/` (dashboard login, made for phones) is where the team checks people in, resends a confirmation (to a corrected address if needed), cancels a booking and runs the vendor list.
+
+- **This page is where changes are made.** Check-ins, cancellations and vendor statuses are copied to the Google Sheet. Changing them in the sheet does not change the website. The sheet needs the current `google-sheets/Code.gs` for this.
+- Canceling frees the spots. It doesn't email the guest or send a refund.
+- Vendor form submissions are saved here from the day this went live; earlier ones are in Netlify Forms and can be added by hand. A vendor added to an event becomes Confirmed and can be checked in there.
+- Stored in Netlify Blobs: `registrations`, `checkins` (one entry per arrival) and `vendor-list`.
 
 ## Zelle payments
 

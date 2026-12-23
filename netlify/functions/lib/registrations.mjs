@@ -12,9 +12,7 @@ export async function loadReg(event, id) { return store().get(`${event}/${id}`, 
 export async function listRegs(event) {
   const s = store();
   const { blobs } = await s.list(event ? { prefix: event + "/" } : {});
-  const out = [];
-  for (const b of blobs) { const r = await s.get(b.key, { type: "json" }); if (r) out.push(r); }
-  return out;
+  return (await Promise.all(blobs.map((b) => s.get(b.key, { type: "json" })))).filter(Boolean);
 }
 
 // A pending (unpaid) checkout holds its spots for 65 minutes, the life of a Stripe checkout page.
@@ -23,8 +21,8 @@ const HOLD_MS = 65 * 60 * 1000;
 export const holds = (r) => r.status === "confirmed" || (r.status === "pending_zelle" && holdUntil(r) > new Date()) || (r.status === "pending_payment" && Date.now() - Date.parse(r.created_at) < HOLD_MS);
 
 // Spots left per pass and for the whole event (null = no limit).
-export async function availability(ev) {
-  const regs = (await listRegs(ev.slug)).filter(holds);
+export async function availability(ev, all) {
+  const regs = (all ? all.filter((r) => r.event === ev.slug) : await listRegs(ev.slug)).filter(holds);
   const used = {}; let total = 0;
   for (const r of regs) for (const a of r.attendees) { used[a.pass] = (used[a.pass] || 0) + 1; total++; }
   const eventLeft = ev.capacity ? Math.max(0, ev.capacity - total) : null;
@@ -40,7 +38,7 @@ export async function availability(ev) {
 export async function finalize(event, id, extra = {}) {
   const reg = await loadReg(event, id);
   if (!reg) throw new Error("Registration not found: " + event + "/" + id);
-  if (reg.status === "confirmed") return reg;
+  if (reg.status === "confirmed" || reg.status === "canceled") return reg; // canceled by the team: a repeated Stripe message must not bring it back
   const ev = findEvent(reg.event) || { title: reg.event_title, date: reg.event_date, slug: reg.event };
   Object.assign(reg, extra, { status: "confirmed", confirmed_at: new Date().toISOString() });
   await saveReg(reg);

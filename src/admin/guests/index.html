@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Guests &amp; vendors | The Health &amp; Wealth Collective</title>
+  <link rel="icon" href="/assets/img/favicon-64.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/admin/payments/payments.css" />
+  <link rel="stylesheet" href="/admin/guests/guests.css" />
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+  <header class="ptop"><a href="/admin/">← Dashboard</a><span id="who"></span></header>
+  <main class="pwrap">
+    <h1>Guests &amp; vendors</h1>
+    <div class="alert" id="alert" role="alert" hidden></div>
+
+    <section class="empty" id="login" hidden>
+      <h2>Log in to see your guests</h2><p>Use the same email and password as your dashboard.</p>
+      <button class="btn" id="login-btn">Log in</button>
+    </section>
+
+    <div id="app" hidden>
+      <div class="g-top">
+        <label>Event<select id="event"></select></label>
+        <button class="btn ghost" id="refresh">Refresh</button>
+      </div>
+      <div class="g-tabs" role="tablist">
+        <button role="tab" id="tab-guests" aria-controls="guests-panel" aria-selected="true">Guests</button>
+        <button role="tab" id="tab-vendors" aria-controls="vendors-panel" aria-selected="false">Vendors</button>
+      </div>
+
+      <section id="guests-panel" role="tabpanel" aria-labelledby="tab-guests">
+        <dl class="stats" id="stats"></dl>
+        <div class="g-find">
+          <label class="wide">Find a guest<input id="q" type="search" placeholder="Name, email, phone or confirmation number" autocomplete="off"></label>
+          <label>Ticket<select id="tier"></select></label>
+          <label>Show<select id="show"><option value="">Everyone</option><option value="out">Not here yet</option><option value="in">Checked in</option><option value="unpaid">Not paid yet</option></select></label>
+        </div>
+        <div id="guests"></div>
+        <details class="who" id="canceled-box" hidden><summary></summary><ul class="paid" id="canceled"></ul></details>
+        <div class="btns g-csv"><button class="btn ghost" id="csv">Download list</button></div>
+      </section>
+
+      <section id="vendors-panel" role="tabpanel" aria-labelledby="tab-vendors" hidden>
+        <div id="vendors-here"></div>
+        <div class="res-row g-head"><h2 id="all-title">Vendor list</h2><button class="btn sm" id="v-new">Add a vendor</button></div>
+        <p class="lead">Everyone who fills out the vendor form on your website shows up here.</p>
+        <form class="card" id="v-form" hidden>
+          <h3 id="v-title">New vendor</h3>
+          <div class="two"><label>Business name<input id="v-business" maxlength="120" autocomplete="off"></label><label>Contact name<input id="v-name" maxlength="120" autocomplete="off"></label></div>
+          <div class="two"><label>Phone<input id="v-phone" type="tel" maxlength="40" autocomplete="off"></label><label>Email<input id="v-email" type="email" maxlength="160" autocomplete="off"></label></div>
+          <div class="two"><label>Joining as<select id="v-type"><option>Vendor</option><option>Sponsor</option><option>Instructor or speaker</option></select></label><label>Status<select id="v-status"></select></label></div>
+          <div class="two"><label>What they sell or offer<input id="v-category" maxlength="200" autocomplete="off"></label><label>Instagram or website<input id="v-link" maxlength="200" autocomplete="off"></label></div>
+          <fieldset id="v-events-box"><legend>Events they're coming to</legend><div class="chips" id="v-events"></div></fieldset>
+          <label>Your notes<textarea id="v-notes" maxlength="2000" placeholder="Booth size, fee, what they need…"></textarea></label>
+          <div class="btns"><button class="btn" type="submit" id="v-save">Save</button><button class="btn ghost" type="button" id="v-cancel">Close</button></div>
+        </form>
+        <label class="g-status">Show<select id="v-filter"></select></label>
+        <div id="vendors"></div>
+      </section>
+    </div>
+  </main>
+  <script src="/admin/guests/guests.js"></script>
+</body>
+</html>

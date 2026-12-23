@@ -1,0 +1,26 @@
+/* Guests page in the dashboard. Builds on the Payments page's styles, sized for checking people in from a phone. */
+.g-top{display:flex;gap:12px;align-items:end}.g-top label{flex:1}
+.g-tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-top:22px}
+.g-tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 2px;min-height:48px;font:500 23px var(--serif);color:var(--soft);cursor:pointer}
+.g-tabs [aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.pwrap section[role=tabpanel]{margin-top:22px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin:0}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats dt{font-size:14px;color:var(--soft)}
+.stats dd{margin:0;font:500 32px/1.1 var(--serif);font-variant-numeric:lining-nums}
+.g-find{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin:22px 0 16px}
+.g-row{background:var(--ivory);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.g-row.in{background:transparent}
+.g-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.g-main b{display:block;font:500 23px/1.2 var(--serif);overflow-wrap:anywhere}
+.g-sub{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:15px;color:var(--soft)}
+.g-sub .tier{color:var(--bronze);font-weight:400}.g-warn{color:#8a3b22}
+.g-in{min-width:124px;padding:0 18px}.g-row.in .g-in{background:var(--olive);color:var(--ivory);border-color:var(--olive)}
+.g-row details{margin-top:6px}.g-row summary{cursor:pointer;color:var(--bronze);font-size:15px;min-height:32px;padding:4px 0}
+.g-facts{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 14px;margin:8px 0 14px;font-size:15px}
+.g-facts dt{color:var(--soft)}.g-facts dd{margin:0;overflow-wrap:anywhere}.g-facts a{color:var(--bronze)}
+.g-mail{display:flex;gap:10px;align-items:end;margin-bottom:12px}.g-mail label{flex:1}
+.g-head{align-items:center;margin-bottom:10px}.g-head h2{margin:0}.g-status{margin-bottom:14px}
+.g-csv{margin-top:18px}details.who{margin-top:18px}details.who summary{cursor:pointer;color:var(--bronze);min-height:32px}
+#vendors-here:not(:empty){margin-bottom:34px}#vendors-here h2{margin-bottom:12px;font-variant-numeric:lining-nums}
+@media(max-width:620px){.g-find{grid-template-columns:1fr 1fr}.g-find .wide{grid-column:1/-1}.g-in{min-width:104px;padding:0 14px}.g-facts{grid-template-columns:100px minmax(0,1fr)}}

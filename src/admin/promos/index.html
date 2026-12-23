@@ -61,6 +61,15 @@
           <div class="btns"><button class="btn" type="submit" id="vendor-save">Create link</button><button class="btn ghost" type="button" id="vendor-cancel" hidden>Cancel</button></div>
           <p class="note" id="vendor-saved" role="status"></p>
         </form>
+        <div class="card rank" id="rank-box" hidden>
+          <h3>Who's bringing in the most</h3>
+          <div class="two">
+            <label>Event<select id="r-event"></select></label>
+            <label>Rank by<select id="r-by"><option value="sales">Ticket sales</option><option value="bookings">Bookings</option><option value="people">People</option></select></label>
+          </div>
+          <table><thead><tr><th scope="col">Vendor</th><th scope="col">Bookings</th><th scope="col">People</th><th scope="col">Sales</th></tr></thead><tbody id="rank"></tbody></table>
+          <p class="note">Counts paid and free bookings that are confirmed. Unpaid holds aren't included.</p>
+        </div>
         <label id="open-box" hidden>Links open on<select id="v-page"></select></label>
         <div id="vendors"></div>
       </section>

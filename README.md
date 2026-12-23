@@ -57,7 +57,7 @@ Rachelle runs both from **Promos & vendor links** in the dashboard (`/admin/prom
 
 - **Promo codes:** a percentage or dollar amount off the whole booking, with an optional event, last day and limit on bookings. Guests type the code on `/book/`, or arrive with it filled in from `/book/?promo=CODE`. `/api/register` checks the code and works out the price itself. Unpaid holds count toward a code's limit until they run out. If less than 50 cents would be left to pay, the booking is free, because cards can't be charged less.
 - **Vendor links:** any page with `?vendor=their-name` on the end. `site.js` remembers the vendor in the guest's browser for 30 days (the latest link wins), and the booking is saved with that vendor. A link can come with a promo code, which fills in on the booking form.
-- **Results:** the page counts confirmed bookings, people and ticket sales per code and per vendor. Commissions aren't calculated. The "new registration" email shows the vendor and code too, and both are sent with each guest to the Google Sheet (`promo_code`, `vendor_link`).
+- **Results:** the page counts confirmed bookings, people and ticket sales per code and per vendor. A table ranks vendors by ticket sales, bookings or people, for all events or one. Vendors don't earn a commission, so none is calculated. The "new registration" email shows the vendor and code too, and both are sent with each guest to the Google Sheet (`promo_code`, `vendor_link`).
 - A code or link that has bookings can be turned off but not deleted, so its results stay.
 
 ## Environment variables (Netlify > Project configuration > Environment variables)

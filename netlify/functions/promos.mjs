@@ -31,7 +31,7 @@ async function list() {
     vendors: vendors.sort((a, b) => a.name.localeCompare(b.name)).map((v) => {
       const mine = regs.filter((r) => r.vendor?.slug === v.slug);
       return { ...v, ...results(mine), list: mine.filter(holds).sort(newest).map((r) => ({
-        id: r.id, name: r.contact.name, event_title: r.event_title, people: r.attendees.length, total: r.total, paid: r.status === "confirmed" })) };
+        id: r.id, name: r.contact.name, event: r.event, event_date: r.event_date, event_title: r.event_title, people: r.attendees.length, total: r.total, paid: r.status === "confirmed" })) };
     }),
   });
 }

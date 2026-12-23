@@ -45,12 +45,26 @@
         r.people + (r.people === 1 ? " person" : " people") + " · " + esc(r.id) + (r.paid ? "" : " · not paid yet") + "</span></li>").join("") + "</ul></details>" : "") + buttons(v) + "</article>";
   }
 
+  // Vendors from most to least, for every event or just one. Vendors with nothing yet are listed too.
+  function drawRank() {
+    const ev = $("r-event").value, by = $("r-by").value;
+    const rows = data.vendors.map((v) => {
+      const mine = v.list.filter((r) => r.paid && (!ev || r.event === ev));
+      return { name: v.name, bookings: mine.length, people: mine.reduce((s, r) => s + r.people, 0), sales: Math.round(mine.reduce((s, r) => s + r.total, 0) * 100) / 100 };
+    }).sort((a, b) => b[by] - a[by] || b.sales - a.sales || b.people - a.people || a.name.localeCompare(b.name));
+    // Vendors with the same number share a place
+    $("rank").innerHTML = rows.map((r) => '<tr><th scope="row"><span class="place">' + (r[by] ? rows.findIndex((x) => x[by] === r[by]) + 1 : "–") + "</span>" + esc(r.name) + "</th><td>" + r.bookings + "</td><td>" + r.people + "</td><td>" + money(r.sales) + "</td></tr>").join("");
+  }
+
   function draw() {
     const keep = (id, html) => { const v = $(id).value; $(id).innerHTML = html; if ([...$(id).options].some((o) => o.value === v)) $(id).value = v; };
     keep("c-event", opt("", "Any event") + data.events.map((e) => opt(e.slug, e.title + " (" + day(e.date) + ")")).join(""));
     keep("v-code", opt("", "No discount") + data.codes.map((c) => opt(c.code, c.code + " (" + off(c) + ")")).join(""));
     keep("v-page", opt("/events/", "All events") + data.events.map((e) => opt("/events/" + e.slug + "/", e.title + " (" + day(e.date) + ")")).join("") + opt("/", "Home page"));
-    $("open-box").hidden = !data.vendors.length;
+    const booked = new Map(data.vendors.flatMap((v) => v.list).filter((r) => r.paid).sort((a, b) => b.event_date.localeCompare(a.event_date)).map((r) => [r.event, r.event_title + " (" + day(r.event_date) + ")"]));
+    keep("r-event", opt("", "All events") + [...booked].map(([slug, title]) => opt(slug, title)).join(""));
+    $("open-box").hidden = $("rank-box").hidden = !data.vendors.length;
+    drawRank();
     $("codes").innerHTML = data.codes.map(codeCard).join("");
     $("vendors").innerHTML = data.vendors.map(vendorCard).join("");
   }
@@ -81,6 +95,8 @@
   $("code-cancel").addEventListener("click", () => setCode(null));
   $("vendor-cancel").addEventListener("click", () => setVendor(null));
   $("v-page").addEventListener("change", draw);
+  $("r-event").addEventListener("change", drawRank);
+  $("r-by").addEventListener("change", drawRank);
 
   $("code-form").addEventListener("submit", async (e) => {
     e.preventDefault(); say(""); $("code-save").disabled = true;

@@ -11,3 +11,10 @@
 .vlink{display:flex;gap:10px;margin-top:12px}.vlink input{flex:1;min-width:0;font-size:15px}
 #open-box{margin-bottom:16px}
 details.who{margin-top:16px}details.who summary{cursor:pointer;color:var(--bronze);min-height:32px}
+.rank{background:var(--ivory);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,36px)}
+.rank h3{font-size:24px;margin-bottom:14px}.rank .note{margin-top:14px}
+.rank table{width:100%;border-collapse:collapse;margin-top:16px;font-size:16px;font-variant-numeric:tabular-nums}
+.rank th,.rank td{padding:10px 0 10px 12px;text-align:right;font-weight:400;border-top:1px solid var(--line)}
+.rank thead th{border-top:0;font-size:14px;color:var(--soft);padding-bottom:6px}
+.rank th:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}
+.place{display:inline-block;min-width:26px;color:var(--bronze)}

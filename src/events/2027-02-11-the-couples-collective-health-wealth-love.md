@@ -1,0 +1,90 @@
+---
+title: "The Couples Collective: Health, Wealth & Love"
+date: 2027-02-11
+time: Doors open 6pm -- 8:30pm
+location: Murrieta
+address: 41146 Elm St Ste E Murrieta, CA  92562 United States
+summary: >-
+  Skip the usual dinner reservation and join us for a fun, lighthearted
+  Valentine’s week date night designed to bring couples closer together. Hosted
+  by The Health & Wealth Collective, this evening blends connection, creativity,
+  and real-world conversations around health, wealth, and building a life
+  together—all in a relaxed, welcoming room with local Inland Empire small
+  businesses🤍
+
+
+  What’s Included:
+
+  ❣️ Dinner & Drinks: Enjoy a comforting Italian spread featuring salad, pasta, bread, and drinks.
+
+  ❣️ Couples Canvas Painting: Get creative side-by-side with an unguided, pressure-free painting activity.
+
+  ❣️ Guided Couples Activity: A fun, interactive team-building and communication experience to spark connection.
+
+  ❣️ Health & Wealth Talk: A practical, jargon-free conversation on building healthier, wealthier lives together.
+
+  ❣️ Curated Local Vendors: Shop and connect with a small, hand-selected group of local businesses—including custom couples bracelets from Sol Embrace and photo moments.
+
+
+  Who It’s For:
+
+  ❣️ Couples at any stage who want an easy, memorable night out—good food, laughs, meaningful conversation, and genuine community.
+
+
+  Hosted By
+
+  ❣️ The Health & Wealth Collective brings the Inland Empire community together around wellness, financial literacy, and supporting local small businesses.
+
+
+  Good to Know
+
+  ❣️Tickets & Spots: Space is limited to keep the evening intimate. Grab your spot early!
+
+  ❣️Questions / Contact: DM @thehealthwealthcollective on Instagram or reach out to Rachelle or Kryzl directly.
+image: /uploads/07-sun-dec27-official-flyer.png
+registration_open: true
+capacity: 25
+includes: []
+dress_code: >-
+  Vibe: Cute, comfy, and layered (indoor-outdoor space—it gets chilly!)
+
+
+  Ideas: Chunky sweaters, cute knit sets, dark jeans, leather jackets, or boots
+
+
+  Colors: Valentine’s palette encouraged (red, pink, blush, cream, burgundy, or black)
+what_to_bring: Just yourself, your partner, and comfortable date-night attire.
+  All painting materials, dinner, and drinks are included.
+passes:
+  - price: 85
+    featured: true
+    name: Couples Pass (Admits 2)
+    description: Everything you and your partner need for a full Valentine’s week
+      date night—includes dinner and drinks for two, the couples canvas painting
+      session (all supplies included), the guided couples activity, our Health &
+      Wealth talk, a photo booth to capture the night, plus time to shop and
+      connect with curated local vendors. Just show up together and enjoy the
+      evening! (Painting options will be sent out closer to the event so you can
+      pick your favorite!)
+    capacity: 0
+  - price: 45
+    featured: false
+    name: Single Pass
+    description: Flying solo or coming with a friend? You’re welcome here! Includes
+      dinner and drinks, the canvas painting session (all supplies included),
+      our Health & Wealth talk, a photo booth to capture the night, plus time to
+      shop and connect with curated local vendors—and plenty of good company and
+      community connection. (Painting options will be sent out closer to the
+      event so you can pick your favorite!)
+    capacity: 25
+  - price: 35
+    featured: false
+    name: Vendor Pass
+    description: Reserved for our hand-selected local vendors—includes dinner and
+      drinks for the evening plus your vendor table/booth space to showcase your
+      business and connect with guests. (Space is limited; please confirm
+      availability with Rachelle or Kryzl before purchasing.)
+    capacity: 20
+vendor_chat_link: https://groupme.com/join_group/119245043/QK4MjSWx
+draft: true
+---

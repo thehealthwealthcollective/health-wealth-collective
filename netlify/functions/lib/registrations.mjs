@@ -20,7 +20,7 @@ export async function listRegs(event) {
 // A pending (unpaid) checkout holds its spots for 65 minutes, the life of a Stripe checkout page.
 // A Zelle reservation holds them until its pay-by time.
 const HOLD_MS = 65 * 60 * 1000;
-const holds = (r) => r.status === "confirmed" || (r.status === "pending_zelle" && holdUntil(r) > new Date()) || (r.status === "pending_payment" && Date.now() - Date.parse(r.created_at) < HOLD_MS);
+export const holds = (r) => r.status === "confirmed" || (r.status === "pending_zelle" && holdUntil(r) > new Date()) || (r.status === "pending_payment" && Date.now() - Date.parse(r.created_at) < HOLD_MS);
 
 // Spots left per pass and for the whole event (null = no limit).
 export async function availability(ev) {
@@ -56,9 +56,10 @@ export async function finalize(event, id, extra = {}) {
       event: ev.title, event_date: ev.date,
       rows: reg.attendees.map((a) => ({
         confirmation: reg.id, name: a.name, type: a.type === "child" ? "Child" : "Adult", dob: a.dob,
-        phone: a.phone || "", email: a.email || "", pass: a.pass, price: a.price,
+        phone: a.phone || "", email: a.email || "", pass: a.pass, price: a.paid ?? a.price,
         booked_by: reg.contact.name, booked_by_phone: reg.contact.phone, booked_by_email: reg.contact.email,
         paid: reg.total > 0 ? "Paid" : "Free", referral: reg.referral || "", booked_at: reg.created_at,
+        promo_code: reg.promo?.code || "", vendor_link: reg.vendor?.name || "",
       })),
     }),
   ];

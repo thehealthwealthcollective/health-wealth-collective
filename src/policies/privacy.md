@@ -1,13 +1,13 @@
 ---
 title: Privacy policy
 summary: What information we collect, why we need it, and how we keep it safe.
-updated: 2026-12-16
+updated: 2026-12-23
 ---
 The Health & Wealth Collective ("we", "us") respects your privacy. This policy explains what we collect through thehealthwealthcollective.com and our events, and what we do with it. We never sell your personal information.
 
 ## What we collect
 
-- **When you book an event:** the name, date of birth, phone number and email of the person booking and of each adult guest, and the name and date of birth of each child guest. We also record the passes chosen, the amount paid and, if you tell us, how you heard about us.
+- **When you book an event:** the name, date of birth, phone number and email of the person booking and of each adult guest, and the name and date of birth of each child guest. We also record the passes chosen, the amount paid any promo code you used, the vendor whose link brought you to us, and, if you tell us, how you heard about us.
 - **When you pay:** Stripe processes your card payment. We receive a confirmation that you paid, but never your full card number.
 - **When you join our list or contact us:** your name, email and anything you choose to tell us in the form.
 - **When you apply as a vendor:** your name, business name, phone, email, links and the details you share.
@@ -38,7 +38,7 @@ Each of these services protects data under its own privacy policy. We may also s
 
 ## Cookies
 
-Our website doesn't use advertising or tracking cookies. Stripe and Calendly may use cookies on their own pages to keep payments and bookings secure.
+Our website doesn't use advertising or tracking cookies. If you open a link shared by one of our vendors, your browser remembers which vendor for 30 days so we can credit them for your booking. Stripe and Calendly may use cookies on their own pages to keep payments and bookings secure.
 
 ## How long we keep it
 

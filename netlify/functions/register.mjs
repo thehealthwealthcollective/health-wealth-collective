@@ -6,6 +6,7 @@ import { findEvent, settings, todayLA, json } from "./lib/data.mjs";
 import { saveReg, finalize, availability } from "./lib/registrations.mjs";
 import { sendEmail, zelleEmail, zelleAdminEmail } from "./lib/notify.mjs";
 import { loadZelle, payMethods } from "./lib/zelle.mjs";
+import { applyDiscount, checkCode, loadVendor } from "./lib/promos.mjs";
 
 const clean = (v, n = 120) => String(v ?? "").trim().slice(0, n);
 const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -61,14 +62,28 @@ export default async (req) => {
       return json({ error: p.left ? `Only ${p.left} ${name} left.` : `Sorry, the ${name} is sold out.` }, 409);
   }
 
-  const total = attendees.reduce((s, a) => s + a.price, 0);
+  // Promo code: `price` stays the normal price, `paid` is what this person's pass costs after the discount
+  const subtotal = attendees.reduce((s, a) => s + a.price, 0);
+  let total = subtotal, promo = null;
+  if (clean(b.promo) && subtotal > 0) {
+    const found = await checkCode(b.promo, ev);
+    if (found.error) return json({ error: found.error, promo: true }, 400);
+    const d = applyDiscount(attendees.map((a) => a.price), found.promo);
+    attendees.forEach((a, i) => (a.paid = d.paid[i]));
+    total = d.total;
+    promo = { subtotal, discount: d.discount, promo: { code: found.promo.code, kind: found.promo.kind, amount: found.promo.amount } };
+  }
+  // The vendor whose link brought this guest. An old or unknown link never blocks a booking.
+  const vendor = await loadVendor(clean(b.vendor, 40));
+
   const methods = await payMethods();
   const method = total === 0 ? "free" : methods.includes(b.method) ? b.method : methods[0];
   if (!method) return json({ error: "Online payments aren't switched on yet. Please contact us to reserve." }, 503);
   const zelle = method === "zelle" ? await loadZelle() : null;
   const id = "HWC-" + crypto.randomBytes(3).toString("hex").toUpperCase();
   const reg = { id, event: ev.slug, event_title: ev.title, event_date: ev.date,
-    contact: { name: lead.name, email: lead.email, phone: lead.phone }, attendees, total,
+    contact: { name: lead.name, email: lead.email, phone: lead.phone }, attendees, total, ...promo,
+    ...(vendor?.on ? { vendor: { slug: vendor.slug, name: vendor.name } } : {}),
     referral: clean(b.referral, 200), newsletter: b.newsletter !== false, sms_ok: !!b.sms_ok,
     payment_method: method, ...(zelle ? { hold_hours: zelle.hold_hours } : {}),
     status: zelle ? "pending_zelle" : total > 0 ? "pending_payment" : "pending", created_at: new Date().toISOString() };
@@ -91,16 +106,19 @@ export default async (req) => {
 
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   const grouped = {};
-  for (const a of attendees) if (a.price > 0) (grouped[a.pass] ||= { price: a.price, qty: 0 }).qty++;
+  for (const a of attendees) {
+    const cents = Math.round((a.paid ?? a.price) * 100);
+    if (cents > 0) (grouped[`${a.pass}|${cents}`] ||= { name: a.pass, cents, qty: 0 }).qty++;
+  }
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     customer_email: lead.email,
     client_reference_id: id,
     metadata: { registration_id: id, event: ev.slug },
     payment_intent_data: { metadata: { registration_id: id, event: ev.slug }, description: `${ev.title} (${id})` },
-    line_items: Object.entries(grouped).map(([name, g]) => ({
+    line_items: Object.values(grouped).map((g) => ({
       quantity: g.qty,
-      price_data: { currency: "usd", unit_amount: Math.round(g.price * 100), product_data: { name: `${ev.title}: ${name}` } },
+      price_data: { currency: "usd", unit_amount: g.cents, product_data: { name: `${ev.title}: ${g.name}${promo ? ` (code ${promo.promo.code})` : ""}` } },
     })),
     success_url: `${site}/book/confirmed/?id=${id}`,
     cancel_url: `${site}/book/?event=${ev.slug}&canceled=1`,

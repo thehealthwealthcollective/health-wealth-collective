@@ -25,10 +25,16 @@ permalink: /book/
     <label>How did you hear about us?<input name="referral"></label>
     <label class="check"><input type="checkbox" name="newsletter" checked> Email me about future events</label>
     <label class="check"><input type="checkbox" name="sms_ok" checked> Text me my confirmation and event reminders</label>
+    <div id="promo-box">
+      <label for="promo">Promo code (optional)</label>
+      <div class="promo-row"><input id="promo" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="btn ghost" id="promo-btn">Apply</button></div>
+      <p class="note" id="promo-note" role="status" hidden></p>
+    </div>
     <fieldset id="pay-box" hidden><legend>How would you like to pay?</legend>
       <div class="seg"><label><input type="radio" name="method" value="card"> Card</label><label><input type="radio" name="method" value="zelle"> Zelle</label></div>
     </fieldset>
     <p class="note" id="zelle-note" style="margin:0" hidden>We'll hold your spot and show you where to send your Zelle payment. Your booking is confirmed once we receive it.</p>
+    <div class="total disc" id="disc-row" hidden><span id="disc-label"></span><span id="disc"></span></div>
     <div class="total"><span>Total</span><b id="total">$0</b></div>
     <button class="btn" type="submit" id="book-submit">Continue to secure checkout</button>
     <p class="note" style="margin:0"><span id="card-note">Card payments are processed securely by Stripe.</span> Free passes are confirmed instantly. By booking you agree to our <a href="/policies/terms/">terms</a> and <a href="/policies/refunds/">refund policy</a>.</p>
@@ -66,7 +72,11 @@ permalink: /book/
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     const money = (n) => (n > 0 ? "$" + n : "Free");
     const ev = () => events.find((e) => e.slug === sel.value);
-    let avail = null, seq = 0;
+    let avail = null, seq = 0, promo = null, promoSeq = 0;
+    const vendor = (() => {
+      const now = q.get("vendor"); if (now) return now;
+      try { const v = JSON.parse(localStorage.getItem("hwc-vendor")); return v && Date.now() - v.at < 30 * 864e5 ? v.slug : ""; } catch { return ""; }
+    })();
     if (q.get("event") && events.some((e) => e.slug === q.get("event"))) sel.value = q.get("event");
     if (q.get("canceled")) show("Checkout was canceled. Your spot isn't booked yet. You can try again below.");
 
@@ -106,13 +116,52 @@ permalink: /book/
     }
     function total() {
       const prices = Object.fromEntries(ev().passes.map((p) => [p.name, p.price]));
-      const sum = [...form.querySelectorAll(".pass-select")].reduce((s, x) => s + (prices[x.value] || 0), 0);
-      totalEl.textContent = sum > 0 ? "$" + sum : "Free";
+      const full = [...form.querySelectorAll(".pass-select")].reduce((s, x) => s + (prices[x.value] || 0), 0);
+      const off = discount(full), sum = (Math.round(full * 100) - Math.round(off * 100)) / 100;
+      totalEl.textContent = sum > 0 ? usd(sum) : "Free";
+      document.getElementById("disc-row").hidden = !off;
+      document.getElementById("disc-label").textContent = promo ? "Promo code " + promo.code : ""; document.getElementById("disc").textContent = "-" + usd(off);
       drawPay(sum);
       const btn = document.getElementById("book-submit");
       if (avail && avail.sold_out) { btn.disabled = true; btn.textContent = "Sold out"; return; }
       btn.disabled = false; btn.textContent = sum > 0 ? (method() === "zelle" ? "Reserve and see Zelle details" : "Continue to secure checkout") : "Confirm my free registration";
     }
+    // Promo codes. The server checks the code and works out the price again when the booking is sent.
+    const promoIn = document.getElementById("promo"), promoBtn = document.getElementById("promo-btn"), promoNote = document.getElementById("promo-note");
+    const usd = (n) => "$" + n.toFixed(2).replace(/\.00$/, "");
+    const typed = () => promoIn.value.toUpperCase().replace(/\s+/g, "");
+    function discount(full) { // same rule as applyDiscount in netlify/functions/lib/promos.mjs
+      if (!promo) return 0;
+      const c = Math.round(full * 100), off = promo.kind === "percent" ? Math.round((c * promo.amount) / 100) : Math.min(c, Math.round(promo.amount * 100));
+      return (c - off < 50 ? c : off) / 100;
+    }
+    function setPromo(p, note) {
+      promo = p; if (p) promoIn.value = p.code;
+      promoIn.readOnly = !!p; promoBtn.textContent = p ? "Remove" : "Apply";
+      promoNote.textContent = note || ""; promoNote.hidden = !note; total();
+    }
+    async function checkPromo(query) {
+      const my = ++promoSeq, slug = sel.value;
+      const r = await fetch("/api/promo?event=" + encodeURIComponent(slug) + "&" + query, { cache: "no-store" }).catch(() => null);
+      const d = r ? await r.json().catch(() => ({})) : {};
+      return my === promoSeq ? { promo: r && r.ok ? d.promo : null, error: r && r.ok ? "" : d.error || "We couldn't check that code. Please try again." } : null;
+    }
+    async function applyPromo() {
+      if (!typed()) { setPromo(null, "Enter a code first."); return false; }
+      promoBtn.disabled = true;
+      const d = await checkPromo("code=" + encodeURIComponent(typed())); promoBtn.disabled = false;
+      if (!d) return false;
+      setPromo(d.promo, d.error || (d.promo.kind === "percent" ? d.promo.amount + "%" : usd(d.promo.amount)) + " off your booking.");
+      return !!d.promo;
+    }
+    // A vendor's link can come with a discount: fill it in unless the guest typed their own code.
+    async function vendorPromo() {
+      if (!vendor || typed()) return;
+      const d = await checkPromo("vendor=" + encodeURIComponent(vendor));
+      if (d && d.promo && !typed()) setPromo(d.promo, (d.promo.kind === "percent" ? d.promo.amount + "%" : usd(d.promo.amount)) + " off your booking.");
+    }
+    promoBtn.addEventListener("click", () => { if (promo) { promoSeq++; promoIn.value = ""; setPromo(null); promoIn.focus(); } else applyPromo(); });
+    promoIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (!promo) applyPromo(); } });
     function show(msg) { alertBox.textContent = msg; alertBox.hidden = !msg; if (msg) alertBox.scrollIntoView({ behavior: "smooth", block: "center" }); }
     function setType(node, type) {
       node.dataset.type = type;
@@ -145,15 +194,17 @@ permalink: /book/
       total(); node.querySelector(".g-name").focus();
     }
 
-    sel.addEventListener("change", () => loadAvail());
+    sel.addEventListener("change", () => { loadAvail(); if (typed()) applyPromo(); else vendorPromo(); });
     form.addEventListener("change", (e) => e.target.matches('.pass-select, [name="method"]') && total());
     document.getElementById("add-adult").addEventListener("click", () => addGuest("adult"));
     document.getElementById("add-child").addEventListener("click", () => addGuest("child"));
     loadAvail(q.get("pass"));
+    if (q.get("promo")) { promoIn.value = q.get("promo"); applyPromo(); } else vendorPromo();
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault(); show("");
       if (!form.checkValidity()) { form.reportValidity(); return; }
+      if (typed() && !promo) { if (await applyPromo()) show("Your promo code is added. Check the new total, then continue."); else promoIn.focus(); return; }
       const day = ev().date;
       for (const g of guests.children) {
         const a = ageOn(g.querySelector(".g-dob").value, day);
@@ -163,6 +214,7 @@ permalink: /book/
       const body = {
         event: sel.value, name: f.get("name"), dob: f.get("dob"), phone: f.get("phone"), email: f.get("email"), pass: f.get("pass"),
         referral: f.get("referral"), newsletter: !!f.get("newsletter"), sms_ok: !!f.get("sms_ok"), company_website: f.get("company_website"), method: method(),
+        promo: promo ? promo.code : "", vendor,
         guests: [...guests.children].map((g) => ({ name: g.querySelector(".g-name").value, dob: g.querySelector(".g-dob").value,
           phone: g.dataset.type === "child" ? "" : g.querySelector(".g-phone").value, email: g.dataset.type === "child" ? "" : g.querySelector(".g-email").value,
           pass: g.querySelector(".g-pass").value })),
@@ -171,7 +223,7 @@ permalink: /book/
       try {
         const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         const data = await r.json().catch(() => ({}));
-        if (!r.ok) { if (r.status === 409) loadAvail(); throw new Error(data.error || "Something went wrong. Please try again."); }
+        if (!r.ok) { if (r.status === 409) loadAvail(); if (data.promo) setPromo(null, data.error); throw new Error(data.error || "Something went wrong. Please try again."); }
         location.href = data.url || data.redirect;
       } catch (err) { show(err.message); btn.disabled = false; total(); }
     });

@@ -289,7 +289,7 @@
 
   // Handy links at the end of the left menu. Decap has no setting for extra links,
   // so they're added to the page whenever Decap draws the menu.
-  const LINKS = [["Payments", "/admin/payments/"], ["View website", "/"]];
+  const LINKS = [["Payments", "/admin/payments/"], ["Promos & vendor links", "/admin/promos/"], ["View website", "/"]];
   function addLinks() {
     const list = document.querySelector('ul[class*="-SidebarNavList"]');
     const model = list && list.querySelector('a[class*="-SidebarNavLink"]');

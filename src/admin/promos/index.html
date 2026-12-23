@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Promos &amp; vendor links | The Health &amp; Wealth Collective</title>
+  <link rel="icon" href="/assets/img/favicon-64.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/admin/payments/payments.css" />
+  <link rel="stylesheet" href="/admin/promos/promos.css" />
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+  <header class="ptop"><a href="/admin/">← Dashboard</a><span id="who"></span></header>
+  <main class="pwrap">
+    <h1>Promos &amp; vendor links</h1>
+    <div class="alert" id="alert" role="alert" hidden></div>
+
+    <section class="empty" id="login" hidden>
+      <h2>Log in to see your promos</h2><p>Use the same email and password as your dashboard.</p>
+      <button class="btn" id="login-btn">Log in</button>
+    </section>
+
+    <div id="app" hidden>
+      <section>
+        <h2>Promo codes</h2>
+        <p class="lead">Guests type the code on the booking page. Changes apply right away.</p>
+        <form class="card" id="code-form">
+          <h3 id="code-title">New promo code</h3>
+          <div class="two">
+            <label>Code<input id="c-code" required maxlength="20" placeholder="SPRING20" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+            <div class="pair">
+              <label>Discount<select id="c-kind"><option value="percent">% off</option><option value="dollar">$ off</option></select></label>
+              <label>Amount<input id="c-amount" type="number" min="0.01" step="0.01" required></label>
+            </div>
+          </div>
+          <label>Works for<select id="c-event"></select></label>
+          <div class="two">
+            <label>Last day to use it (optional)<input id="c-expires" type="date"></label>
+            <label>How many bookings can use it (optional)<input id="c-max" type="number" min="1" step="1" placeholder="No limit"></label>
+          </div>
+          <p class="note">The discount comes off the whole booking, not each ticket.</p>
+          <div class="btns"><button class="btn" type="submit" id="code-save">Create code</button><button class="btn ghost" type="button" id="code-cancel" hidden>Cancel</button></div>
+          <p class="note" id="code-saved" role="status"></p>
+        </form>
+        <div id="codes"></div>
+      </section>
+
+      <section>
+        <h2>Vendor links</h2>
+        <p class="lead">Give each vendor their own link to share. When someone books within 30 days of opening it on the same device, the booking shows here under that vendor.</p>
+        <form class="card" id="vendor-form">
+          <h3 id="vendor-title">New vendor link</h3>
+          <div class="two">
+            <label>Business name<input id="v-name" required maxlength="80" autocomplete="off"></label>
+            <label>Discount for their guests<select id="v-code"></select></label>
+          </div>
+          <div class="btns"><button class="btn" type="submit" id="vendor-save">Create link</button><button class="btn ghost" type="button" id="vendor-cancel" hidden>Cancel</button></div>
+          <p class="note" id="vendor-saved" role="status"></p>
+        </form>
+        <label id="open-box" hidden>Links open on<select id="v-page"></select></label>
+        <div id="vendors"></div>
+      </section>
+    </div>
+  </main>
+  <script src="/admin/promos/promos.js"></script>
+</body>
+</html>

@@ -16,6 +16,7 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 | About, Contact | `/about/`, `/contact/` | Founders and the general lead form |
 | Discovery call | `/call/` | Embeds Calendly or Cal.com |
 | Dashboard | `/admin/` | Where Rachelle edits everything |
+| Promos & vendor links | `/admin/promos/` | Promo codes, vendor links and the bookings each one brought in |
 
 ## How booking works
 
@@ -49,6 +50,15 @@ A manual way to pay while card payments aren't ready. Rachelle runs it from **Pa
 **Card payments** have their own switch on the same page, off by default. Turn it on once `STRIPE_SECRET_KEY` is set and the Stripe account is activated. With both on, guests choose. To go card-only, turn Zelle off. Refunds for Zelle payments are sent by hand.
 
 `/api/payments` checks the login with Netlify Identity on every request and stays locked unless registration is **invite only**. Anyone invited to the dashboard can see it.
+
+## Promo codes and vendor links
+
+Rachelle runs both from **Promos & vendor links** in the dashboard (`/admin/promos/`), with her normal dashboard login. They're stored in Netlify Blobs (`promos`), so changes apply right away with no rebuild and codes stay out of this public repository.
+
+- **Promo codes:** a percentage or dollar amount off the whole booking, with an optional event, last day and limit on bookings. Guests type the code on `/book/`, or arrive with it filled in from `/book/?promo=CODE`. `/api/register` checks the code and works out the price itself. Unpaid holds count toward a code's limit until they run out. If less than 50 cents would be left to pay, the booking is free, because cards can't be charged less.
+- **Vendor links:** any page with `?vendor=their-name` on the end. `site.js` remembers the vendor in the guest's browser for 30 days (the latest link wins), and the booking is saved with that vendor. A link can come with a promo code, which fills in on the booking form.
+- **Results:** the page counts confirmed bookings, people and ticket sales per code and per vendor. Commissions aren't calculated. The "new registration" email shows the vendor and code too, and both are sent with each guest to the Google Sheet (`promo_code`, `vendor_link`).
+- A code or link that has bookings can be turned off but not deleted, so its results stay.
 
 ## Environment variables (Netlify > Project configuration > Environment variables)
 

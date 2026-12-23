@@ -78,6 +78,7 @@ export function confirmationEmail(reg, ev) {
 <tr><td align="center" style="font:16px Helvetica,Arial;color:#6F604F;padding-bottom:22px">${esc(prettyDate(ev.date))}${ev.time ? " · " + esc(ev.time) : ""}<br>${esc(ev.address || ev.location)}</td></tr>
 <tr><td style="font:15px/1.6 Helvetica,Arial">Hi ${esc(reg.contact.name.split(" ")[0])}, thank you for registering! Here are your details. Please keep this email; your confirmation number is <b>${esc(reg.id)}</b>.</td></tr>
 <tr><td style="padding:16px 0"><table role="presentation" width="100%" style="font:15px Helvetica,Arial">${rows}
+${reg.promo ? `<tr><td colspan="2" style="padding:10px 0 0">Promo code ${esc(reg.promo.code)}</td><td style="padding:10px 0 0;text-align:right">-${money(reg.discount)}</td></tr>` : ""}
 <tr><td colspan="2" style="padding:10px 0;font-weight:bold">Total paid</td><td style="padding:10px 0;text-align:right;font-weight:bold">${money(reg.total)}</td></tr></table></td></tr>
 ${ev.includes?.length ? `<tr><td style="font:15px/1.6 Helvetica,Arial"><b>What's included</b><ul style="padding-left:18px;margin:6px 0 14px">${list(ev.includes)}</ul></td></tr>` : ""}
 ${ev.dress_code ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bottom:12px"><b>Dress code:</b> ${esc(ev.dress_code)}</td></tr>` : ""}
@@ -91,7 +92,7 @@ ${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}
 ${ev.address || ev.location}
 
 Confirmation #${reg.id}
-${reg.attendees.map((a) => `- ${a.name}: ${a.pass} (${money(a.price)})`).join("\n")}
+${reg.attendees.map((a) => `- ${a.name}: ${a.pass} (${money(a.price)})`).join("\n")}${reg.promo ? `\nPromo code ${reg.promo.code}: -${money(reg.discount)}` : ""}
 Total paid: ${money(reg.total)}
 ${ev.dress_code ? "\nDress code: " + ev.dress_code : ""}
 
@@ -104,7 +105,7 @@ Questions? Reply to this email.`;
 export function adminEmail(reg, ev) {
   const lines = reg.attendees.map((a) => `<li>${esc(a.name)} (${a.type === "child" ? "child" : "adult"}, DOB ${esc(a.dob)}${a.phone ? ", " + esc(a.phone) : ""}${a.email ? ", " + esc(a.email) : ""}): ${esc(a.pass)}, ${money(a.price)}</li>`).join("");
   return `<p><b>New registration for ${esc(ev.title)}</b> (${esc(prettyDate(ev.date))})</p>
-<p>Confirmation #${esc(reg.id)}<br>Contact: ${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>Heard about us: ${esc(reg.referral || "-")}</p>
+<p>Confirmation #${esc(reg.id)}<br>Contact: ${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>Heard about us: ${esc(reg.referral || "-")}${reg.vendor ? `<br>Vendor link: ${esc(reg.vendor.name)}` : ""}${reg.promo ? `<br>Promo code: ${esc(reg.promo.code)} (${money(reg.discount)} off ${money(reg.subtotal)})` : ""}</p>
 <ul>${lines}</ul><p>Total: <b>${money(reg.total)}</b> · ${reg.total > 0 ? (reg.payment_method === "zelle" ? "Paid by Zelle" : "Paid through Stripe") : "Free registration"}</p>`;
 }
 

@@ -179,6 +179,9 @@ footer a{display:block;text-decoration:none;padding:4px 0;overflow-wrap:anywhere
 .guest legend{font:500 15px var(--sans);color:var(--ink);padding:0 6px;margin:0}
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:14px}
 .total b{font:500 34px var(--serif)}
+.total.disc{margin-bottom:-10px;color:var(--bronze)}.total.disc+.total{border-top:0;padding-top:0}
+.promo-row{display:flex;gap:10px;margin-top:6px}.promo-row input{flex:1;min-width:0;text-transform:uppercase}.promo-row input[readonly]{background:var(--sand)}
+#promo-box .note{margin:8px 0 0}
 .book-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:start}
 .ev-side{position:sticky;top:96px;background:linear-gradient(160deg,var(--sand),var(--ivory));border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(22px,3vw,34px)}
 .ev-side h3{font-size:30px;margin:4px 0 10px}.ev-side .inc li{align-items:flex-start}.ev-side small{color:var(--soft);font-size:13px}

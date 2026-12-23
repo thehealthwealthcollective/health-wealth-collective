@@ -1,0 +1,13 @@
+/* Promos page in the dashboard. Builds on the Payments page's styles. */
+.pwrap form h3{font-size:24px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hub-ev.off{background:transparent}
+.state{font-size:14px;color:var(--bronze);white-space:nowrap}
+.off .state{color:var(--soft)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 0}
+.stats div{display:flex;flex-direction:column-reverse}
+.stats dt{font-size:14px;color:var(--soft)}
+.stats dd{margin:0;font:500 28px/1.1 var(--serif);font-variant-numeric:lining-nums}
+.vlink{display:flex;gap:10px;margin-top:12px}.vlink input{flex:1;min-width:0;font-size:15px}
+#open-box{margin-bottom:16px}
+details.who{margin-top:16px}details.who summary{cursor:pointer;color:var(--bronze);min-height:32px}

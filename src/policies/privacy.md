@@ -7,7 +7,7 @@ The Health & Wealth Collective ("we", "us") respects your privacy. This policy e
 
 ## What we collect
 
-- **When you book an event:** the name, date of birth, phone number and email of the person booking and of each adult guest, and the name and date of birth of each child guest. We also record the passes chosen, the amount paid any promo code you used, the vendor whose link brought you to us, and, if you tell us, how you heard about us.
+- **When you book an event:** the name, date of birth, phone number and email of the person booking and of each adult guest, and the name and date of birth of each child guest. We also record the passes chosen, the amount paid, any promo code you used, the vendor whose link brought you to us, and who referred you or how you heard about us.
 - **When you pay:** Stripe processes your card payment. We receive a confirmation that you paid, but never your full card number.
 - **When you join our list or contact us:** your name, email and anything you choose to tell us in the form.
 - **When you apply as a vendor:** your name, business name, phone, email, links and the details you share.

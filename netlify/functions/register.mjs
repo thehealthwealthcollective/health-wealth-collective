@@ -33,6 +33,8 @@ export default async (req) => {
   const lead = { name: clean(b.name), dob: clean(b.dob, 10), phone: clean(b.phone, 30), email: clean(b.email, 160).toLowerCase(), pass: clean(b.pass) };
   if (!lead.name || !dobOk(lead.dob) || !phoneOk(lead.phone) || !emailOk(lead.email))
     return json({ error: "Please enter your full name, date of birth, a 10-digit phone number and a valid email." }, 400);
+  const referral = clean(b.referral, 200);
+  if (!referral) return json({ error: "Please tell us who referred you, or how you heard about us." }, 400);
 
   const people = [lead, ...(Array.isArray(b.guests) ? b.guests : []).slice(0, 9).map((g) => ({
     name: clean(g.name), dob: clean(g.dob, 10), phone: clean(g.phone, 30), email: clean(g.email, 160).toLowerCase(), pass: clean(g.pass),
@@ -84,7 +86,7 @@ export default async (req) => {
   const reg = { id, event: ev.slug, event_title: ev.title, event_date: ev.date,
     contact: { name: lead.name, email: lead.email, phone: lead.phone }, attendees, total, ...promo,
     ...(vendor?.on ? { vendor: { slug: vendor.slug, name: vendor.name } } : {}),
-    referral: clean(b.referral, 200), newsletter: b.newsletter !== false, sms_ok: !!b.sms_ok,
+    referral, newsletter: b.newsletter !== false, sms_ok: !!b.sms_ok,
     payment_method: method, ...(zelle ? { hold_hours: zelle.hold_hours } : {}),
     status: zelle ? "pending_zelle" : total > 0 ? "pending_payment" : "pending", created_at: new Date().toISOString() };
   await saveReg(reg);

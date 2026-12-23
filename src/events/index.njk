@@ -47,7 +47,7 @@ eleventyExcludeFromCollections: true
     for (let d = 1; d <= total; d++) {
       const ds = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
       const evs = events.filter((e) => e.date === ds);
-      const cls = ["cal-cell", ds === todayStr ? "today" : "", evs.length ? "has" : "", ds < todayStr ? "past" : ""].join(" ");
+      const cls = ["cal-cell", ds === todayStr ? "today" : "", evs.length ? "has" : "", evs.length === 1 ? "one" : "", ds < todayStr ? "past" : ""].join(" ");
       html += '<div class="' + cls + '"><span class="num">' + d + "</span>" +
         evs.map((e) => '<a class="cal-ev" href="' + esc(e.url) + '">' + esc(e.title) + "</a>").join("") + "</div>";
     }

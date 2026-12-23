@@ -9,8 +9,12 @@
  * What it does:
  *  - Each event gets its own tab (e.g. "Mar 14 · Spring Reset"), one row per guest,
  *    with a "Checked in" checkbox column for the door. New bookings add rows automatically.
+ *  - The "All guests" tab lists every guest from every event in one place, with their birthday and a notes column.
  *  - Vendor applications land on the "Vendors" tab with a Status dropdown.
  *  - You can edit, sort, filter and add columns or notes freely. New rows always go to the bottom.
+ *
+ * Updating an older copy: keep your own SECRET (and SHEET_ID), paste the rest, run setUpLists once, then
+ * Deploy > Manage deployments > Edit > Version: New version. That keeps the same web app URL.
  */
 const SECRET = 'PASTE-YOUR-SHEETS_SECRET-HERE';
 // If this script is not attached to the sheet (a standalone Apps Script project), put the sheet's ID here:
@@ -20,6 +24,10 @@ function book() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : Spreadsh
 
 const GUEST_HEADERS = ['Checked in', 'Confirmation #', 'Guest name', 'Adult / Child', 'Date of birth', 'Phone', 'Email', 'Pass',
   'Price', 'Paid', 'Booked by', 'Booker phone', 'Booker email', 'Heard about us', 'Booked at', 'Notes'];
+const ALL_GUESTS = 'All guests';
+const ALL_HEADERS = ['Event', 'Event date', 'Guest name', 'Adult / Child', 'Date of birth', 'Phone', 'Email', 'Pass',
+  'Price', 'Paid', 'Confirmation #', 'Booked by', 'Booker phone', 'Booker email', 'Heard about us', 'Booked at', 'Follow-up notes'];
+const DAY = 'mmm d, yyyy', DAY_TIME = 'mmm d, yyyy h:mm am/pm';
 const VENDOR_HEADERS = ['Submitted', 'Name', 'Business name', 'Phone', 'Email', 'Joining as', 'What they sell / offer',
   'Instagram / website', 'Event interest', 'Message', 'Status', 'Notes'];
 
@@ -51,6 +59,11 @@ function tabName(title, date) {
   return (label + ' · ' + short).replace(/[\[\]\*\?\/\\:]/g, '').slice(0, 90);
 }
 
+// Text typed into the website stays text, so nothing a visitor types can run as a formula in the sheet.
+function plain(v) {
+  return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+
 function sheetFor(name, headers, color) {
   const ss = book();
   let sh = ss.getSheetByName(name);
@@ -68,22 +81,68 @@ function addGuests(data) {
   const sh = sheetFor(tabName(data.event, data.event_date), GUEST_HEADERS, '#E9DCC6');
   const rows = data.rows.map(function (r) {
     return [false, r.confirmation, r.name, r.type, r.dob, r.phone, r.email, r.pass, r.price, r.paid,
-      r.booked_by, r.booked_by_phone, r.booked_by_email, r.referral, new Date(r.booked_at), ''];
+      r.booked_by, r.booked_by_phone, r.booked_by_email, r.referral, new Date(r.booked_at), ''].map(plain);
   });
   const start = sh.getLastRow() + 1;
   sh.getRange(start, 1, rows.length, rows[0].length).setValues(rows);
   sh.getRange(start, 1, rows.length, 1).insertCheckboxes();
   sh.getRange(start, 9, rows.length, 1).setNumberFormat('$#,##0.00');
-  sh.getRange(start, 15, rows.length, 1).setNumberFormat('mmm d, yyyy h:mm am/pm');
-  sh.getRange(start, 5, rows.length, 1).setNumberFormat('@');
+  sh.getRange(start, 15, rows.length, 1).setNumberFormat(DAY_TIME);
+  sh.getRange(start, 5, rows.length, 1).setNumberFormat(DAY);
+
+  addToAllGuests(data.rows.map(function (r) {
+    return [data.event, data.event_date, r.name, r.type, r.dob, r.phone, r.email, r.pass, r.price, r.paid,
+      r.confirmation, r.booked_by, r.booked_by_phone, r.booked_by_email, r.referral, new Date(r.booked_at), ''];
+  }));
+}
+
+function addToAllGuests(rows) {
+  if (!rows.length) return;
+  const sh = sheetFor(ALL_GUESTS, ALL_HEADERS, '#E9DCC6');
+  const start = sh.getLastRow() + 1;
+  sh.getRange(start, 1, rows.length, ALL_HEADERS.length).setValues(rows.map(function (r) { return r.map(plain); }));
+  sh.getRange(start, 2, rows.length, 1).setNumberFormat(DAY);
+  sh.getRange(start, 5, rows.length, 1).setNumberFormat(DAY);
+  sh.getRange(start, 9, rows.length, 1).setNumberFormat('$#,##0.00');
+  sh.getRange(start, 16, rows.length, 1).setNumberFormat(DAY_TIME);
+}
+
+/**
+ * Run once from the editor after pasting this in. Makes the "All guests" and "Vendors" tabs, puts them first,
+ * and copies in guests already on the event tabs. Safe to run again: it only adds guests that are missing.
+ */
+function setUpLists() {
+  const ss = book();
+  const all = sheetFor(ALL_GUESTS, ALL_HEADERS, '#E9DCC6');
+  const vendors = sheetFor('Vendors', VENDOR_HEADERS, '#E4D4BA');
+  const have = {};
+  all.getDataRange().getValues().slice(1).forEach(function (r) { have[r[10] + '|' + r[2]] = true; });
+  const missing = [];
+  ss.getSheets().forEach(function (sh) {
+    const values = sh.getDataRange().getValues(), head = values[0];
+    if (head[0] !== 'Checked in' || head[1] !== 'Confirmation #') return; // not an event tab
+    const col = {};
+    head.forEach(function (h, i) { col[h] = i; });
+    const event = sh.getName().split(' · ').slice(1).join(' · ') || sh.getName();
+    values.slice(1).forEach(function (r) {
+      const get = function (h) { return h in col ? r[col[h]] : ''; };
+      const key = get('Confirmation #') + '|' + get('Guest name');
+      if (!get('Guest name') || have[key]) return;
+      have[key] = true;
+      // Event tabs don't store the year, so "Event date" stays blank on guests copied from them.
+      missing.push(ALL_HEADERS.map(function (h) { return h === 'Event' ? event : h === 'Event date' ? '' : get(h); }));
+    });
+  });
+  addToAllGuests(missing);
+  [vendors, all].forEach(function (sh) { ss.setActiveSheet(sh); ss.moveActiveSheet(1); });
 }
 
 function addVendor(r) {
   const sh = sheetFor('Vendors', VENDOR_HEADERS, '#E4D4BA');
   const row = sh.getLastRow() + 1;
   sh.getRange(row, 1, 1, VENDOR_HEADERS.length).setValues([[new Date(r.submitted_at), r.name, r.business, r.phone, r.email,
-    r.type, r.category, r.link, r.event, r.message, 'New', '']]);
-  sh.getRange(row, 1).setNumberFormat('mmm d, yyyy h:mm am/pm');
+    r.type, r.category, r.link, r.event, r.message, 'New', ''].map(plain)]);
+  sh.getRange(row, 1).setNumberFormat(DAY_TIME);
   const rule = SpreadsheetApp.newDataValidation().requireValueInList(['New', 'Contacted', 'Confirmed', 'Declined'], true).build();
   sh.getRange(row, 11).setDataValidation(rule);
 }

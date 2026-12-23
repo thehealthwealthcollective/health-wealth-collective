@@ -28,7 +28,7 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
    - emails Rachelle a "new registration" notice;
    - texts the guest a confirmation if they opted in and texting is switched on;
    - adds the guest to the newsletter list (Attendees group) if they opted in.
-4. **Live guest list (Google Sheet):** each confirmed guest is added to Rachelle's Google Sheet, on a tab per event, with a "Checked in" checkbox for the door. Adults have name, date of birth, phone and email; kids have name and date of birth. Every row also shows the pass, price and who booked.
+4. **Live guest list (Google Sheet):** each confirmed guest is added to Rachelle's Google Sheet, on a tab per event, with a "Checked in" checkbox for the door. Adults have name, date of birth, phone and email; kids have name and date of birth. Every row also shows the pass, price and who booked. The same guests are listed together on the "All guests" tab, across every event, with birthdays and a follow-up notes column.
 5. A backup CSV of everything is at `https://YOUR-SITE/api/registrations?key=ADMIN_KEY`. Add `&event=event-slug` for one event.
 
 **Guests:** the person booking always gives full name, date of birth, phone and email. Adult guests (18+ on the event day) need the same. Children only need full name and date of birth. Everyone booking also answers "Who referred you, or how did you hear about us?"; the newsletter and text checkboxes stay optional. The form switches automatically from the date of birth, and the server enforces the same rule.
@@ -104,6 +104,7 @@ Every service is optional. If its variables aren't set, that step is skipped and
    - Run `testSetup` once and approve the permissions. This adds a test tab and a test vendor row; delete them afterwards.
    - Go to Deploy > New deployment > Web app, with Execute as: Me and Who has access: Anyone. Copy the URL.
    - In Netlify, set `SHEETS_WEBHOOK_URL` to that URL and `SHEETS_SECRET` to the same phrase.
+   - To update an older copy of the script later: keep the existing `SECRET`, paste the new code, run `setUpLists` once, then Deploy > Manage deployments > Edit > Version: New version. The URL stays the same, so Netlify needs no change.
    - Share the Sheet with her partner or door staff for check-in. It works great in the Google Sheets phone app.
 8. **Newsletter:** create a MailerLite account and three groups (Subscribers, Attendees, Vendors), then set the API key and group IDs. Newsletters are written and sent from MailerLite.
 9. **Texts (later):** create a Twilio account and register the number for US texting (A2P 10DLC or toll-free verification). When it's approved, set the Twilio variables and `SMS_ENABLED=true`.

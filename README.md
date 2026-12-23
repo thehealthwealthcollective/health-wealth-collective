@@ -15,6 +15,7 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 | Vendor hub | `/vendors/hub/` | Confirmed vendors enter a passcode to see load-in notes and each event's group chat link |
 | About, Contact | `/about/`, `/contact/` | Founders and the general lead form |
 | Discovery call | `/call/` | Embeds Calendly or Cal.com |
+| Ad pages | `/go/<name>/` | Landing pages for ads, with a short sign-up form and no menu. Not linked from the site or listed in search |
 | Dashboard | `/admin/` | Where Rachelle edits everything |
 
 ## How booking works
@@ -49,6 +50,13 @@ A manual way to pay while card payments aren't ready. Rachelle runs it from **Pa
 **Card payments** have their own switch on the same page, off by default. Turn it on once `STRIPE_SECRET_KEY` is set and the Stripe account is activated. With both on, guests choose. To go card-only, turn Zelle off. Refunds for Zelle payments are sent by hand.
 
 `/api/payments` checks the login with Netlify Identity on every request and stays locked unless registration is **invite only**. Anyone invited to the dashboard can see it.
+
+## Landing pages for ads
+
+1. **Pages:** Rachelle creates them under **Ad pages** in the dashboard (`src/landing/*.md`, layout `landing.njk`). Each lives at `/go/<name>/`, uses `bare: true` in `base.njk` to drop the menu, newsletter and footer, and is `noindex`.
+2. **Sign-ups:** the form posts to `/api/lead`, which saves the person in Netlify Blobs (`leads`), adds them to the MailerLite Subscribers group and emails a notice, if those are set up. Signing up twice on one page keeps one entry.
+3. **Which ad worked:** the page passes along `utm_source`, `utm_medium`, `utm_campaign` and `utm_content` from its link. No cookies or tracking pixels are used.
+4. **Ad leads** (`/admin/leads/`, dashboard login) lists sign-ups by page and ad, downloads them as a CSV, and has each page's link plus the tracking text for Meta's "URL parameters" box.
 
 ## Environment variables (Netlify > Project configuration > Environment variables)
 

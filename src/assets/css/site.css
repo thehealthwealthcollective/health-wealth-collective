@@ -279,3 +279,20 @@ footer .social a:hover{background:var(--gold);border-color:var(--gold);color:var
 .zrows dd{margin:0;font:500 25px/1.2 var(--serif);font-variant-numeric:lining-nums;overflow-wrap:anywhere}
 .zsteps{padding-left:1.2em;margin:0 0 18px;font-size:15px}.zsteps li{margin:.6em 0}
 @media(max-width:560px){.zrows div{grid-template-columns:minmax(0,1fr) auto}.zrows dt{grid-column:1/-1}}
+
+/* landing pages for ads */
+.look-burgundy{--bronze:#7A2434;--gold:#A8576A;--sand:#EFDDD6;--oat:#E3C5BF}
+.look-burgundy .btn:hover{background:#5f1a28}
+.lp{min-height:calc(100vh - 70px);min-height:calc(100svh - 70px);padding:clamp(20px,3vw,40px) max(5vw,18px) clamp(40px,5vw,72px);background:radial-gradient(ellipse at 50% 30%,var(--ivory),var(--cream) 70%)}
+.lp-logo{width:104px;height:104px;margin:0 auto clamp(18px,3vw,36px)}
+.lp-in{max-width:var(--wrap);margin:0 auto;display:grid;grid-template:"pic copy form" auto "pic more form" 1fr / 230px minmax(0,1fr) minmax(0,380px);gap:0 clamp(32px,4vw,56px);align-items:start}
+.lp-copy{grid-area:copy}.lp-form{grid-area:form}.lp-more{grid-area:more}.lp-pic{grid-area:pic;margin-top:8px}
+.lp h1{font-size:clamp(38px,4.4vw,54px)}
+.lp-when{font:500 22px/1.35 var(--serif);font-variant-numeric:lining-nums;color:var(--bronze);margin:16px 0 0}
+.lp-intro{color:var(--soft);margin:16px 0 0}
+.lp-card{background:var(--ivory);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,3vw,32px);display:grid;gap:16px;box-shadow:0 30px 60px -40px rgba(60,50,20,.35)}
+.lp-card h2{font-size:32px}.lp-card h2:focus{outline:none}.lp-card p{margin:0}.lp-card .btn{width:100%;white-space:normal;text-align:center}
+.lp-card .note a{color:var(--bronze)}
+.lp-foot{text-align:center;font-size:13px;color:var(--soft);padding:22px 18px;border-top:1px solid var(--line);background:var(--sand)}
+@media(max-width:1020px){.lp-in{grid-template:"copy form" auto "more form" 1fr "pic form" auto / minmax(0,1fr) minmax(0,380px)}.lp-pic{width:220px;margin:36px 0 0 8px}}
+@media(max-width:760px){.lp-in{grid-template:"copy" auto "form" auto "more" auto "pic" auto / minmax(0,1fr)}.lp-logo{width:80px;height:80px;margin-bottom:16px}.lp-form{margin-top:24px}.lp-pic{width:min(240px,70%);margin:40px auto 8px}}

@@ -10,6 +10,7 @@ const read = (name) => {
   throw new Error("Missing data file " + name);
 };
 export const events = () => read("events.json").events;
+export const landingPages = () => read("landing.json").pages;
 export const settings = () => read("settings.json");
 export const findEvent = (slug) => events().find((e) => e.slug === slug && !e.draft);
 

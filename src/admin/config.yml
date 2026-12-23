@@ -183,6 +183,56 @@ collections:
       - { label: Order in menus, name: order, widget: number, value_type: int, required: false }
       - { label: Hide this page (draft), name: draft, widget: boolean, default: false }
 
+  - name: landing
+    label: Ad pages
+    label_singular: Ad page
+    description: "Simple pages for your ads. Each one has a headline and a sign-up form, and nothing else to click. They aren't linked from the rest of your website. See who signed up, and copy each page's link, in Ad leads on the left."
+    folder: src/landing
+    create: true
+    identifier_field: name
+    slug: "{{slug}}"
+    summary: "{{name}}"
+    view_filters:
+      - { label: "Hidden (drafts)", field: draft, pattern: true }
+    fields:
+      - { label: Page name (only you see this), name: name, widget: string, hint: "The web address comes from this when you first save, e.g. Spring Reset → thehealthwealthcollective.com/go/spring-reset/" }
+      - { label: Headline, name: title, widget: string, hint: "Use the same promise as your ad, so people know they're in the right place." }
+      - { label: Small heading above the headline, name: eyebrow, widget: string, required: false }
+      - { label: Intro, name: intro, widget: text, hint: "One or two sentences." }
+      - label: Event
+        name: event
+        widget: relation
+        collection: events
+        search_fields: [title]
+        value_field: "{{slug}}"
+        display_fields: [title]
+        required: false
+        hint: "Optional. Shows the event's date, time and city, and offers a ticket button after someone signs up. It drops off by itself once the event has passed."
+      - { label: Date and place, name: details, widget: string, required: false, hint: "Only used when no event is picked above, e.g. Saturday, March 14 · Temecula, CA" }
+      - label: What they get
+        name: points
+        label_singular: point
+        widget: list
+        collapsed: false
+        required: false
+        hint: "Three or four short lines."
+        field: { label: Point, name: point, widget: string }
+      - { label: Photo, name: image, widget: image, required: false, hint: "A tall (portrait) photo looks best. JPG or PNG under 2 MB. Leave empty for the olive branch artwork." }
+      - { label: Color, name: look, widget: select, options: [{ label: Gold, value: gold }, { label: Burgundy, value: burgundy }], default: gold }
+      - { label: Form heading, name: form_title, widget: string, default: "Join the list" }
+      - { label: Phone number, name: phone_field, widget: select, options: ["Optional", "Required", "Don't ask"], default: "Optional", hint: "Fewer required questions usually means more sign-ups." }
+      - { label: Question, name: question, widget: string, required: false, hint: "Optional, e.g. What are you most interested in?" }
+      - label: Answers to choose from
+        name: choices
+        label_singular: answer
+        widget: list
+        required: false
+        field: { label: Answer, name: answer, widget: string }
+      - { label: Button text, name: button_label, widget: string, default: "Sign me up" }
+      - { label: Thank-you heading, name: thanks_title, widget: string, default: "You're on the list" }
+      - { label: Thank-you message, name: thanks_text, widget: text, required: false }
+      - { label: Hide this page (draft), name: draft, widget: boolean, default: false, hint: "Hidden pages can't be opened, so turn this off before you run the ad." }
+
   - name: updates
     label: Updates
     label_singular: Update

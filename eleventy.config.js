@@ -34,6 +34,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("isoDate", (d) => new Date(d).toISOString().slice(0, 10));
   eleventyConfig.addFilter("isPast", (d) => new Date(d) < today());
   eleventyConfig.addFilter("price", (p) => (Number(p) > 0 ? "$" + Number(p) : "Free"));
+  // The event a landing page is linked to, while it is still upcoming
+  eleventyConfig.addFilter("eventFor", (items, slug) => (slug ? (items || []).find((e) => e.page.fileSlug === String(slug).replace(/^\d{4}-\d{2}-\d{2}-/, "")) : null));
   eleventyConfig.addFilter("withPhotos", (albums) => (albums || []).filter((a) => (a.data.photos || []).length));
   eleventyConfig.addFilter("evslug", (s) => String(s || "").replace(/^\d{4}-\d{2}-\d{2}-/, ""));
   eleventyConfig.addFilter("limit", (arr, n) => (arr || []).slice(0, n));
@@ -96,6 +98,12 @@ export default function (eleventyConfig) {
         vendor_chat_link: data.vendor_chat_link || "", vendor_info: data.vendor_info || "" };
     });
     fs.writeFileSync(path.join(out, "events.json"), JSON.stringify({ events }, null, 1));
+    // Landing pages for ads: /api/lead only accepts sign-ups for these
+    const landing = !fs.existsSync("src/landing") ? [] : fs.readdirSync("src/landing").filter((f) => f.endsWith(".md")).map((f) => {
+      const { data } = matter(fs.readFileSync(path.join("src/landing", f), "utf8"));
+      return { slug: f.replace(/\.md$/, ""), name: data.name || data.title, phone: data.phone_field || "Optional", draft: !!data.draft };
+    }).filter((p) => !p.draft);
+    fs.writeFileSync(path.join(out, "landing.json"), JSON.stringify({ pages: landing }, null, 1));
     fs.writeFileSync(path.join(out, "settings.json"), JSON.stringify({
       name: site.name, email: site.email, url: site.url, phone: site.phone || "",
       confirmation_note: site.confirmation_note || "" }, null, 1));

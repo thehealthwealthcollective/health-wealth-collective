@@ -136,10 +136,10 @@ permalink: /book/
       side.innerHTML = '<div class="tag">Your event</div><h3>' + esc(e.title) + '</h3><p class="meta"><span>' +
         d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + "</span>" +
         (e.time ? "<span>" + esc(e.time) + "</span>" : "") + (e.location ? "<span>" + esc(e.location) + "</span>" : "") + "</p>" +
-        (e.summary ? '<p style="color:var(--soft);font-size:15px">' + esc(e.summary) + "</p>" : "") +
+        (e.summary ? '<p class="typed" style="color:var(--soft);font-size:15px">' + esc(e.summary) + "</p>" : "") +
         '<ul class="inc">' + e.passes.map((p) => { const l = leftFor(p.name);
           return "<li><span><b>" + esc(p.name) + "</b> · " + money(p.price) + (l === 0 ? ' <em class="so">Sold out</em>' : l !== null && l <= 10 ? ' <em class="few">Only ' + l + " left</em>" : "") +
-          "<br><small>" + esc(p.description) + "</small></span></li>"; }).join("") + "</ul>" +
+          "<br><small class=\"typed\">" + esc(p.description) + "</small></span></li>"; }).join("") + "</ul>" +
         '<p><a class="back" href="' + esc(e.url) + '">Full event details →</a></p>';
     }
     // Only the ways to pay that are switched on show up; the choice appears when there's more than one.

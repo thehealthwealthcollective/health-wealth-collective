@@ -70,7 +70,7 @@
               h("div", { className: "when" },
                 h("div", { className: "date" }, h("b", null, fmt(date, { day: "2-digit" }) || "--"), h("span", null, fmt(date, { month: "short" }) + " " + fmt(date, { year: "numeric" }))),
                 h("div", { className: "meta" }, h("span", null, fmt(date, { weekday: "long" }) + (d(e, "time") ? " · " + d(e, "time") : "")), d(e, "location") ? h("span", null, d(e, "location")) : null)),
-              d(e, "summary") ? h("p", { style: { color: "var(--soft)" } }, d(e, "summary")) : null,
+              d(e, "summary") ? h("p", { className: "typed", style: { color: "var(--soft)" } }, d(e, "summary")) : null,
               includes.length ? h("ul", { className: "inc" }, includes.map(function (i, k) { return h("li", { key: k }, typeof i === "string" ? i : i.item); })) : null,
               d(e, "dress_code") ? h("div", { className: "dress" }, h("b", null, "Dress code: "), d(e, "dress_code")) : null,
               d(e, "what_to_bring") ? h("div", { className: "dress" }, h("b", null, "What to bring: "), d(e, "what_to_bring")) : null),

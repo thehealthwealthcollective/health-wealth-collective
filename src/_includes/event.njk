@@ -11,7 +11,7 @@ layout: base.njk
       <h1 style="font-size:clamp(32px,4vw,46px)">{{ title }}</h1>
       <div class="when"><div class="date"><b>{{ page.date | day }}</b><span>{{ page.date | mon }} {{ page.date | year }}</span></div>
         <div class="meta"><span>{{ page.date | weekday }}{% if time %} · {{ time }}{% endif %}</span>{% if location %}<span>{{ location }}</span>{% endif %}</div></div>
-      {% if summary %}<p style="color:var(--soft)">{{ summary }}</p>{% endif %}
+      {% if summary %}<p class="typed" style="color:var(--soft)">{{ summary }}</p>{% endif %}
       {% if includes and includes.length %}<ul class="inc">{% for i in includes %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
       {% if dress_code %}<div class="dress"><b>Dress code:</b> {{ dress_code }}</div>{% endif %}
       {% if what_to_bring %}<div class="dress"><b>What to bring:</b> {{ what_to_bring }}</div>{% endif %}

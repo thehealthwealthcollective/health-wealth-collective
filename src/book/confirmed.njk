@@ -75,7 +75,7 @@ noindex: true
       if (/^https:\/\//i.test(x.vendor_chat)) { const a = add(c, "a", "Join the vendor group chat", "btn"); a.style.marginTop = "14px"; a.href = x.vendor_chat; a.target = "_blank"; a.rel = "noopener"; }
     }
     const know = $("bk-know"); know.replaceChildren();
-    for (const [k, v] of [["What to wear", e.dress_code], ["What to bring", e.what_to_bring], ["When you arrive", d.note]]) if (v) { const c = add(know, "div", "", "value"); add(c, "h3", k); add(c, "p", v); }
+    for (const [k, v] of [["What to wear", e.dress_code], ["What to bring", e.what_to_bring], ["When you arrive", d.note]]) if (v) { const c = add(know, "div", "", "value"); add(c, "h3", k); add(c, "p", v, "typed"); }
     if (e.includes.length) { const c = add(know, "div", "", "value"); add(c, "h3", "What's included"); const ul = add(c, "ul", "", "inc"); e.includes.forEach((i) => add(ul, "li", i)); }
     share = { title: e.title, text: "I'm going to " + e.title + " on " + e.day + ". Come with me!", url: location.origin + e.url };
     $("bk-plain").hidden = true; $("bk").hidden = false;

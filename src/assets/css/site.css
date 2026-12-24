@@ -172,6 +172,8 @@ footer a{display:block;text-decoration:none;padding:4px 0;overflow-wrap:anywhere
 /* ---------- v2 additions ---------- */
 .back{color:var(--bronze);text-decoration:none;font-size:15px}
 .dress b{font-weight:500;color:var(--ink)}
+/* Event text keeps the line breaks and blank lines typed in the dashboard (event page, booking page and live preview) */
+.typed,.dress,.pass p{white-space:pre-line}
 .alert{background:#f6e3dc;border:1px solid #d9a99a;color:#6b2e1f;border-radius:var(--r-sm);padding:12px 14px;font-size:15px}
 .check{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px}
 .check input{width:20px;min-height:20px;accent-color:var(--bronze)}

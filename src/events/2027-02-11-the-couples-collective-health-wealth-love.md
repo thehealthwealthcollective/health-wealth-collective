@@ -13,6 +13,7 @@ summary: >-
   businesses🤍
 
 
+
   What’s Included:
 
   ❣️ Dinner & Drinks: Enjoy a comforting Italian spread featuring salad, pasta, bread, and drinks.
@@ -55,6 +56,8 @@ dress_code: >-
   Colors: Valentine’s palette encouraged (red, pink, blush, cream, burgundy, or black)
 what_to_bring: Just yourself, your partner, and comfortable date-night attire.
   All painting materials, dinner, and drinks are included.
+draft: false
+vendor_chat_link: https://groupme.com/join_group/119245043/QK4MjSWx
 passes:
   - price: 85
     featured: true
@@ -66,7 +69,8 @@ passes:
       connect with curated local vendors. Just show up together and enjoy the
       evening! (Painting options will be sent out closer to the event so you can
       pick your favorite!)
-    capacity: 0
+    capacity: 25
+    ticket_for: Attendee
   - price: 45
     featured: false
     name: Single Pass
@@ -76,15 +80,48 @@ passes:
       shop and connect with curated local vendors—and plenty of good company and
       community connection. (Painting options will be sent out closer to the
       event so you can pick your favorite!)
-    capacity: 25
+    capacity: 20
+    ticket_for: Attendee
   - price: 35
     featured: false
     name: Vendor Pass
-    ticket_for: Vendor
     description: Reserved for our hand-selected local vendors—includes dinner and
       drinks for the evening plus your vendor table/booth space to showcase your
       business and connect with guests. (Space is limited; please confirm
       availability with Rachelle or Kryzl before purchasing.)
     capacity: 20
-draft: true
+    ticket_for: Vendor
+  - price: 200
+    ticket_for: Vendor
+    featured: false
+    name: Featured Sponsor
+    description: "Top-tier partnership for The Couples Collective: Health, Wealth &
+      Love. Includes free event entry, dinner and drinks, 10 minutes of speaking
+      time, 1st priority booth placement, 6 featured posts on
+      @thehealthwealthcollective (plus cross-promotion across partner
+      pages/socials), an exclusive interview option (or promo submission), and
+      direct access to guests and local clients. (Limited to 1 spot.)"
+    capacity: 1
+  - price: 150
+    ticket_for: Vendor
+    featured: false
+    name: Spotlight Sponsor
+    description: "Mid-tier partnership for The Couples Collective: Health, Wealth &
+      Love. Includes free event entry, dinner and drinks, 5 minutes of speaking
+      time, 2nd priority booth placement, 3 featured posts on
+      @thehealthwealthcollective (plus cross-promotion across partner
+      pages/socials), an exclusive interview option (or promo submission), and
+      direct access to guests and local clients. (Limited to 1 spot.)"
+    capacity: 1
+  - price: 100
+    ticket_for: Vendor
+    featured: false
+    name: Community Sponsor
+    description: "Entry-tier partnership for The Couples Collective: Health, Wealth
+      & Love. Includes free event entry, dinner and drinks, 5 minutes of
+      speaking time, 3rd priority booth placement, 2 featured posts on
+      @thehealthwealthcollective (plus cross-promotion across partner
+      pages/socials), an exclusive interview option (or promo submission), and
+      direct access to guests and local clients. (Limited to 1 spot.)"
+    capacity: 1
 ---

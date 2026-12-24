@@ -4,7 +4,7 @@
 //   approve / decline: a paid booking with a vendor ticket
 //   save-vendor / delete-vendor
 // This page is where changes are made. Each one is copied to the Google Sheet, never the other way around.
-import { events, findEvent, todayLA, json } from "./lib/data.mjs";
+import { events, findEvent, personPaid, todayLA, json } from "./lib/data.mjs";
 import { availability, finalize, holds, listRegs, loadReg, saveReg } from "./lib/registrations.mjs";
 import { dashboardUser } from "./lib/auth.mjs";
 import { confirmationEmail, declineEmail, sendEmail, toSheet } from "./lib/notify.mjs";
@@ -34,7 +34,7 @@ async function list() {
       name: r.contact.name, email: r.contact.email, phone: r.contact.phone, referral: r.referral || "", vendor: r.vendor?.name || "", promo: r.promo?.code || "",
       created_at: r.created_at, not_emailed: r.status === "confirmed" && !!r.key && !r.emailed_at,
       ...(r.status === "pending_approval" ? { decline_text: declineText(r, words[r.event]) } : {}), ...(r.declined ? { declined: true, refunded: !!r.refund } : {}),
-      people: r.attendees.map((a, i) => ({ name: a.name, pass: a.pass, vendor: isVendor(a, evs.find((e) => e.slug === r.event)), type: a.type || "adult", dob: a.dob, phone: a.phone || "", email: a.email || "", paid: a.paid ?? a.price, in: arrived.has(guestKey(r.event, r.id, i)) })),
+      people: r.attendees.map((a, i) => ({ name: a.name, pass: a.pass, addons: (a.addons || []).map((x) => x.name), vendor: isVendor(a, evs.find((e) => e.slug === r.event)), type: a.type || "adult", dob: a.dob, phone: a.phone || "", email: a.email || "", paid: personPaid(a), in: arrived.has(guestKey(r.event, r.id, i)) })),
     })),
     vendors: vendors.sort((a, b) => (a.business || a.name).localeCompare(b.business || b.name)).map((v) => ({ ...v, in: (v.events || []).filter((e) => arrived.has(vendorKey(e, v.id))) })),
   });

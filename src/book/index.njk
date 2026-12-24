@@ -19,10 +19,11 @@ permalink: /book/
     <fieldset class="dob" data-name="dob"><legend>Date of birth</legend></fieldset>
     <div class="two"><label>Phone<input type="tel" name="phone" required autocomplete="tel" placeholder="(555) 555-5555"></label><label>Email<input type="email" name="email" required autocomplete="email"></label></div>
     <label>Your pass<select name="pass" class="pass-select" required></select></label>
+    <fieldset class="addons" hidden><legend>Add extras (optional)</legend></fieldset>
     <p class="avail-note" id="avail-note" hidden></p>
     <div id="guests"></div>
     <div class="add-row"><button type="button" class="btn ghost" id="add-adult">+ Add an adult</button><button type="button" class="btn ghost" id="add-child">+ Add a child</button></div>
-    <p class="note" style="margin:-6px 0 0">Every question needs an answer; the promo code and the email and text checkboxes are up to you. Adults need a phone and email. For kids under 18, just their name and date of birth.</p>
+    <p class="note" style="margin:-6px 0 0">Every question needs an answer; any extras, the promo code and the email and text checkboxes are up to you. Adults need a phone and email. For kids under 18, just their name and date of birth.</p>
     <label>Who referred you, or how did you hear about us?<input name="referral" required maxlength="200" placeholder="A friend's name, a vendor, Instagram…"></label>
     <label class="check"><input type="checkbox" name="newsletter" checked> Email me about future events</label>
     <label class="check"><input type="checkbox" name="sms_ok" checked> Text me my confirmation and event reminders</label>
@@ -60,6 +61,7 @@ permalink: /book/
     <fieldset class="dob" data-class="g-dob"><legend>Date of birth</legend></fieldset>
     <div class="two adult-only"><label>Phone<input type="tel" class="g-phone" placeholder="(555) 555-5555" autocomplete="off"></label><label>Email<input type="email" class="g-email" autocomplete="off"></label></div>
     <label>Pass<select class="g-pass pass-select" required></select></label>
+    <fieldset class="addons" hidden><legend>Add extras (optional)</legend></fieldset>
   </fieldset>
 </template>
 <script type="application/json" id="events-data">{{ collections.upcoming | publicEvents | json | safe }}</script>
@@ -132,6 +134,22 @@ permalink: /book/
       if (ok(keep)) select.value = keep;
       else { const first = ev().passes.find((p) => leftFor(p.name) !== 0); if (first) select.value = first.name; }
     }
+    // Add-ons for one person, shown right under their pass. Same rule as addonsFor in netlify/functions/lib/data.mjs.
+    const extrasBox = (select) => select.closest("label").nextElementSibling;
+    const extras = (select) => [...extrasBox(select).querySelectorAll("input:checked")].map((i) => i.value);
+    const addonLeft = (name) => avail?.addons?.find((x) => x.name === name)?.left ?? null;
+    function drawExtras(select) {
+      const box = extrasBox(select), keep = extras(select), pass = ev().passes.find((p) => p.name === select.value);
+      const list = !pass || pass.all_included ? [] : ev().addons.filter((x) => !x.for || x.for === (pass.vendor ? "Vendor" : "Attendee"));
+      box.hidden = !list.length;
+      box.querySelectorAll("label").forEach((l) => l.remove());
+      box.insertAdjacentHTML("beforeend", list.map((x) => {
+        const left = addonLeft(x.name), out = left === 0;
+        return '<label class="addon"><input type="checkbox" value="' + esc(x.name) + '"' + (out ? " disabled" : keep.includes(x.name) ? " checked" : "") + "><span><b>" + esc(x.name) + "</b>" +
+          (out ? ' <em class="so">Sold out</em>' : left !== null && left <= 10 ? ' <em class="few">Only ' + left + " left</em>" : "") +
+          (x.description ? '<small class="typed">' + esc(x.description) + "</small>" : "") + '</span><span class="addon-pr">' + (x.price > 0 ? "+" + usd(x.price) : "Free") + "</span></label>";
+      }).join(""));
+    }
     function drawSide() {
       const e = ev(); const d = new Date(e.date + "T12:00:00");
       side.innerHTML = '<div class="tag">Your event</div><h3>' + esc(e.title) + '</h3><p class="meta"><span>' +
@@ -153,8 +171,8 @@ permalink: /book/
       document.getElementById("card-note").hidden = m === "zelle";
     }
     function total() {
-      const prices = Object.fromEntries(ev().passes.map((p) => [p.name, p.price]));
-      const full = [...form.querySelectorAll(".pass-select")].reduce((s, x) => s + (prices[x.value] || 0), 0);
+      const cost = (list, name) => Math.round((list.find((x) => x.name === name)?.price || 0) * 100);
+      const full = [...form.querySelectorAll(".pass-select")].reduce((s, x) => s + cost(ev().passes, x.value) + extras(x).reduce((t, n) => t + cost(ev().addons, n), 0), 0) / 100;
       const off = discount(full), sum = (Math.round(full * 100) - Math.round(off * 100)) / 100;
       totalEl.textContent = sum > 0 ? usd(sum) : "Free";
       document.getElementById("disc-row").hidden = !off;
@@ -211,7 +229,7 @@ permalink: /book/
       adult.querySelectorAll("input").forEach((i) => (i.required = type !== "child"));
     }
     function refresh(wanted) {
-      form.querySelectorAll(".pass-select").forEach((s, i) => fillPasses(s, i === 0 ? wanted : null));
+      form.querySelectorAll(".pass-select").forEach((s, i) => { fillPasses(s, i === 0 ? wanted : null); drawExtras(s); });
       drawSide(); total();
       if (avail && avail.sold_out) { availNote.hidden = false; availNote.textContent = "This event is sold out. Join the newsletter to hear about the next one."; }
       else if (avail && avail.event_left !== null && avail.event_left <= 15) { availNote.hidden = false; availNote.textContent = "Only " + avail.event_left + " spots left for this event."; }
@@ -232,12 +250,16 @@ permalink: /book/
       guests.appendChild(node); setType(node, type); fillPasses(node.querySelector(".g-pass"));
       const kid = ev().passes.find((p) => /kid|child/i.test(p.name) && leftFor(p.name) !== 0);
       if (type === "child" && kid) node.querySelector(".g-pass").value = kid.name;
+      drawExtras(node.querySelector(".g-pass"));
       total(); node.querySelector(".g-name").focus();
     }
 
     setupDob(form.querySelector(".dob"));
     sel.addEventListener("change", () => { loadAvail(); if (typed()) applyPromo(); else vendorPromo(); });
-    form.addEventListener("change", (e) => e.target.matches('.pass-select, [name="method"]') && total());
+    form.addEventListener("change", (e) => {
+      if (e.target.matches(".pass-select")) drawExtras(e.target);
+      if (e.target.matches('.pass-select, .addon input, [name="method"]')) total();
+    });
     document.getElementById("add-adult").addEventListener("click", () => addGuest("adult"));
     document.getElementById("add-child").addEventListener("click", () => addGuest("child"));
     loadAvail(q.get("pass"));
@@ -254,12 +276,12 @@ permalink: /book/
       }
       const f = new FormData(form);
       const body = {
-        event: sel.value, name: f.get("name"), dob: f.get("dob"), phone: f.get("phone"), email: f.get("email"), pass: f.get("pass"),
+        event: sel.value, name: f.get("name"), dob: f.get("dob"), phone: f.get("phone"), email: f.get("email"), pass: f.get("pass"), addons: extras(form.elements.pass),
         referral: f.get("referral"), newsletter: !!f.get("newsletter"), sms_ok: !!f.get("sms_ok"), company_website: f.get("company_website"), method: method(),
         promo: promo ? promo.code : "", vendor,
         guests: [...guests.children].map((g) => ({ name: g.querySelector(".g-name").value, dob: g.querySelector(".g-dob").value,
           phone: g.dataset.type === "child" ? "" : g.querySelector(".g-phone").value, email: g.dataset.type === "child" ? "" : g.querySelector(".g-email").value,
-          pass: g.querySelector(".g-pass").value })),
+          pass: g.querySelector(".g-pass").value, addons: extras(g.querySelector(".g-pass")) })),
       };
       const btn = document.getElementById("book-submit"); btn.disabled = true; btn.textContent = "One moment…";
       try {

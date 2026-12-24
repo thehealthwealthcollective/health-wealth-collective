@@ -58,9 +58,11 @@
       var e = this.props.entry, p = this.props;
       var date = d(e, "date"), past = toDate(date) && toDate(date) < today();
       var open = !past && d(e, "registration_open") !== false;
-      var passes = d(e, "passes") || [], includes = d(e, "includes") || [], img = asset(p, d(e, "image"));
+      var passes = d(e, "passes") || [], includes = (d(e, "includes") || []).filter(Boolean), img = asset(p, d(e, "image"));
+      // A just-added "What's included" item is empty until she types in it, so blanks are left out above.
       var draft = d(e, "draft"), layout = d(e, "image_layout") || "fit";
       var pic = img ? h("div", { className: "evpic evpic-" + layout }, h("img", { src: img, alt: "" })) : null;
+      var addons = (d(e, "addons") || []).filter(function (x) { return x && x.name && x.price != null && x.price !== ""; });
       return h("div", null,
         bar("Event page", draft ? "Hidden (draft): not on the website yet" : null),
         h("section", { className: "band" }, h("div", { className: "wrap" },
@@ -73,7 +75,7 @@
                 h("div", { className: "date" }, h("b", null, fmt(date, { day: "2-digit" }) || "--"), h("span", null, fmt(date, { month: "short" }) + " " + fmt(date, { year: "numeric" }))),
                 h("div", { className: "meta" }, h("span", null, fmt(date, { weekday: "long" }) + (d(e, "time") ? " · " + d(e, "time") : "")), d(e, "location") ? h("span", null, d(e, "location")) : null)),
               d(e, "summary") ? h("p", { className: "typed", style: { color: "var(--soft)" } }, d(e, "summary")) : null,
-              includes.length ? h("ul", { className: "inc" }, includes.map(function (i, k) { return h("li", { key: k }, typeof i === "string" ? i : i.item); })) : null,
+              includes.length ? h("ul", { className: "inc" }, includes.map(function (i, k) { return h("li", { key: k }, i); })) : null,
               d(e, "dress_code") ? h("div", { className: "dress" }, h("b", null, "Dress code: "), d(e, "dress_code")) : null,
               d(e, "what_to_bring") ? h("div", { className: "dress" }, h("b", null, "What to bring: "), d(e, "what_to_bring")) : null),
             h("div", { className: "fr" },
@@ -85,12 +87,17 @@
                   h("b", null, ps.name || "Pass name"), h("span", { className: "pr" }, price(ps.price)), h("p", null, ps.description),
                   past ? h("span", { className: "closed" }, "Closed") : open ? h("span", { className: "btn sm" }, "Book") : h("span", { className: "closed" }, "Opening soon"));
               }) : h("p", { className: "note" }, "Ticket details coming soon."),
+              addons.length && !past ? h("div", { className: "extras" }, h("h3", null, "Add extras to your ticket"), h("p", { className: "note" }, "Choose these when you book."), addons.map(function (x, k) {
+                return h("div", { key: k, className: "pass" }, h("b", null, x.name), h("span", { className: "pr" }, (Number(x.price) > 0 ? "+" : "") + price(x.price)), x.description ? h("p", null, x.description) : null,
+                  x.offer_to && x.offer_to !== "All tickets" ? h("p", null, "For " + x.offer_to.toLowerCase()) : null);
+              })) : null,
               open ? h("span", { className: "btn", style: { width: "100%", marginTop: "18px" } }, "Book now") : null)),
           p.widgetFor("body") ? h("div", { className: "prose", style: { marginTop: "48px" } }, p.widgetFor("body")) : null,
           priv([
             ["Full address", d(e, "address")],
             ["Total spots", d(e, "capacity") ? d(e, "capacity") + " (shows Sold out when full)" : ""],
             ["Pass limits", passes.filter(function (x) { return x.capacity; }).map(function (x) { return x.name + ": " + x.capacity; }).join(" · ")],
+            ["Add-on limits", addons.filter(function (x) { return x.capacity; }).map(function (x) { return x.name + ": " + x.capacity; }).join(" · ")],
             ["Booking", d(e, "registration_open") === false ? "Closed (shows Opening soon)" : ""],
             ["Vendor tickets", passes.filter(function (x) { return x.ticket_for === "Vendor"; }).map(function (x) { return x.name; }).join(" · ")],
           ]))));

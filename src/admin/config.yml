@@ -75,6 +75,20 @@ collections:
           - { label: What this pass includes, name: description, widget: text }
           - { label: Spots for this pass, name: capacity, widget: number, value_type: int, min: 0, required: false, hint: "Optional, e.g. 25 VIP mats. Leave empty for no limit." }
           - { label: Highlight this pass, name: featured, widget: boolean, default: false, hint: "Gives the pass a gold outline, good for VIP." }
+          - { label: Everything is already included, name: all_included, widget: boolean, default: false, required: false, hint: "Turn on for a pass that comes with everything, like a couples pass. Guests with this pass won't be offered add-ons." }
+      - label: Add-ons
+        name: addons
+        label_singular: add-on
+        widget: list
+        required: false
+        summary: "{{fields.name}} · ${{fields.price}}"
+        hint: "Extras guests can add to their ticket when they book, e.g. a vendor who also wants to paint. Each person can add one of each. They're paid for together with the ticket."
+        fields:
+          - { label: Add-on name, name: name, widget: string, hint: "e.g. Canvas painting. Renaming it later starts its spots count over." }
+          - { label: Price (USD), name: price, widget: number, value_type: float, min: 0, hint: "Added to the ticket price, per person. 0 makes it free." }
+          - { label: Offer it with, name: offer_to, widget: select, options: [All tickets, Vendor tickets, Attendee tickets], default: All tickets, hint: "Passes marked \"Everything is already included\" never show add-ons." }
+          - { label: What guests get, name: description, widget: text, required: false }
+          - { label: How many are available, name: capacity, widget: number, value_type: int, min: 0, required: false, hint: "Optional, e.g. 10 canvases. Leave empty for no limit." }
       - { label: Hide this event (draft), name: draft, widget: boolean, default: false, hint: "Turn on to keep the event off the website while you work on it." }
       - { label: More details or recap, name: body, widget: markdown, required: false, hint: "Optional longer text. After the event, this is a nice place for a short recap." }
 

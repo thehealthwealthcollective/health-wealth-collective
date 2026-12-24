@@ -45,13 +45,18 @@ export default function (eleventyConfig) {
     if (paid.length) return "From $" + Math.min(...paid);
     return (passes || []).length ? "Free" : "";
   });
+  // Add-ons guests can put on their ticket. One without a price yet is left out, so it can't be given away by accident.
+  const addonList = (addons) => (addons || []).filter((x, i, all) => x && x.name && x.price != null && x.price !== "" && Number(x.price) >= 0 && all.findIndex((y) => y && y.name === x.name) === i)
+    .map((x) => ({ name: String(x.name).trim(), price: Number(x.price), description: x.description || "", capacity: Number(x.capacity) || 0, for: ["Vendor tickets", "Attendee tickets"].includes(x.offer_to) ? x.offer_to.split(" ")[0] : "" }));
+  eleventyConfig.addFilter("addonList", addonList);
   // Public event data used by the calendar and the booking form (no vendor-only fields).
   eleventyConfig.addFilter("publicEvents", (items) =>
     (items || []).map((e) => ({
       slug: e.page.fileSlug, url: e.url, title: e.data.title, date: new Date(e.date).toISOString().slice(0, 10),
       time: e.data.time || "", location: e.data.location || "", summary: e.data.summary || "",
       registration_open: e.data.registration_open !== false,
-      passes: (e.data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, description: p.description || "", limited: Number(p.capacity) > 0, vendor: p.ticket_for === "Vendor" })),
+      passes: (e.data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, description: p.description || "", limited: Number(p.capacity) > 0, vendor: p.ticket_for === "Vendor", all_included: !!p.all_included })),
+      addons: addonList(e.data.addons).map(({ capacity, ...x }) => x),
     })));
   // Social media links: platform icons come from Simple Icons (CC0). LinkedIn and personal sites use a plain globe icon.
   const ICONS = { Instagram: si.siInstagram, Facebook: si.siFacebook, TikTok: si.siTiktok, YouTube: si.siYoutube, X: si.siX, Threads: si.siThreads, Pinterest: si.siPinterest, Spotify: si.siSpotify, "Apple Podcasts": si.siApplepodcasts, Snapchat: si.siSnapchat };
@@ -94,7 +99,8 @@ export default function (eleventyConfig) {
         what_to_bring: data.what_to_bring || "", draft: !!data.draft && !(process.env.HWC_PREVIEW && data.sample),
         registration_open: data.registration_open !== false,
         capacity: Number(data.capacity) || 0,
-        passes: (data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, capacity: Number(p.capacity) || 0, kids_only: !!p.kids_only, vendor: p.ticket_for === "Vendor" })) };
+        passes: (data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, capacity: Number(p.capacity) || 0, kids_only: !!p.kids_only, vendor: p.ticket_for === "Vendor", all_included: !!p.all_included })),
+        addons: addonList(data.addons) };
     });
     fs.writeFileSync(path.join(out, "events.json"), JSON.stringify({ events }, null, 1));
     // Landing pages for ads: /api/lead only accepts sign-ups for these

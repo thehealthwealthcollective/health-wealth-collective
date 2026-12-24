@@ -27,6 +27,8 @@ layout: base.njk
         {% if past %}<span class="closed">Closed</span>{% elif open %}<a class="btn sm" href="/book/?event={{ page.fileSlug }}&pass={{ p.name | urlencode }}">Book</a>{% else %}<span class="closed">Opening soon</span>{% endif %}
       </div>
       {% else %}<p class="note">Ticket details coming soon.</p>{% endfor %}
+      {% set extras = addons | addonList %}{% if extras.length and not past %}<div class="extras"><h3>Add extras to your ticket</h3><p class="note">Choose these when you book.</p>
+      {% for x in extras %}<div class="pass" data-addon="{{ x.name }}"><b>{{ x.name }}</b><span class="pr">{% if x.price > 0 %}+{% endif %}{{ x.price | price }}</span>{% if x.description %}<p>{{ x.description }}</p>{% endif %}{% if x.for %}<p>For {{ x.for | lower }} tickets</p>{% endif %}</div>{% endfor %}</div>{% endif %}
       {% if open %}<a class="btn" id="book-now" style="width:100%;margin-top:18px" href="/book/?event={{ page.fileSlug }}">Book now</a>
       <p class="note" style="margin-top:12px">Secure checkout. You'll get a confirmation by email with all the details. See our <a href="/policies/refunds/">refund policy</a>.</p>{% endif %}
     </div>
@@ -55,6 +57,10 @@ layout: base.njk
       const btn = el.querySelector(".btn");
       if (p.left === 0 && btn) btn.outerHTML = '<span class="sold">Sold out</span>';
       else if (p.left <= 10) { const n = document.createElement("p"); n.className = "few"; n.textContent = "Only " + p.left + " left"; el.appendChild(n); }
+    });
+    document.querySelectorAll("[data-addon]").forEach((el) => {
+      const x = a.addons.find((y) => y.name === el.dataset.addon); if (!x || x.left === null || x.left > 10) return;
+      const n = document.createElement("p"); n.className = "few"; n.textContent = x.left ? "Only " + x.left + " left" : "Sold out"; el.appendChild(n);
     });
     if (a.sold_out) { const b = document.getElementById("book-now"); if (b) { b.textContent = "Sold out"; b.removeAttribute("href"); b.style.opacity = ".6"; } }
   }).catch(() => {});

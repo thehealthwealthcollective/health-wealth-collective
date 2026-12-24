@@ -1,7 +1,7 @@
 // Email (Gmail), text messages (Twilio) and newsletter list (MailerLite).
 // Each service switches on only when its environment variables are set in Netlify.
 import nodemailer from "nodemailer";
-import { esc, money, prettyDate, settings } from "./data.mjs";
+import { esc, money, personPaid, prettyDate, settings, ticketName } from "./data.mjs";
 import { needsApproval } from "./event-emails.mjs";
 import { payPageUrl, prettyDeadline } from "./zelle.mjs";
 import { directionsUrl, googleCalendarUrl } from "./calendar.mjs";
@@ -75,7 +75,9 @@ export function confirmationEmail(reg, ev, x = {}) {
   const f = "Helvetica,Arial,sans-serif", line = "border-bottom:1px solid #e6d9c3";
   const link = (href, label) => `<a href="${esc(href)}" style="color:#8A6A3C">${label}</a>`;
   const head = (t) => `<div style="font:600 22px Georgia,serif;padding:26px 0 8px">${t}</div>`;
-  const rows = reg.attendees.map((a) => `<tr><td style="padding:10px 0;${line}">${esc(a.name)}<br><span style="color:#6F604F;font-size:14px">${esc(a.pass)}</span></td><td style="padding:10px 0;${line};text-align:right;vertical-align:top">${money(a.price)}</td></tr>`).join("");
+  const cell = `padding:10px 0;${line}`;
+  const rows = reg.attendees.map((a) => `<tr><td style="${cell}">${esc(a.name)}<br><span style="color:#6F604F;font-size:14px">${esc(a.pass)}</span></td><td style="${cell};text-align:right;vertical-align:top">${money(a.price)}</td></tr>` +
+    (a.addons || []).map((x) => `<tr><td style="${cell}">+ ${esc(x.name)}<br><span style="color:#6F604F;font-size:14px">Add-on for ${esc(a.name)}</span></td><td style="${cell};text-align:right;vertical-align:top">${money(x.price)}</td></tr>`).join("")).join("");
   const know = [["What to wear", ev.dress_code], ["What to bring", ev.what_to_bring], ["When you arrive", s.confirmation_note]].filter(([, v]) => v);
   const button = (href, label) => `<a href="${esc(href)}" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:13px 28px;border-radius:999px;font:15px ${f}">${label}</a>`;
   const note = (t) => `<div style="font:15px/1.6 ${f}">${esc(t).replace(/\r?\n/g, "<br>")}</div>`;
@@ -111,7 +113,7 @@ ${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}
 ${ev.address || ev.location || ""}${map ? "\nDirections: " + map : ""}
 ${x.attendee_message ? "\n" + x.attendee_message + "\n" : ""}${x.vendor_message || x.vendor_chat ? "\nFor our vendors\n" + [x.vendor_message, x.vendor_chat && "Join the vendor group chat: " + x.vendor_chat].filter(Boolean).join("\n") + "\n" : ""}
 Confirmation number: ${reg.id}
-${reg.attendees.map((a) => `- ${a.name}: ${a.pass} (${money(a.price)})`).join("\n")}${reg.promo ? `\nPromo code ${reg.promo.code}: -${money(reg.discount)}` : ""}
+${reg.attendees.map((a) => `- ${a.name}: ${a.pass} (${money(a.price)})` + (a.addons || []).map((x) => `\n  + ${x.name} (${money(x.price)})`).join("")).join("\n")}${reg.promo ? `\nPromo code ${reg.promo.code}: -${money(reg.discount)}` : ""}
 Total paid: ${money(reg.total)}
 ${know.map(([k, v]) => `\n${k}: ${v}`).join("")}
 ${ev.includes?.length ? "\nWhat's included:\n" + ev.includes.map((i) => "- " + i).join("\n") + "\n" : ""}
@@ -143,7 +145,7 @@ function vendorEmail(reg, ev, title, words, rows) {
 export function approvalEmail(reg, ev) {
   const words = (reg.total > 0 ? "We received your booking and payment." : "We received your booking.") +
     " Our team approves each vendor personally. Be on the lookout for your confirmation email, which we'll send as soon as you're approved.";
-  return vendorEmail(reg, ev, `Thank you, ${reg.contact.name.split(" ")[0]}!`, words, [...reg.attendees.map((a) => [a.name, a.pass]), ["Total paid", money(reg.total)], ["Booking number", reg.id]]);
+  return vendorEmail(reg, ev, `Thank you, ${reg.contact.name.split(" ")[0]}!`, words, [...reg.attendees.map((a) => [a.name, ticketName(a)]), ["Total paid", money(reg.total)], ["Booking number", reg.id]]);
 }
 
 export const declineEmail = (reg, ev, words) =>
@@ -152,12 +154,12 @@ export const declineEmail = (reg, ev, words) =>
 export function approvalAdminEmail(reg, ev) {
   const url = settings().url + "/admin/guests/";
   return `<p><b>A vendor is waiting for your approval</b></p>
-<p>${esc(ev.title)} (${esc(prettyDate(ev.date))})<br>${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>${reg.attendees.map((a) => esc(a.name) + ": " + esc(a.pass)).join("<br>")}<br>${reg.total > 0 ? "Paid: " + money(reg.total) + (reg.payment_method === "zelle" ? " by Zelle" : " by card") : "Free booking"} · ${esc(reg.id)}</p>
+<p>${esc(ev.title)} (${esc(prettyDate(ev.date))})<br>${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>${reg.attendees.map((a) => esc(a.name) + ": " + esc(ticketName(a))).join("<br>")}<br>${reg.total > 0 ? "Paid: " + money(reg.total) + (reg.payment_method === "zelle" ? " by Zelle" : " by card") : "Free booking"} · ${esc(reg.id)}</p>
 <p>Approve or decline them at <a href="${esc(url)}">${esc(url)}</a>. When you approve, their confirmation email goes out right away.</p>`;
 }
 
 export function adminEmail(reg, ev) {
-  const lines = reg.attendees.map((a) => `<li>${esc(a.name)} (${a.type === "child" ? "child" : "adult"}, DOB ${esc(a.dob)}${a.phone ? ", " + esc(a.phone) : ""}${a.email ? ", " + esc(a.email) : ""}): ${esc(a.pass)}, ${money(a.price)}</li>`).join("");
+  const lines = reg.attendees.map((a) => `<li>${esc(a.name)} (${a.type === "child" ? "child" : "adult"}, DOB ${esc(a.dob)}${a.phone ? ", " + esc(a.phone) : ""}${a.email ? ", " + esc(a.email) : ""}): ${esc(ticketName(a))}, ${money(personPaid(a))}</li>`).join("");
   return `<p><b>New registration for ${esc(ev.title)}</b> (${esc(prettyDate(ev.date))})</p>
 <p>Confirmation #${esc(reg.id)}<br>Contact: ${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>Heard about us: ${esc(reg.referral || "-")}${reg.vendor ? `<br>Vendor link: ${esc(reg.vendor.name)}` : ""}${reg.promo ? `<br>Promo code: ${esc(reg.promo.code)} (${money(reg.discount)} off ${money(reg.subtotal)})` : ""}</p>
 <ul>${lines}</ul><p>Total: <b>${money(reg.total)}</b> · ${reg.total > 0 ? (reg.payment_method === "zelle" ? "Paid by Zelle" : "Paid through Stripe") : "Free registration"}</p>`;
@@ -209,7 +211,7 @@ export async function toSheet(kind, payload) {
 // ---------- Day-before reminder ----------
 export function reminderEmail(reg, ev) {
   const s = settings();
-  const names = reg.attendees.map((a) => `<li style="margin:4px 0">${esc(a.name)}: ${esc(a.pass)}</li>`).join("");
+  const names = reg.attendees.map((a) => `<li style="margin:4px 0">${esc(a.name)}: ${esc(ticketName(a))}</li>`).join("");
   const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:Helvetica,Arial,sans-serif;color:#3D3227">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4ECDF;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FBF6EE;border:1px solid #DFD0B8;border-radius:18px;padding:32px">
@@ -224,7 +226,7 @@ ${s.confirmation_note ? `<tr><td style="font:15px/1.6 Helvetica,Arial;padding-bo
 <tr><td align="center" style="padding-top:14px"><a href="${esc(s.url)}/events/${esc(ev.slug)}/" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:12px 26px;border-radius:999px;font:15px Helvetica,Arial">Event details</a></td></tr>
 <tr><td align="center" style="font:13px/1.6 Helvetica,Arial;color:#6F604F;padding-top:22px">Can't make it? Just reply to this email and let us know.<br>${esc(s.name)} · Move · Learn · Connect · Grow</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `See you tomorrow: ${ev.title}\n${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}\n${ev.address || ev.location}\nConfirmation #${reg.id}\n${reg.attendees.map((a) => "- " + a.name + ": " + a.pass).join("\n")}${ev.dress_code ? "\nDress code: " + ev.dress_code : ""}\nCan't make it? Reply to this email.`;
+  const text = `See you tomorrow: ${ev.title}\n${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}\n${ev.address || ev.location}\nConfirmation #${reg.id}\n${reg.attendees.map((a) => "- " + a.name + ": " + ticketName(a)).join("\n")}${ev.dress_code ? "\nDress code: " + ev.dress_code : ""}\nCan't make it? Reply to this email.`;
   const sms = `${s.name}: Reminder, ${ev.title} is tomorrow${ev.time ? ", " + ev.time : ""}${ev.location ? " in " + ev.location : ""}. Confirmation #${reg.id}. See you there! Reply STOP to opt out.`;
   return { html, text, sms };
 }

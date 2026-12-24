@@ -16,7 +16,9 @@ summary: >-
 
   What’s Included:
 
+  ❣️ Health & Wealth Check-Ins: We’ll kick things off with a quick intro, then be available for relaxed 1-on-1 chats with couples on building healthier, wealthier lives together.
 
+  ❣️ Dinner & Drinks: Enjoy a comforting Italian spread featuring salad, pasta, bread, and drinks.
 
   ❣️ Couples Note-Writing Activity: Take a quiet, meaningful moment to write heartfelt notes to each other with simple guided prompts provided.
 
@@ -44,12 +46,7 @@ image: /uploads/07-sun-dec27-official-flyer.png
 image_layout: fit
 registration_open: true
 capacity: 0
-includes:
-  - "❣️ Health & Wealth Check-Ins: We’ll kick things off with a quick intro,
-    then be available for relaxed 1-on-1 chats with couples on building
-    healthier, wealthier lives together."
-  - "❣️ Dinner & Drinks: Enjoy a comforting Italian spread featuring salad,
-    pasta, bread, and drinks."
+includes: []
 dress_code: >-
   Vibe: Cute, comfy, and layered (indoor-outdoor space—it gets chilly!)
 
@@ -93,6 +90,18 @@ passes:
       availability with Rachelle or Kryzl before purchasing.)
     capacity: 20
     ticket_for: Vendor
+  - price: 50
+    ticket_for: Vendor
+    featured: false
+    name: Vendor + Painting Pass
+    description: The full experience for just $15 more than a standard vendor spot.
+      Includes your vendor table/booth space, dinner and drinks, the photo
+      booth, and a spot in the canvas painting session (all supplies
+      included)—giving you a relaxed way to paint, mingle, and connect with
+      guests throughout the night. (Paint at your booth or at the table;
+      painting options will be sent out closer to the event so you can pick your
+      favorite!)
+    capacity: 20
   - price: 200
     ticket_for: Vendor
     featured: false

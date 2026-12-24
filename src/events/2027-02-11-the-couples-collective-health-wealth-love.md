@@ -3,7 +3,6 @@ title: "The Couples Collective: Health, Wealth & Love"
 date: 2027-02-11
 time: Doors open 6pm -- 8:30pm
 location: Murrieta
-address: 41146 Elm St Ste E Murrieta, CA  92562 United States
 summary: >-
   Skip the usual dinner reservation and join us for a fun, lighthearted
   Valentine’s week date night designed to bring couples closer together. Hosted
@@ -31,6 +30,8 @@ summary: >-
 
   ❣️ Couples at any stage who want an easy, memorable night out—good food, laughs, meaningful conversation, and genuine community.
 
+  ❣️ Singles & Friends looking for a cozy, welcoming night out to unwind, get creative, enjoy great food, and connect with good people.
+
 
   Hosted By
 
@@ -45,8 +46,13 @@ summary: >-
 image: /uploads/07-sun-dec27-official-flyer.png
 image_layout: fit
 registration_open: true
-capacity: 0
 includes: []
+what_to_bring: Just yourself, your partner, and comfortable date-night attire.
+  All painting materials, dinner, and drinks are included.
+draft: false
+vendor_chat_link: https://groupme.com/join_group/119245043/QK4MjSWx
+address: 41146 Elm St Ste E Murrieta, CA  92562 United States
+capacity: 0
 dress_code: >-
   Vibe: Cute, comfy, and layered (indoor-outdoor space—it gets chilly!)
 
@@ -55,8 +61,6 @@ dress_code: >-
 
 
   Colors: Valentine’s palette encouraged (red, pink, blush, cream, burgundy, or black)
-what_to_bring: Just yourself, your partner, and comfortable date-night attire.
-  All painting materials, dinner, and drinks are included.
 passes:
   - price: 85
     featured: true
@@ -136,6 +140,4 @@ passes:
       pages/socials), an exclusive interview option (or promo submission), and
       direct access to guests and local clients. (Limited to 1 spot.)"
     capacity: 1
-draft: false
-vendor_chat_link: https://groupme.com/join_group/119245043/QK4MjSWx
 ---

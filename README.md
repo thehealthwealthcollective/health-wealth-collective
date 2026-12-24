@@ -58,6 +58,15 @@ After booking, guests land on `/book/confirmed/` with their event, passes, full 
 - Stored in Netlify Blobs (`event-emails`), not in the event's file, because the repository is public. Changes apply right away, with no rebuild. The Vendor hub shows the same link and vendor message.
 - Someone who booked before a change can be sent the new version with "Send the confirmation again" on the Guests page.
 
+## Add-ons
+
+Extras a guest can put on their own ticket while booking, such as a vendor who also wants to join the painting. Rachelle lists them on the event under **Add-ons** (`addons`): name, price, who they're offered to (all, vendor or attendee tickets), a description and an optional limit.
+
+- A pass with "Everything is already included" (`all_included`) never shows add-ons. `addonsFor` in `lib/data.mjs` is the rule; the booking form has the same one, and `/api/register` enforces it and the prices.
+- Each person can add one of each. They're saved on that person in the booking (`addons`), and paid for, approved, declined and refunded with it. Promo codes take their discount off passes and add-ons together.
+- Unpaid holds count toward an add-on's limit, as they do for passes. Add-ons don't use up the event's total spots.
+- Emails, the "You're booked" page, Guests & vendors and the Google Sheet show the ticket as "Vendor Pass + Canvas painting". The sheet needs no new script. The Ticket filter on Guests & vendors also lists each add-on with its count, for planning supplies.
+
 ## Guests & vendors page
 
 `/admin/guests/` (dashboard login, made for phones) is where the team checks people in, resends a confirmation (to a corrected address if needed), cancels a booking and runs the vendor list.

@@ -24,6 +24,7 @@
   }
   function showLogin() { $("app").hidden = true; $("login").hidden = false; $("who").textContent = ""; }
 
+  const ADDON = "add-on: ", ticket = (p) => [p.pass, ...p.addons].join(" + ");
   const slug = () => $("event").value;
   const eventName = (s) => { const e = data.events.find((x) => x.slug === s); return e ? e.title + " (" + day(e.date) + ")" : s; };
   // One line per person, not per booking
@@ -33,18 +34,18 @@
     const q = $("q").value.trim().toLowerCase(), digits = q.replace(/\D/g, ""), show = $("show").value;
     return people().filter(({ b, ...p }) =>
       (!q || [p.name, p.email, b.name, b.email, b.id].some((x) => x.toLowerCase().includes(q)) || (digits.length > 3 && [p.phone, b.phone].some((x) => x.replace(/\D/g, "").includes(digits)))) &&
-      (!$("tier").value || p.pass === $("tier").value) &&
+      (!$("tier").value || p.pass === $("tier").value || p.addons.some((x) => ADDON + x === $("tier").value)) &&
       (!show || (show === "unpaid" || show === "approval" ? b.status === show : b.status === "confirmed" && p.in === (show === "in"))))
       .sort((a, z) => a.name.localeCompare(z.name));
   }
 
   function guestRow(p) {
     const b = p.b, paid = b.status === "confirmed", n = b.people.length;
-    return '<article class="g-row' + (p.in ? " in" : "") + '" data-id="' + esc(b.id) + '" data-event="' + esc(b.event) + '" data-index="' + p.index + '"><div class="g-main"><div><b>' + esc(p.name) + '</b><div class="g-sub"><span class="tier">' + esc(p.pass) + "</span>" +
+    return '<article class="g-row' + (p.in ? " in" : "") + '" data-id="' + esc(b.id) + '" data-event="' + esc(b.event) + '" data-index="' + p.index + '"><div class="g-main"><div><b>' + esc(p.name) + '</b><div class="g-sub"><span class="tier">' + esc(ticket(p)) + "</span>" +
       (p.vendor ? "<span>Vendor</span>" : "") + (p.type === "child" ? "<span>Child</span>" : "") + (p.index ? "<span>With " + esc(b.name) + "</span>" : n > 1 ? "<span>Booked for " + n + "</span>" : "") + (slug() ? "" : "<span>" + esc(eventName(b.event)) + "</span>") +
       (b.not_emailed && !p.index ? '<span class="g-warn">Confirmation email not sent</span>' : "") + "</div></div>" +
       (paid ? '<button class="btn g-in' + (p.in ? "" : " ghost") + '" data-act="in" aria-pressed="' + p.in + '">' + (p.in ? "✓ Here" : "Check in") + "</button>" : '<span class="g-warn">' + (b.status === "approval" ? "Waiting for approval" : "Not paid yet") + "</span>") + "</div>" +
-      "<details><summary>Details</summary>" + facts([["Ticket", esc(p.pass) + " · " + money(p.paid)], ["Birthday", p.dob ? esc(day(p.dob)) : ""], ["Phone", p.phone && tel(p.phone)], ["Email", p.email && mail(p.email)],
+      "<details><summary>Details</summary>" + facts([["Ticket", esc(ticket(p)) + " · " + money(p.paid)], ["Birthday", p.dob ? esc(day(p.dob)) : ""], ["Phone", p.phone && tel(p.phone)], ["Email", p.email && mail(p.email)],
         ["Booked by", p.index ? esc(b.name) + "<br>" + tel(b.phone) + "<br>" + mail(b.email) : ""], ["Confirmation", esc(b.id)], ["Booked", esc(when(b.created_at))], ["Paid", b.total > 0 ? money(b.total) + (n > 1 ? " for " + n + " people" : "") + (b.method === "zelle" ? " by Zelle" : b.method === "card" ? " by card" : "") : ""],
         ["Heard from", esc(b.referral)], ["Promo code", esc(b.promo)], ["Vendor link", esc(b.vendor)]].map(([k, v]) => (k === "Paid" && b.status === "unpaid" && v ? ["Owes", v] : [k, v]))) +
       (paid ? '<div class="g-mail"><label>Send the confirmation again to<input type="email" value="' + esc(b.email) + '" autocomplete="off"></label><button class="btn ghost" data-act="resend">Send</button></div>' +
@@ -54,9 +55,11 @@
   }
 
   function drawGuests() {
-    const all = people(), ok = all.filter((p) => p.b.status === "confirmed"), ev = data.events.find((e) => e.slug === slug()), tiers = [...new Set([...(ev ? ev.passes : []), ...all.map((p) => p.pass)])];
+    const all = people(), ok = all.filter((p) => p.b.status === "confirmed"), ev = data.events.find((e) => e.slug === slug()), tiers = [...new Set([...(ev ? ev.passes : []), ...all.map((p) => p.pass)])], extras = [...new Set(all.flatMap((p) => p.addons))];
     const picked = $("tier").value;
-    $("tier").innerHTML = opt("", "All tickets") + tiers.map((t) => opt(t, t + " (" + ok.filter((p) => p.pass === t).length + ")")).join(""); $("tier").value = tiers.includes(picked) ? picked : "";
+    $("tier").innerHTML = opt("", "All tickets") + tiers.map((t) => opt(t, t + " (" + ok.filter((p) => p.pass === t).length + ")")).join("") +
+      (extras.length ? '<optgroup label="Add-ons">' + extras.map((x) => opt(ADDON + x, x + " (" + ok.filter((p) => p.addons.includes(x)).length + ")")).join("") + "</optgroup>" : "");
+    $("tier").value = picked; if ($("tier").selectedIndex < 0) $("tier").value = "";
     const count = (s) => all.filter((p) => p.b.status === s).length, unpaid = count("unpaid"), waiting = count("approval");
     $("stats").innerHTML = [["Guests", ok.length], ["Checked in", ok.filter((p) => p.in).length], ...(ev && ev.left !== null && !ev.past ? [["Spots left", ev.left]] : []), ...(unpaid ? [["Not paid yet", unpaid]] : []), ...(waiting ? [["To approve", waiting]] : [])]
       .map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>").join("");
@@ -73,7 +76,7 @@
     const list = data.bookings.filter((b) => b.status === "approval");
     $("approve-box").hidden = !list.length;
     $("approve").innerHTML = list.map((b) => '<article class="g-row" data-id="' + esc(b.id) + '" data-event="' + esc(b.event) + '"><div class="g-main"><div><b>' + esc(b.name) + '</b><div class="g-sub"><span class="tier">' + esc(eventName(b.event)) + "</span></div></div></div>" +
-      facts([["Tickets", b.people.map((p) => esc(p.name) + ": " + esc(p.pass)).join("<br>")], ["Paid", money(b.total) + (b.total > 0 ? (b.method === "zelle" ? " by Zelle" : " by card") : "")], ["Phone", tel(b.phone)], ["Email", mail(b.email)], ["Heard from", esc(b.referral)], ["Booked", esc(when(b.created_at))], ["Confirmation", esc(b.id)]]) +
+      facts([["Tickets", b.people.map((p) => esc(p.name) + ": " + esc(ticket(p))).join("<br>")], ["Paid", money(b.total) + (b.total > 0 ? (b.method === "zelle" ? " by Zelle" : " by card") : "")], ["Phone", tel(b.phone)], ["Email", mail(b.email)], ["Heard from", esc(b.referral)], ["Booked", esc(when(b.created_at))], ["Confirmation", esc(b.id)]]) +
       '<div class="btns"><button class="btn" data-act="approve">Approve</button><button class="btn ghost" data-act="ask">Decline</button></div>' +
       '<form hidden><label>Email to ' + esc(b.name) + '<textarea maxlength="6000" required>' + esc(b.decline_text) + '</textarea></label><p class="note">' + (b.total > 0 ? (b.method === "zelle" ? "You'll need to send " + money(b.total) + " back by Zelle yourself." : money(b.total) + " goes back to their card as soon as you tap this.") : "They didn't pay anything, so there's no refund.") +
       '</p><div class="btns"><button class="btn" data-act="decline" type="button">' + (b.total > 0 && b.method !== "zelle" ? "Decline, refund and email" : "Decline and email") + '</button><button class="btn ghost" data-act="back" type="button">Go back</button></div></form></article>').join("");
@@ -213,8 +216,8 @@
   $("csv").addEventListener("click", () => {
     // A leading = + - @ would run as a formula in a spreadsheet, except in a plain phone number
     const cell = (v) => { v = String(v ?? ""); if (/^[=+\-@\t]/.test(v) && !/^\+[\d\s().-]+$/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    const rows = [["Event", "Name", "Ticket", "Adult/Child", "Checked in", "Payment", "Price paid", "Birthday", "Phone", "Email", "Booked by", "Booker phone", "Booker email", "Confirmation", "Booked", "Heard from", "Promo code", "Vendor link"],
-      ...shown().map((p) => [eventName(p.b.event), p.name, p.pass, p.type === "child" ? "Child" : "Adult", p.in ? "Yes" : "", p.b.status === "unpaid" ? "Not paid yet" : p.b.status === "approval" ? "Waiting for approval" : p.b.total > 0 ? "Paid" : "Free", p.paid, p.dob, p.phone, p.email, p.b.name, p.b.phone, p.b.email, p.b.id, when(p.b.created_at), p.b.referral, p.b.promo, p.b.vendor])];
+    const rows = [["Event", "Name", "Ticket", "Add-ons", "Adult/Child", "Checked in", "Payment", "Price paid", "Birthday", "Phone", "Email", "Booked by", "Booker phone", "Booker email", "Confirmation", "Booked", "Heard from", "Promo code", "Vendor link"],
+      ...shown().map((p) => [eventName(p.b.event), p.name, p.pass, p.addons.join(", "), p.type === "child" ? "Child" : "Adult", p.in ? "Yes" : "", p.b.status === "unpaid" ? "Not paid yet" : p.b.status === "approval" ? "Waiting for approval" : p.b.total > 0 ? "Paid" : "Free", p.paid, p.dob, p.phone, p.email, p.b.name, p.b.phone, p.b.email, p.b.id, when(p.b.created_at), p.b.referral, p.b.promo, p.b.vendor])];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
     a.download = "guests" + (slug() ? "-" + slug() : "") + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);

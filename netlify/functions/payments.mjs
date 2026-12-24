@@ -2,7 +2,7 @@
 //   list: Zelle settings and reservations   settings: save her Zelle details
 //   paid / release: finish one reservation  test-email: send the signed-in person a test
 import { events, findEvent, todayLA, json } from "./lib/data.mjs";
-import { availability, finalize, listRegs, loadReg, saveReg, settled } from "./lib/registrations.mjs";
+import { availability, counts, finalize, listRegs, loadReg, saveReg, settled } from "./lib/registrations.mjs";
 import { dashboardUser } from "./lib/auth.mjs";
 import { needsApproval } from "./lib/event-emails.mjs";
 import { emailOn, sendEmail } from "./lib/notify.mjs";
@@ -41,10 +41,9 @@ async function saveSettings(b, user) {
 // A late reservation no longer holds its spots, so check they weren't taken by someone else.
 async function overLimit(ev, reg) {
   if (holdUntil(reg) >= new Date()) return false;
-  const a = await availability(ev), want = {};
-  for (const x of reg.attendees) want[x.pass] = (want[x.pass] || 0) + 1;
-  return (a.event_left !== null && a.event_left < reg.attendees.length) ||
-    Object.entries(want).some(([n, c]) => { const p = a.passes.find((x) => x.name === n); return p && p.left !== null && p.left < c; });
+  const a = await availability(ev), want = counts(reg.attendees);
+  const over = (left, n) => Object.entries(n).some(([name, c]) => { const x = left.find((y) => y.name === name); return x && x.left !== null && x.left < c; });
+  return (a.event_left !== null && a.event_left < reg.attendees.length) || over(a.passes, want.passes) || over(a.addons, want.addons);
 }
 
 async function finish(b, user) {

@@ -1,6 +1,6 @@
 // GET /api/booking?event=slug&id=HWC-...&key=...   ->  what the "You're booked" page shows. Needs the guest's private key.
 // GET /api/calendar?(same)                         ->  the event as a calendar file (Apple Calendar, Outlook)
-import { findEvent, json, prettyDate, settings } from "./lib/data.mjs";
+import { findEvent, json, prettyDate, settings, ticketName } from "./lib/data.mjs";
 import { loadReg } from "./lib/registrations.mjs";
 import { directionsUrl, googleCalendarUrl, icsFile } from "./lib/calendar.mjs";
 import { bookingExtras } from "./lib/event-emails.mjs";
@@ -22,7 +22,7 @@ export default async (req) => {
   const s = settings();
   return reply({
     id: reg.id, status: reg.status, first_name: reg.contact.name.split(" ")[0], email: reg.contact.email, emailed: !!reg.emailed_at,
-    total: reg.total, people: reg.attendees.map((a) => ({ name: a.name, pass: a.pass })),
+    total: reg.total, people: reg.attendees.map((a) => ({ name: a.name, pass: ticketName(a) })),
     event: { title: ev.title, url: `/events/${ev.slug}/`, day: prettyDate(ev.date), time: ev.time, location: ev.location, address: ev.address,
       dress_code: ev.dress_code, what_to_bring: ev.what_to_bring, includes: ev.includes },
     note: s.confirmation_note, extras: await bookingExtras(reg, ev), google: googleCalendarUrl(reg, ev), directions: directionsUrl(ev),

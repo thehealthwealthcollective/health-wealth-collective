@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { findEvent, settings, todayLA } from "./data.mjs";
+import { findEvent, personPaid, settings, ticketName, todayLA } from "./data.mjs";
 import { sendEmail, sendSMS, subscribe, confirmationEmail, approvalEmail, approvalAdminEmail, adminEmail, toSheet } from "./notify.mjs";
 import { bookingExtras, needsApproval } from "./event-emails.mjs";
 import { holdUntil } from "./zelle.mjs";
@@ -23,18 +23,25 @@ const HOLD_MS = 65 * 60 * 1000;
 export const settled = (r) => r.status === "confirmed" || r.status === "pending_approval"; // paid, or free
 export const holds = (r) => settled(r) || (r.status === "pending_zelle" && holdUntil(r) > new Date()) || (r.status === "pending_payment" && Date.now() - Date.parse(r.created_at) < HOLD_MS);
 
-// Spots left per pass and for the whole event (null = no limit).
+// How many of each pass and each add-on these people have
+export function counts(attendees) {
+  const passes = {}, addons = {};
+  for (const a of attendees) { passes[a.pass] = (passes[a.pass] || 0) + 1; for (const x of a.addons || []) addons[x.name] = (addons[x.name] || 0) + 1; }
+  return { passes, addons };
+}
+
+// Spots left per pass, per add-on and for the whole event (null = no limit).
 export async function availability(ev, all) {
   const regs = (all ? all.filter((r) => r.event === ev.slug) : await listRegs(ev.slug)).filter(holds);
-  const used = {}; let total = 0;
-  for (const r of regs) for (const a of r.attendees) { used[a.pass] = (used[a.pass] || 0) + 1; total++; }
+  const people = regs.flatMap((r) => r.attendees), total = people.length, { passes: used, addons: taken } = counts(people);
   const eventLeft = ev.capacity ? Math.max(0, ev.capacity - total) : null;
   const passes = ev.passes.map((p) => {
     let left = p.capacity ? Math.max(0, p.capacity - (used[p.name] || 0)) : null;
     if (eventLeft !== null) left = left === null ? eventLeft : Math.min(left, eventLeft);
     return { name: p.name, left, sold_out: left === 0 };
   });
-  return { event: ev.slug, event_left: eventLeft, sold_out: eventLeft === 0 || passes.every((p) => p.sold_out), passes };
+  return { event: ev.slug, event_left: eventLeft, sold_out: eventLeft === 0 || passes.every((p) => p.sold_out), passes,
+    addons: (ev.addons || []).map((x) => ({ name: x.name, left: x.capacity ? Math.max(0, x.capacity - (taken[x.name] || 0)) : null })) };
 }
 
 // Called once a booking is paid (or free). Marks it confirmed and sends every notification once.
@@ -59,7 +66,7 @@ export async function finalize(event, id, extra = {}) {
       event: ev.title, event_date: ev.date,
       rows: reg.attendees.map((a) => ({
         confirmation: reg.id, name: a.name, type: a.type === "child" ? "Child" : "Adult", dob: a.dob,
-        phone: a.phone || "", email: a.email || "", pass: a.pass, price: a.paid ?? a.price,
+        phone: a.phone || "", email: a.email || "", pass: ticketName(a), price: personPaid(a),
         booked_by: reg.contact.name, booked_by_phone: reg.contact.phone, booked_by_email: reg.contact.email,
         paid: reg.total > 0 ? "Paid" : "Free", referral: reg.referral || "", booked_at: reg.created_at,
         promo_code: reg.promo?.code || "", vendor_link: reg.vendor?.name || "",

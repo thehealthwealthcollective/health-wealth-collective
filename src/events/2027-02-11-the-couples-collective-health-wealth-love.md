@@ -16,15 +16,13 @@ summary: >-
 
   What’s Included:
 
-  ❣️ Dinner & Drinks: Enjoy a comforting Italian spread featuring salad, pasta, bread, and drinks.
 
-  ❣️ Couples Canvas Painting: Get creative side-by-side with an unguided, pressure-free painting activity.
 
-  ❣️ Guided Couples Activity: A fun, interactive team-building and communication experience to spark connection.
+  ❣️ Couples Note-Writing Activity: Take a quiet, meaningful moment to write heartfelt notes to each other with simple guided prompts provided.
 
-  ❣️ Health & Wealth Talk: A practical, jargon-free conversation on building healthier, wealthier lives together.
+  ❣️ Couples Canvas Painting: Get creative side-by-side with a relaxed, pressure-free painting activity—with guidance available if you want a little help along the way.
 
-  ❣️ Curated Local Vendors: Shop and connect with a small, hand-selected group of local businesses—including custom couples bracelets from Sol Embrace and photo moments.
+  ❣️ Curated Local Vendors: Shop and connect with a small, hand-selected group of local businesses—including custom handcrafted couples bracelets and photo moments.
 
 
   Who It’s For:
@@ -41,12 +39,17 @@ summary: >-
 
   ❣️Tickets & Spots: Space is limited to keep the evening intimate. Grab your spot early!
 
-  ❣️Questions / Contact: DM @thehealthwealthcollective on Instagram or reach out to Rachelle or Kryzl directly.
+  ❣️Questions / Contact: DM @thehealthwealthcollective on Instagram, email team@thehealthwealthcollective.com, or reach out to Rachelle or Kryzl directly.
 image: /uploads/07-sun-dec27-official-flyer.png
 image_layout: fit
 registration_open: true
-capacity: 25
-includes: []
+capacity: 0
+includes:
+  - "❣️ Health & Wealth Check-Ins: We’ll kick things off with a quick intro,
+    then be available for relaxed 1-on-1 chats with couples on building
+    healthier, wealthier lives together."
+  - "❣️ Dinner & Drinks: Enjoy a comforting Italian spread featuring salad,
+    pasta, bread, and drinks."
 dress_code: >-
   Vibe: Cute, comfy, and layered (indoor-outdoor space—it gets chilly!)
 

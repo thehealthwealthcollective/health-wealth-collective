@@ -1,4 +1,4 @@
-// Ticket emails page: the message in each event's confirmation email, and the vendor group chat link.
+// Ticket emails page: the messages in each event's emails, and the vendor group chat link.
 {
   const $ = (id) => document.getElementById(id), identity = window.netlifyIdentity;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -29,6 +29,10 @@
       '<label>Your message (optional)<textarea name="vendor_message" maxlength="3000" placeholder="Load-in time, setup, parking…">' + esc(e.vendor_message) + "</textarea></label>" +
       '<p class="note">The link and vendor message also show in the Vendor hub, to anyone with the vendor passcode.</p>' +
       '<div class="btns"><button class="btn ghost sm" type="button" data-preview="vendor">See the vendor email</button></div>' +
+      '<h3>If you decline a vendor</h3><p class="em-sub">You approve or decline each vendor in <a href="/admin/guests/">Guests &amp; vendors</a>. You can still change this email for each person before it goes out.</p>' +
+      '<label>Your message<textarea name="decline_message" maxlength="3000">' + esc(e.decline_message) + "</textarea></label>" +
+      '<label>About the refund (only sent if they paid)<textarea name="decline_refund" maxlength="3000">' + esc(e.decline_refund) + "</textarea></label>" +
+      '<div class="btns"><button class="btn ghost sm" type="button" data-preview="decline">See the declined email</button></div>' +
       '<button class="btn" type="submit">Save</button><p class="note" role="status"></p></form>';
   }
 
@@ -41,7 +45,7 @@
     } catch (err) { say(err.message); }
   }
 
-  const values = (f) => ({ event: f.dataset.event, attendee_message: f.attendee_message.value, vendor_message: f.vendor_message.value, vendor_chat: f.vendor_chat.value });
+  const values = (f) => ({ event: f.dataset.event, attendee_message: f.attendee_message.value, vendor_message: f.vendor_message.value, vendor_chat: f.vendor_chat.value, decline_message: f.decline_message.value, decline_refund: f.decline_refund.value });
   const dirty = new Set();
   $("events").addEventListener("input", (e) => { const f = e.target.form; dirty.add(f); f.querySelector('[role="status"]').textContent = "Not saved yet."; });
   window.addEventListener("beforeunload", (e) => { if (dirty.size) e.preventDefault(); });

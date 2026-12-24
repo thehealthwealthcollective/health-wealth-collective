@@ -19,17 +19,18 @@
   function showLogin() { $("app").hidden = true; $("login").hidden = false; $("who").textContent = ""; }
 
   const card = (r) =>
-    '<article class="hub-ev" data-id="' + esc(r.id) + '" data-event="' + esc(r.event) + '"><div class="tag">' + esc(r.event_title) + "</div>" +
+    '<article class="hub-ev" data-id="' + esc(r.id) + '" data-event="' + esc(r.event) + '"' + (r.vendor ? ' data-vendor="1"' : "") + '><div class="tag">' + esc(r.event_title) + "</div>" +
     '<div class="res-row"><h3>' + esc(r.name) + "</h3><b>" + money(r.total) + "</b></div>" +
     '<p class="memo">Memo to look for: <b>' + esc(r.id) + "</b></p>" +
     '<p class="meta"><span>' + r.people + (r.people === 1 ? " person" : " people") + "</span><span>" + esc(r.phone) + "</span><span>" + esc(r.email) + "</span></p>" +
     '<p class="note">' + (r.late ? "Hold ended " : "Holding until ") + esc(r.pay_by) + "</p>" +
+    (r.vendor ? '<p class="note">This is a vendor. After you mark the payment received, approve them in <a href="/admin/guests/">Guests &amp; vendors</a> to send their confirmation.</p>' : "") +
     '<div class="btns"><button class="btn" data-act="paid">Payment received</button><button class="btn ghost" data-act="release">Release spot</button></div></article>';
 
   function drawLists(d) {
     $("pending").innerHTML = d.pending.length ? d.pending.map(card).join("") : '<div class="empty"><h3>No payments to check</h3><p style="margin-bottom:0">New Zelle reservations show up here.</p></div>';
     $("paid-box").hidden = !d.paid.length;
-    $("paid").innerHTML = d.paid.map((r) => "<li><b>" + esc(r.name) + " · " + money(r.total) + "</b><span>" + esc(r.event_title) + " · " + esc(r.id) + "</span></li>").join("");
+    $("paid").innerHTML = d.paid.map((r) => "<li><b>" + esc(r.name) + " · " + money(r.total) + "</b><span>" + esc(r.event_title) + " · " + esc(r.id) + (r.waiting ? " · waiting for approval" : "") + "</span></li>").join("");
     $("email-off").hidden = d.email_on;
   }
 
@@ -65,7 +66,7 @@
   $("pending").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const box = b.closest("article"), act = b.dataset.act, all = box.querySelectorAll("button");
-    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = act === "paid" ? "Tap again to confirm and email guest" : "Tap again to release"; return; }
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = act === "paid" ? (box.dataset.vendor ? "Tap again to confirm" : "Tap again to confirm and email guest") : "Tap again to release"; return; }
     say(""); all.forEach((x) => (x.disabled = true));
     try { await api({ action: act, event: box.dataset.event, id: box.dataset.id, force: !!b.dataset.force }); drawLists(await api({ action: "list" })); }
     catch (err) {

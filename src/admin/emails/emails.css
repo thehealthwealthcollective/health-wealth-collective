@@ -1,6 +1,7 @@
 /* Ticket emails page in the dashboard. Builds on the Payments page's styles. */
 .em h2{font-size:28px;margin:0}
 .em h3{font-size:22px;margin:12px 0 0}
+.em .em-sub a{color:var(--bronze)}
 .em .em-sub{color:var(--soft);font-size:15px;margin:0}
 .em .warn{color:var(--clay);font-size:15px;margin:0}
 .em textarea{min-height:120px}

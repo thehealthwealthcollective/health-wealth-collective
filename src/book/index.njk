@@ -35,6 +35,7 @@ permalink: /book/
       <div class="seg"><label><input type="radio" name="method" value="card"> Card</label><label><input type="radio" name="method" value="zelle"> Zelle</label></div>
     </fieldset>
     <p class="note" id="zelle-note" style="margin:0" hidden>We'll hold your spot and show you where to send your Zelle payment. Your booking is confirmed once we receive it.</p>
+    <p class="note" id="vendor-note" style="margin:0" hidden>Our team approves each vendor personally. After you book, be on the lookout for a confirmation email once you're approved.</p>
     <div class="total disc" id="disc-row" hidden><span id="disc-label"></span><span id="disc"></span></div>
     <div class="total"><span>Total</span><b id="total">$0</b></div>
     <button class="btn" type="submit" id="book-submit">Continue to secure checkout</button>
@@ -159,9 +160,11 @@ permalink: /book/
       document.getElementById("disc-row").hidden = !off;
       document.getElementById("disc-label").textContent = promo ? "Promo code " + promo.code : ""; document.getElementById("disc").textContent = "-" + usd(off);
       drawPay(sum);
+      const isVendor = [...form.querySelectorAll(".pass-select")].some((x) => ev().passes.find((p) => p.name === x.value)?.vendor);
+      document.getElementById("vendor-note").hidden = !isVendor;
       const btn = document.getElementById("book-submit");
       if (avail && avail.sold_out) { btn.disabled = true; btn.textContent = "Sold out"; return; }
-      btn.disabled = false; btn.textContent = sum > 0 ? (method() === "zelle" ? "Reserve and see Zelle details" : "Continue to secure checkout") : "Confirm my free registration";
+      btn.disabled = false; btn.textContent = sum > 0 ? (method() === "zelle" ? "Reserve and see Zelle details" : "Continue to secure checkout") : isVendor ? "Send my vendor booking" : "Confirm my free registration";
     }
     // Promo codes. The server checks the code and works out the price again when the booking is sent.
     const promoIn = document.getElementById("promo"), promoBtn = document.getElementById("promo-btn"), promoNote = document.getElementById("promo-note");

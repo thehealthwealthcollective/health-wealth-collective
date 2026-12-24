@@ -2,7 +2,7 @@
 //   list: codes, vendors and the bookings each one brought in
 //   save-code / delete-code / save-vendor / delete-vendor
 import { events, findEvent, settings, todayLA, json } from "./lib/data.mjs";
-import { holds, listRegs } from "./lib/registrations.mjs";
+import { holds, listRegs, settled } from "./lib/registrations.mjs";
 import { dashboardUser } from "./lib/auth.mjs";
 import { cleanCode, codeOk, deleteCode, deleteVendor, listCodes, listVendors, loadCode, loadVendor, saveCode, saveVendor } from "./lib/promos.mjs";
 
@@ -11,9 +11,9 @@ const clean = (v, n) => String(v ?? "").trim().slice(0, n);
 const newest = (a, b) => b.created_at.localeCompare(a.created_at);
 const sum = (regs, f) => Math.round(regs.reduce((s, r) => s + f(r), 0) * 100) / 100;
 
-// Confirmed bookings are the ones that count; unpaid holds are shown apart.
+// Paid and free bookings are the ones that count, vendors waiting for approval included; unpaid holds are shown apart.
 function results(regs) {
-  const live = regs.filter(holds), done = live.filter((r) => r.status === "confirmed");
+  const live = regs.filter(holds), done = live.filter(settled);
   return { bookings: done.length, people: sum(done, (r) => r.attendees.length), sales: sum(done, (r) => r.total), discount: sum(done, (r) => r.discount || 0), waiting: live.length - done.length };
 }
 
@@ -31,7 +31,7 @@ async function list() {
     vendors: vendors.sort((a, b) => a.name.localeCompare(b.name)).map((v) => {
       const mine = regs.filter((r) => r.vendor?.slug === v.slug);
       return { ...v, ...results(mine), list: mine.filter(holds).sort(newest).map((r) => ({
-        id: r.id, name: r.contact.name, event: r.event, event_date: r.event_date, event_title: r.event_title, people: r.attendees.length, total: r.total, paid: r.status === "confirmed" })) };
+        id: r.id, name: r.contact.name, event: r.event, event_date: r.event_date, event_title: r.event_title, people: r.attendees.length, total: r.total, paid: settled(r) })) };
     }),
   });
 }

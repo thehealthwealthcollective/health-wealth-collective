@@ -71,7 +71,7 @@ collections:
         fields:
           - { label: Pass name, name: name, widget: string, hint: "e.g. General Admission, VIP" }
           - { label: Price (USD), name: price, widget: number, value_type: float, min: 0, default: 0 }
-          - { label: This ticket is for, name: ticket_for, widget: select, options: [Attendee, Vendor], default: Attendee, hint: "Vendor tickets get your vendor message and group chat link in the confirmation email. Write both under Ticket emails in the left menu." }
+          - { label: This ticket is for, name: ticket_for, widget: select, options: [Attendee, Vendor], default: Attendee, hint: "You approve each vendor booking in Guests & vendors before their confirmation email goes out, with your vendor message and group chat link. Write both under Ticket emails in the left menu." }
           - { label: What this pass includes, name: description, widget: text }
           - { label: Spots for this pass, name: capacity, widget: number, value_type: int, min: 0, required: false, hint: "Optional, e.g. 25 VIP mats. Leave empty for no limit." }
           - { label: Highlight this pass, name: featured, widget: boolean, default: false, hint: "Gives the pass a gold outline, good for VIP." }

@@ -51,7 +51,7 @@ export default function (eleventyConfig) {
       slug: e.page.fileSlug, url: e.url, title: e.data.title, date: new Date(e.date).toISOString().slice(0, 10),
       time: e.data.time || "", location: e.data.location || "", summary: e.data.summary || "",
       registration_open: e.data.registration_open !== false,
-      passes: (e.data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, description: p.description || "", limited: Number(p.capacity) > 0 })),
+      passes: (e.data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, description: p.description || "", limited: Number(p.capacity) > 0, vendor: p.ticket_for === "Vendor" })),
     })));
   // Social media links: platform icons come from Simple Icons (CC0). LinkedIn and personal sites use a plain globe icon.
   const ICONS = { Instagram: si.siInstagram, Facebook: si.siFacebook, TikTok: si.siTiktok, YouTube: si.siYoutube, X: si.siX, Threads: si.siThreads, Pinterest: si.siPinterest, Spotify: si.siSpotify, "Apple Podcasts": si.siApplepodcasts, Snapchat: si.siSnapchat };

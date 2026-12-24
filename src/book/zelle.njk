@@ -24,7 +24,7 @@ noindex: true
         <li>Open Zelle in your bank's app.</li>
         <li>Send the exact amount. Check that the name matches before you send.</li>
         <li>Add the memo so we can match the payment to you.</li>
-        <li>We check payments by hand, then email your confirmation with the full address.</li>
+        <li id="z-after">We check payments by hand, then email your confirmation with the full address.</li>
       </ol>
       <small>We emailed you these details too. Questions? <a href="mailto:{{ site.email }}">{{ site.email }}</a></small>
     </aside>
@@ -46,12 +46,14 @@ noindex: true
       const r = await fetch("/api/zelle?event=" + encodeURIComponent(q.get("event") || "") + "&id=" + encodeURIComponent(q.get("id") || ""), { cache: "no-store" });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
-      if (d.status === "confirmed" && q.get("key")) return location.replace("/book/confirmed/" + location.search);
+      if ((d.status === "confirmed" || d.status === "pending_approval") && q.get("key")) return location.replace("/book/confirmed/" + location.search);
       if (d.status === "confirmed") return done("You're booked!", "We received your payment. Your confirmation email has all the details.", "Back to events", "/events/");
+      if (d.status === "pending_approval") return done("We received your payment", "Be on the lookout for your confirmation email. We'll send it as soon as our team approves your vendor spot.", "Back to events", "/events/");
       if (d.status !== "pending_zelle") return done("This hold has ended", "Please don't send a payment for it. If you already paid, email us and we'll sort it out. Otherwise you can book again.", "Book again", "/book/");
       $("z-total").textContent = "$" + Number(d.total).toFixed(2).replace(/\.00$/, "");
       $("z-contact").textContent = d.zelle.contact; $("z-name").textContent = d.zelle.name; $("z-memo").textContent = d.id;
       $("z-by").textContent = d.pay_by; $("z-event").textContent = d.event;
+      if (d.vendor) $("z-after").textContent = "We check payments by hand, then our team approves each vendor. Be on the lookout for your confirmation email once you're approved.";
       $("z-pay").hidden = false;
     } catch (err) { $("z-alert").textContent = err.message; $("z-alert").hidden = false; }
   })();

@@ -34,7 +34,7 @@
     return people().filter(({ b, ...p }) =>
       (!q || [p.name, p.email, b.name, b.email, b.id].some((x) => x.toLowerCase().includes(q)) || (digits.length > 3 && [p.phone, b.phone].some((x) => x.replace(/\D/g, "").includes(digits)))) &&
       (!$("tier").value || p.pass === $("tier").value) &&
-      (!show || (show === "unpaid" ? b.status === "unpaid" : b.status === "confirmed" && p.in === (show === "in"))))
+      (!show || (show === "unpaid" || show === "approval" ? b.status === show : b.status === "confirmed" && p.in === (show === "in"))))
       .sort((a, z) => a.name.localeCompare(z.name));
   }
 
@@ -43,13 +43,13 @@
     return '<article class="g-row' + (p.in ? " in" : "") + '" data-id="' + esc(b.id) + '" data-event="' + esc(b.event) + '" data-index="' + p.index + '"><div class="g-main"><div><b>' + esc(p.name) + '</b><div class="g-sub"><span class="tier">' + esc(p.pass) + "</span>" +
       (p.vendor ? "<span>Vendor</span>" : "") + (p.type === "child" ? "<span>Child</span>" : "") + (p.index ? "<span>With " + esc(b.name) + "</span>" : n > 1 ? "<span>Booked for " + n + "</span>" : "") + (slug() ? "" : "<span>" + esc(eventName(b.event)) + "</span>") +
       (b.not_emailed && !p.index ? '<span class="g-warn">Confirmation email not sent</span>' : "") + "</div></div>" +
-      (paid ? '<button class="btn g-in' + (p.in ? "" : " ghost") + '" data-act="in" aria-pressed="' + p.in + '">' + (p.in ? "✓ Here" : "Check in") + "</button>" : '<span class="g-warn">Not paid yet</span>') + "</div>" +
+      (paid ? '<button class="btn g-in' + (p.in ? "" : " ghost") + '" data-act="in" aria-pressed="' + p.in + '">' + (p.in ? "✓ Here" : "Check in") + "</button>" : '<span class="g-warn">' + (b.status === "approval" ? "Waiting for approval" : "Not paid yet") + "</span>") + "</div>" +
       "<details><summary>Details</summary>" + facts([["Ticket", esc(p.pass) + " · " + money(p.paid)], ["Birthday", p.dob ? esc(day(p.dob)) : ""], ["Phone", p.phone && tel(p.phone)], ["Email", p.email && mail(p.email)],
         ["Booked by", p.index ? esc(b.name) + "<br>" + tel(b.phone) + "<br>" + mail(b.email) : ""], ["Confirmation", esc(b.id)], ["Booked", esc(when(b.created_at))], ["Paid", b.total > 0 ? money(b.total) + (n > 1 ? " for " + n + " people" : "") + (b.method === "zelle" ? " by Zelle" : b.method === "card" ? " by card" : "") : ""],
-        ["Heard from", esc(b.referral)], ["Promo code", esc(b.promo)], ["Vendor link", esc(b.vendor)]].map(([k, v]) => (k === "Paid" && !paid && v ? ["Owes", v] : [k, v]))) +
+        ["Heard from", esc(b.referral)], ["Promo code", esc(b.promo)], ["Vendor link", esc(b.vendor)]].map(([k, v]) => (k === "Paid" && b.status === "unpaid" && v ? ["Owes", v] : [k, v]))) +
       (paid ? '<div class="g-mail"><label>Send the confirmation again to<input type="email" value="' + esc(b.email) + '" autocomplete="off"></label><button class="btn ghost" data-act="resend">Send</button></div>' +
         '<div class="btns"><button class="btn ghost sm" data-act="cancel">Cancel booking' + (n > 1 ? " (" + n + " people)" : "") + "</button></div>" + '<p class="note" style="margin-top:8px">Canceling frees the spot' + (n > 1 ? "s" : "") + ". It doesn't email the guest" + (b.total > 0 ? " or send a refund, so do both yourself" : "") + ".</p>"
-        : '<p class="note">' + (b.method === "zelle" ? 'Mark the payment received on the <a href="/admin/payments/">Payments page</a>.' : "They're at the card checkout now. This clears by itself if they don't finish.") + "</p>") +
+        : '<p class="note">' + (b.status === "approval" ? "Approve or decline them at the top of this page." : b.method === "zelle" ? 'Mark the payment received on the <a href="/admin/payments/">Payments page</a>.' : "They're at the card checkout now. This clears by itself if they don't finish.") + "</p>") +
       "</details></article>";
   }
 
@@ -57,15 +57,26 @@
     const all = people(), ok = all.filter((p) => p.b.status === "confirmed"), ev = data.events.find((e) => e.slug === slug()), tiers = [...new Set([...(ev ? ev.passes : []), ...all.map((p) => p.pass)])];
     const picked = $("tier").value;
     $("tier").innerHTML = opt("", "All tickets") + tiers.map((t) => opt(t, t + " (" + ok.filter((p) => p.pass === t).length + ")")).join(""); $("tier").value = tiers.includes(picked) ? picked : "";
-    const unpaid = all.length - ok.length;
-    $("stats").innerHTML = [["Guests", ok.length], ["Checked in", ok.filter((p) => p.in).length], ...(ev && ev.left !== null && !ev.past ? [["Spots left", ev.left]] : []), ...(unpaid ? [["Not paid yet", unpaid]] : [])]
+    const count = (s) => all.filter((p) => p.b.status === s).length, unpaid = count("unpaid"), waiting = count("approval");
+    $("stats").innerHTML = [["Guests", ok.length], ["Checked in", ok.filter((p) => p.in).length], ...(ev && ev.left !== null && !ev.past ? [["Spots left", ev.left]] : []), ...(unpaid ? [["Not paid yet", unpaid]] : []), ...(waiting ? [["To approve", waiting]] : [])]
       .map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>").join("");
     const list = shown();
     $("guests").innerHTML = list.length ? list.map(guestRow).join("") : '<div class="empty"><h3>' + (all.length ? "No one matches" : "No guests yet") + '</h3><p style="margin-bottom:0">' + (all.length ? "Try another name, or change Ticket and Show." : "People show up here as soon as they book.") + "</p></div>";
     $("csv").disabled = !list.length;
     const gone = data.bookings.filter((b) => b.status === "canceled" && (!slug() || b.event === slug()));
     $("canceled-box").hidden = !gone.length; $("canceled-box").querySelector("summary").textContent = "Canceled bookings (" + gone.length + ")";
-    $("canceled").innerHTML = gone.map((b) => "<li><b>" + esc(b.name) + " · " + money(b.total) + "</b><span>" + b.people.length + (b.people.length === 1 ? " person" : " people") + " · " + esc(b.id) + "</span></li>").join("");
+    $("canceled").innerHTML = gone.map((b) => "<li><b>" + esc(b.name) + " · " + money(b.total) + "</b><span>" + b.people.length + (b.people.length === 1 ? " person" : " people") + (b.declined ? " · declined" + (b.total > 0 ? (b.refunded ? ", refunded to card" : ", refund by Zelle") : "") : "") + " · " + esc(b.id) + "</span></li>").join("");
+  }
+
+  // Every event's waiting vendors, whichever event is picked, so none are missed
+  function drawApprovals() {
+    const list = data.bookings.filter((b) => b.status === "approval");
+    $("approve-box").hidden = !list.length;
+    $("approve").innerHTML = list.map((b) => '<article class="g-row" data-id="' + esc(b.id) + '" data-event="' + esc(b.event) + '"><div class="g-main"><div><b>' + esc(b.name) + '</b><div class="g-sub"><span class="tier">' + esc(eventName(b.event)) + "</span></div></div></div>" +
+      facts([["Tickets", b.people.map((p) => esc(p.name) + ": " + esc(p.pass)).join("<br>")], ["Paid", money(b.total) + (b.total > 0 ? (b.method === "zelle" ? " by Zelle" : " by card") : "")], ["Phone", tel(b.phone)], ["Email", mail(b.email)], ["Heard from", esc(b.referral)], ["Booked", esc(when(b.created_at))], ["Confirmation", esc(b.id)]]) +
+      '<div class="btns"><button class="btn" data-act="approve">Approve</button><button class="btn ghost" data-act="ask">Decline</button></div>' +
+      '<form hidden><label>Email to ' + esc(b.name) + '<textarea maxlength="6000" required>' + esc(b.decline_text) + '</textarea></label><p class="note">' + (b.total > 0 ? (b.method === "zelle" ? "You'll need to send " + money(b.total) + " back by Zelle yourself." : money(b.total) + " goes back to their card as soon as you tap this.") : "They didn't pay anything, so there's no refund.") +
+      '</p><div class="btns"><button class="btn" data-act="decline" type="button">' + (b.total > 0 && b.method !== "zelle" ? "Decline, refund and email" : "Decline and email") + '</button><button class="btn ghost" data-act="back" type="button">Go back</button></div></form></article>').join("");
   }
 
   function vendorRow(v, here) {
@@ -90,7 +101,7 @@
     const first = !$("event").options.length, group = (label, list) => (list.length ? '<optgroup label="' + label + '">' + list.map((e) => opt(e.slug, e.title + " (" + day(e.date) + ")")).join("") + "</optgroup>" : "");
     $("event").innerHTML = group("Upcoming", upcoming) + group("Past", past) + opt("", "All events");
     $("event").value = first ? (upcoming[0] || past[0] || { slug: "" }).slug : picked; if ($("event").selectedIndex < 0) $("event").value = "";
-    drawGuests(); drawVendors();
+    drawApprovals(); drawGuests(); drawVendors();
   }
   const load = async () => { data = await api({ action: "list" }); draw(); };
 
@@ -101,7 +112,7 @@
   }
   // Picks up check-ins made on another phone, unless someone is in the middle of something here.
   async function quietly() {
-    if (!data || busy || document.hidden || $("app").hidden || !$("v-form").hidden || document.querySelector(".g-row details[open]") || document.activeElement === $("q")) return;
+    if (!data || busy || document.hidden || $("app").hidden || !$("v-form").hidden || document.querySelector(".g-row details[open], #approve form:not([hidden])") || document.activeElement === $("q")) return;
     try { const d = await api({ action: "list" }); if (!busy) { data = d; draw(); } } catch {}
   }
   document.addEventListener("visibilitychange", quietly);
@@ -140,6 +151,21 @@
       if (act === "resend") { const to = box.querySelector('[type="email"]').value.trim(); b.textContent = "Sending…"; await api({ action: "resend", event, id, email: to }); b.textContent = "Sent"; const x = data.bookings.find((y) => y.id === id && y.event === event); x.email = x.people[0].email = to; x.not_emailed = false; }
       else { await api({ action: "cancel", event, id }); await load(); }
     } catch (err) { say(err.message); b.disabled = false; b.textContent = act === "resend" ? "Send" : "Cancel booking"; delete b.dataset.sure; }
+  });
+
+  $("approve").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const box = b.closest("article"), act = b.dataset.act, all = box.querySelectorAll("button"), who = box.querySelector("b").textContent;
+    if (act === "ask" || act === "back") { const f = box.querySelector("form"); f.hidden = act === "back"; f.previousElementSibling.hidden = !f.hidden; return; }
+    if (act === "approve" && !b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Tap again to approve and email them"; return; }
+    const booking = data.bookings.find((x) => x.id === box.dataset.id);
+    say(""); $("approved").textContent = ""; busy++; all.forEach((x) => (x.disabled = true));
+    try {
+      const d = await api({ action: act, event: box.dataset.event, id: box.dataset.id, message: box.querySelector("textarea").value });
+      $("approved").textContent = act === "decline" ? who + " was declined" + (d.refunded ? ", " + money(booking.total) + " is on its way back to their card" : "") + (d.emailed ? " and the email was sent." : ". The email didn't send, so write to them at " + booking.email + ".") + (booking.total > 0 && !d.refunded ? " Now send " + money(booking.total) + " back by Zelle." : "") : d.emailed ? who + " is approved and their confirmation email was sent." : who + " is approved, but the confirmation email didn't send. Open their details below to send it again.";
+      await load();
+    } catch (err) { say(err.message); all.forEach((x) => (x.disabled = false)); }
+    busy--;
   });
 
   const save = (v, change) => api({ action: "save-vendor", vendor: v.id, details: v, status: v.status, events: v.events, ...change });
@@ -188,7 +214,7 @@
     // A leading = + - @ would run as a formula in a spreadsheet, except in a plain phone number
     const cell = (v) => { v = String(v ?? ""); if (/^[=+\-@\t]/.test(v) && !/^\+[\d\s().-]+$/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     const rows = [["Event", "Name", "Ticket", "Adult/Child", "Checked in", "Payment", "Price paid", "Birthday", "Phone", "Email", "Booked by", "Booker phone", "Booker email", "Confirmation", "Booked", "Heard from", "Promo code", "Vendor link"],
-      ...shown().map((p) => [eventName(p.b.event), p.name, p.pass, p.type === "child" ? "Child" : "Adult", p.in ? "Yes" : "", p.b.status === "unpaid" ? "Not paid yet" : p.b.total > 0 ? "Paid" : "Free", p.paid, p.dob, p.phone, p.email, p.b.name, p.b.phone, p.b.email, p.b.id, when(p.b.created_at), p.b.referral, p.b.promo, p.b.vendor])];
+      ...shown().map((p) => [eventName(p.b.event), p.name, p.pass, p.type === "child" ? "Child" : "Adult", p.in ? "Yes" : "", p.b.status === "unpaid" ? "Not paid yet" : p.b.status === "approval" ? "Waiting for approval" : p.b.total > 0 ? "Paid" : "Free", p.paid, p.dob, p.phone, p.email, p.b.name, p.b.phone, p.b.email, p.b.id, when(p.b.created_at), p.b.referral, p.b.promo, p.b.vendor])];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
     a.download = "guests" + (slug() ? "-" + slug() : "") + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);

@@ -2,8 +2,9 @@
 //   list: Zelle settings and reservations   settings: save her Zelle details
 //   paid / release: finish one reservation  test-email: send the signed-in person a test
 import { events, findEvent, todayLA, json } from "./lib/data.mjs";
-import { availability, finalize, listRegs, loadReg, saveReg } from "./lib/registrations.mjs";
+import { availability, finalize, listRegs, loadReg, saveReg, settled } from "./lib/registrations.mjs";
 import { dashboardUser } from "./lib/auth.mjs";
+import { needsApproval } from "./lib/event-emails.mjs";
 import { emailOn, sendEmail } from "./lib/notify.mjs";
 import { holdUntil, loadZelle, prettyDeadline, saveZelle } from "./lib/zelle.mjs";
 
@@ -14,7 +15,7 @@ const contactOk = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c) || (/^[\d\s().+-]+
 const row = (r) => ({
   id: r.id, event: r.event, event_title: r.event_title, name: r.contact.name, email: r.contact.email, phone: r.contact.phone,
   people: r.attendees.length, total: r.total, status: r.status, pay_by: prettyDeadline(r), late: holdUntil(r) < new Date(),
-  created_at: r.created_at, confirmed_at: r.confirmed_at || "",
+  created_at: r.created_at, confirmed_at: r.paid_at || r.confirmed_at || "", vendor: needsApproval(r, findEvent(r.event)), waiting: r.status === "pending_approval",
 });
 
 async function list() {
@@ -23,7 +24,7 @@ async function list() {
   return reply({
     zelle: await loadZelle(), stripe_key: !!process.env.STRIPE_SECRET_KEY, email_on: emailOn(),
     pending: regs.filter((r) => r.status === "pending_zelle").sort((a, b) => a.created_at.localeCompare(b.created_at)).map(row),
-    paid: regs.filter((r) => r.status === "confirmed").sort((a, b) => b.confirmed_at.localeCompare(a.confirmed_at)).map(row),
+    paid: regs.filter(settled).map(row).sort((a, b) => b.confirmed_at.localeCompare(a.confirmed_at)),
   });
 }
 

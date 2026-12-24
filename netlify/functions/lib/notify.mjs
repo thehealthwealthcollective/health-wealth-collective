@@ -2,6 +2,7 @@
 // Each service switches on only when its environment variables are set in Netlify.
 import nodemailer from "nodemailer";
 import { esc, money, prettyDate, settings } from "./data.mjs";
+import { needsApproval } from "./event-emails.mjs";
 import { payPageUrl, prettyDeadline } from "./zelle.mjs";
 import { directionsUrl, googleCalendarUrl } from "./calendar.mjs";
 import { bookingUrl, icsUrl } from "./links.mjs";
@@ -122,6 +123,39 @@ Questions? Reply to this email.`;
   return { html, text, sms };
 }
 
+// ---------- Vendor bookings: waiting for approval, and declined ----------
+function vendorEmail(reg, ev, title, words, rows) {
+  const s = settings(), f = "Helvetica,Arial,sans-serif", cell = "padding:8px 0;border-bottom:1px solid #e6d9c3";
+  const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:${f};color:#3D3227">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4ECDF;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FBF6EE;border:1px solid #DFD0B8;border-radius:18px;padding:32px">
+<tr><td align="center" style="padding-bottom:18px"><img src="${esc(s.url)}/assets/img/logo-email.png" width="120" height="120" alt="${esc(s.name)}" style="display:block"></td></tr>
+<tr><td align="center" style="font:600 30px/1.2 Georgia,serif;padding:8px 0 6px">${esc(title)}</td></tr>
+<tr><td align="center" style="font:16px/1.6 ${f};color:#6F604F;padding-bottom:22px">${esc(ev.title)}<br>${esc(prettyDate(ev.date))}${ev.time ? " · " + esc(ev.time) : ""}</td></tr>
+<tr><td style="font:15px/1.6 ${f}">${esc(words).replace(/\r?\n/g, "<br>")}</td></tr>
+<tr><td style="padding:16px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:15px ${f}">${rows.map(([k, v]) => `<tr><td style="${cell}">${esc(k)}</td><td style="${cell};text-align:right"><b>${esc(v)}</b></td></tr>`).join("")}</table></td></tr>
+<tr><td align="center" style="font:13px/1.6 ${f};color:#6F604F;padding-top:22px">Questions? Just reply to this email.<br>${esc(s.name)} · Move · Learn · Connect · Grow</td></tr>
+</table></td></tr></table></body></html>`;
+  const text = `${title}\n\n${ev.title}\n${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}\n\n${words}\n\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\nQuestions? Reply to this email.`;
+  return { html, text };
+}
+
+export function approvalEmail(reg, ev) {
+  const words = (reg.total > 0 ? "We received your booking and payment." : "We received your booking.") +
+    " Our team approves each vendor personally. Be on the lookout for your confirmation email, which we'll send as soon as you're approved.";
+  return vendorEmail(reg, ev, `Thank you, ${reg.contact.name.split(" ")[0]}!`, words, [...reg.attendees.map((a) => [a.name, a.pass]), ["Total paid", money(reg.total)], ["Booking number", reg.id]]);
+}
+
+export const declineEmail = (reg, ev, words) =>
+  vendorEmail(reg, ev, `Hi ${reg.contact.name.split(" ")[0]}`, words, [...(reg.total > 0 ? [["Refund", money(reg.total)]] : []), ["Booking number", reg.id]]);
+
+export function approvalAdminEmail(reg, ev) {
+  const url = settings().url + "/admin/guests/";
+  return `<p><b>A vendor is waiting for your approval</b></p>
+<p>${esc(ev.title)} (${esc(prettyDate(ev.date))})<br>${esc(reg.contact.name)} · ${esc(reg.contact.email)} · ${esc(reg.contact.phone)}<br>${reg.attendees.map((a) => esc(a.name) + ": " + esc(a.pass)).join("<br>")}<br>${reg.total > 0 ? "Paid: " + money(reg.total) + (reg.payment_method === "zelle" ? " by Zelle" : " by card") : "Free booking"} · ${esc(reg.id)}</p>
+<p>Approve or decline them at <a href="${esc(url)}">${esc(url)}</a>. When you approve, their confirmation email goes out right away.</p>`;
+}
+
 export function adminEmail(reg, ev) {
   const lines = reg.attendees.map((a) => `<li>${esc(a.name)} (${a.type === "child" ? "child" : "adult"}, DOB ${esc(a.dob)}${a.phone ? ", " + esc(a.phone) : ""}${a.email ? ", " + esc(a.email) : ""}): ${esc(a.pass)}, ${money(a.price)}</li>`).join("");
   return `<p><b>New registration for ${esc(ev.title)}</b> (${esc(prettyDate(ev.date))})</p>
@@ -131,6 +165,7 @@ export function adminEmail(reg, ev) {
 
 // ---------- Zelle: "send your payment" (guest) and "watch for this payment" (Rachelle) ----------
 export function zelleEmail(reg, ev, z) {
+  const after = needsApproval(reg, ev) ? "Once it arrives, our team approves each vendor personally. Be on the lookout for your confirmation email as soon as you're approved." : "We'll email your confirmation once it arrives.";
   const s = settings(), by = prettyDeadline(reg), link = payPageUrl(reg);
   const rows = [["Amount", money(reg.total)], ["Send to", z.contact], ["Name on Zelle", z.name], ["Memo", reg.id]];
   const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:Helvetica,Arial,sans-serif;color:#3D3227">
@@ -141,11 +176,11 @@ export function zelleEmail(reg, ev, z) {
 <tr><td align="center" style="font:16px Helvetica,Arial;color:#6F604F;padding-bottom:22px">${esc(ev.title)}<br>${esc(prettyDate(ev.date))}${ev.time ? " · " + esc(ev.time) : ""}</td></tr>
 <tr><td style="font:15px/1.6 Helvetica,Arial">Hi ${esc(reg.contact.name.split(" ")[0])}, your spot is on hold but not confirmed yet. Please send your payment by <b>${esc(by)}</b>.</td></tr>
 <tr><td style="padding:16px 0"><table role="presentation" width="100%" style="font:15px Helvetica,Arial">${rows.map(([k, v]) => `<tr><td style="padding:8px 0;border-bottom:1px solid #e6d9c3">${k}</td><td style="padding:8px 0;border-bottom:1px solid #e6d9c3;text-align:right"><b>${esc(v)}</b></td></tr>`).join("")}</table></td></tr>
-<tr><td style="font:15px/1.6 Helvetica,Arial">Check that the name matches before you send, and include the memo so we can find your payment. We'll email your confirmation once it arrives.</td></tr>
+<tr><td style="font:15px/1.6 Helvetica,Arial">Check that the name matches before you send, and include the memo so we can find your payment. ${after}</td></tr>
 <tr><td align="center" style="padding-top:18px"><a href="${esc(link)}" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:12px 26px;border-radius:999px;font:15px Helvetica,Arial">View payment details</a></td></tr>
 <tr><td align="center" style="font:13px/1.6 Helvetica,Arial;color:#6F604F;padding-top:22px">Questions? Just reply to this email.<br>${esc(s.name)} · Move · Learn · Connect · Grow</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `Your spot for ${ev.title} is on hold but not confirmed yet.\nPlease send your Zelle payment by ${by}.\n\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\nCheck that the name matches before you send, and include the memo.\nPayment details: ${link}\nQuestions? Reply to this email.`;
+  const text = `Your spot for ${ev.title} is on hold but not confirmed yet.\nPlease send your Zelle payment by ${by}.\n\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\nCheck that the name matches before you send, and include the memo. ${after}\nPayment details: ${link}\nQuestions? Reply to this email.`;
   return { html, text };
 }
 

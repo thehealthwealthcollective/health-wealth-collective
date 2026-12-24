@@ -29,6 +29,13 @@
         <label>Event<select id="event"></select></label>
         <button class="btn ghost" id="refresh">Refresh</button>
       </div>
+      <section id="approve-box" hidden>
+        <h2>Vendors to approve</h2>
+        <p class="lead">They've booked and are waiting to hear from you. Approving sends their confirmation email right away, with your vendor message and group chat link.</p>
+        <div id="approve"></div>
+        <p class="note">Declining frees the spot and emails them. You'll see the email and can change it before it goes out. Card payments are refunded automatically. Zelle refunds you send yourself, from your bank app.</p>
+      </section>
+      <p class="note" id="approved" role="status"></p>
       <div class="g-tabs" role="tablist">
         <button role="tab" id="tab-guests" aria-controls="guests-panel" aria-selected="true">Guests</button>
         <button role="tab" id="tab-vendors" aria-controls="vendors-panel" aria-selected="false">Vendors</button>
@@ -39,7 +46,7 @@
         <div class="g-find">
           <label class="wide">Find a guest<input id="q" type="search" placeholder="Name, email, phone or confirmation number" autocomplete="off"></label>
           <label>Ticket<select id="tier"></select></label>
-          <label>Show<select id="show"><option value="">Everyone</option><option value="out">Not here yet</option><option value="in">Checked in</option><option value="unpaid">Not paid yet</option></select></label>
+          <label>Show<select id="show"><option value="">Everyone</option><option value="out">Not here yet</option><option value="in">Checked in</option><option value="unpaid">Not paid yet</option><option value="approval">Waiting for approval</option></select></label>
         </div>
         <div id="guests"></div>
         <details class="who" id="canceled-box" hidden><summary></summary><ul class="paid" id="canceled"></ul></details>

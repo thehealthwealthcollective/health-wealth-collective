@@ -8,8 +8,10 @@ summary: "Relive the warmth, movement, and community of The Winter Collective:
   inspiring guest speakers, and meaningful connection with local families and
   small businesses. Thank you to everyone who showed up and made this event so
   special."
-cover: ""
+cover: /uploads/img-3581-427e7424.jpg
 photos:
   - image: /uploads/green-red-and-gold-classic-festive-chris-fe59474b.jpg
+    caption: ""
+  - image: /uploads/img-3581-6098c393.jpg
     caption: ""
 ---

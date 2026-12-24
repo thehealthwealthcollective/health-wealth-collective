@@ -58,7 +58,8 @@
       var e = this.props.entry, p = this.props;
       var date = d(e, "date"), past = toDate(date) && toDate(date) < today();
       var open = !past && d(e, "registration_open") !== false;
-      var passes = d(e, "passes") || [], includes = d(e, "includes") || [], img = asset(p, d(e, "image"));
+      var passes = d(e, "passes") || [], includes = (d(e, "includes") || []).filter(Boolean), img = asset(p, d(e, "image"));
+      // A just-added "What's included" item is empty until she types in it, so blanks are left out above.
       var draft = d(e, "draft"), layout = d(e, "image_layout") || "fit";
       var pic = img ? h("div", { className: "evpic evpic-" + layout }, h("img", { src: img, alt: "" })) : null;
       return h("div", null,
@@ -73,7 +74,7 @@
                 h("div", { className: "date" }, h("b", null, fmt(date, { day: "2-digit" }) || "--"), h("span", null, fmt(date, { month: "short" }) + " " + fmt(date, { year: "numeric" }))),
                 h("div", { className: "meta" }, h("span", null, fmt(date, { weekday: "long" }) + (d(e, "time") ? " · " + d(e, "time") : "")), d(e, "location") ? h("span", null, d(e, "location")) : null)),
               d(e, "summary") ? h("p", { className: "typed", style: { color: "var(--soft)" } }, d(e, "summary")) : null,
-              includes.length ? h("ul", { className: "inc" }, includes.map(function (i, k) { return h("li", { key: k }, typeof i === "string" ? i : i.item); })) : null,
+              includes.length ? h("ul", { className: "inc" }, includes.map(function (i, k) { return h("li", { key: k }, i); })) : null,
               d(e, "dress_code") ? h("div", { className: "dress" }, h("b", null, "Dress code: "), d(e, "dress_code")) : null,
               d(e, "what_to_bring") ? h("div", { className: "dress" }, h("b", null, "What to bring: "), d(e, "what_to_bring")) : null),
             h("div", { className: "fr" },

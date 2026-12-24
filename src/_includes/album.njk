@@ -1,7 +1,7 @@
 ---
 layout: base.njk
 ---
-<header class="phead"><div class="eyebrow" style="justify-content:center">Gallery · {{ page.date | longdate }}</div><h1>{{ title }}</h1>{% if summary %}<p>{{ summary }}</p>{% endif %}</header>
+<header class="phead"><div class="eyebrow" style="justify-content:center">Gallery · {{ page.date | longdate }}</div><h1>{{ title }}</h1>{% if summary %}<p class="typed">{{ summary }}</p>{% endif %}</header>
 <section class="band"><div class="wrap">
   <p><a class="back" href="/gallery/">← All albums</a></p>
   {% if photos and photos.length %}

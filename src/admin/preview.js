@@ -52,6 +52,18 @@
   }
   function socialIcon(p) { var m = (window.HWC_ICONS || {}); return { __html: m[p] || m.Website || "" }; }
 
+  // Longer text boxes (Markdown): show single line breaks and extra blank lines as typed, the way the website does.
+  // Keep in step with typedMarkdown in eleventy.config.js.
+  function typedMarkdown(t) {
+    return t.replace(/```[\s\S]*?```|([^\n])(\n{4,})(?=[^\n])/g, function (m, before, gap) { return gap ? before + "\n\n" + "\u200b\n\n".repeat(Math.floor(gap.length / 2) - 1) : m; })
+      .replace(/```[\s\S]*?```|([^\n\\])\n(?=[^\n])/g, function (m, before) { return before ? before + "  \n" : m; });
+  }
+  function body(props) {
+    var text = d(props.entry, "body"), widget = CMS.getWidget("markdown");
+    if (!text) return null;
+    return widget && widget.preview ? h(widget.preview, { value: typedMarkdown(text), getAsset: props.getAsset, resolveWidget: CMS.getWidget }) : props.widgetFor("body");
+  }
+
   // ---------- Event ----------
   var EventPreview = createClass({
     render: function () {
@@ -92,7 +104,7 @@
                   x.offer_to && x.offer_to !== "All tickets" ? h("p", null, "For " + x.offer_to.toLowerCase()) : null);
               })) : null,
               open ? h("span", { className: "btn", style: { width: "100%", marginTop: "18px" } }, "Book now") : null)),
-          p.widgetFor("body") ? h("div", { className: "prose", style: { marginTop: "48px" } }, p.widgetFor("body")) : null,
+          d(e, "body") ? h("div", { className: "prose", style: { marginTop: "48px" } }, body(p)) : null,
           priv([
             ["Total spots", d(e, "capacity") ? d(e, "capacity") + " (shows Sold out when full)" : ""],
             ["Pass limits", passes.filter(function (x) { return x.capacity; }).map(function (x) { return x.name + ": " + x.capacity; }).join(" · ")],
@@ -110,10 +122,10 @@
       return h("div", null, bar("Update", d(e, "draft") ? "Hidden (draft): not on the website yet" : null),
         h("header", { className: "phead" },
           h("div", { className: "eyebrow", style: { justifyContent: "center" } }, (d(e, "pillar") || "Update") + " · " + fmt(d(e, "date"), { month: "long", day: "numeric", year: "numeric" })),
-          h("h1", null, d(e, "title") || h("span", { className: "pv-empty" }, "Post title")), d(e, "summary") ? h("p", null, d(e, "summary")) : null),
+          h("h1", null, d(e, "title") || h("span", { className: "pv-empty" }, "Post title")), d(e, "summary") ? h("p", { className: "typed" }, d(e, "summary")) : null),
         h("article", { className: "band" }, h("div", { className: "wrap" },
           img ? h("div", { className: "thumb", style: { maxWidth: "820px", margin: "0 auto 40px", aspectRatio: "16/9" } }, h("img", { src: img, alt: "" })) : null,
-          h("div", { className: "prose", style: { margin: "0 auto" } }, this.props.widgetFor("body")))));
+          h("div", { className: "prose", style: { margin: "0 auto" } }, body(this.props)))));
     },
   });
 
@@ -124,7 +136,7 @@
       return h("div", null, bar("Photo album", d(e, "draft") ? "Hidden (draft): not on the website yet" : null),
         h("header", { className: "phead" },
           h("div", { className: "eyebrow", style: { justifyContent: "center" } }, "Gallery · " + fmt(d(e, "date"), { month: "long", day: "numeric", year: "numeric" })),
-          h("h1", null, d(e, "title") || h("span", { className: "pv-empty" }, "Album title")), d(e, "summary") ? h("p", null, d(e, "summary")) : null),
+          h("h1", null, d(e, "title") || h("span", { className: "pv-empty" }, "Album title")), d(e, "summary") ? h("p", { className: "typed" }, d(e, "summary")) : null),
         h("section", { className: "band" }, h("div", { className: "wrap" },
           photos.length ? h("div", { className: "photos" }, photos.map(function (ph, k) { return h("div", { key: k, className: "photo" }, h("img", { src: asset(p, ph.image), alt: ph.caption || "" })); }))
             : h("div", { className: "empty" }, h("h3", null, "Photos coming soon"), h("p", null, "Add photos on the left and they'll appear here.")))));
@@ -137,10 +149,10 @@
       var e = this.props.entry;
       return h("div", null, bar("Course"),
         h("header", { className: "phead" }, h("div", { className: "eyebrow", style: { justifyContent: "center" } }, d(e, "pillar") || "Course"),
-          h("h1", null, d(e, "title") || "Course title"), d(e, "summary") ? h("p", null, d(e, "summary")) : null),
+          h("h1", null, d(e, "title") || "Course title"), d(e, "summary") ? h("p", { className: "typed" }, d(e, "summary")) : null),
         h("section", { className: "band" }, h("div", { className: "wrap" },
           h("div", { className: "meta", style: { justifyContent: "center", marginBottom: "24px" } }, d(e, "duration") ? h("span", null, d(e, "duration")) : null, h("span", null, price(d(e, "price")))),
-          h("div", { className: "prose", style: { margin: "0 auto" } }, this.props.widgetFor("body")))));
+          h("div", { className: "prose", style: { margin: "0 auto" } }, body(this.props)))));
     },
   });
 
@@ -152,15 +164,15 @@
         h("header", { className: "hero" }, h("div", { className: "wrap", style: { gridTemplateColumns: "1fr" } },
           h("div", { className: "mid center" },
             h("img", { className: "seal", src: "/assets/img/logo-1000.webp", alt: "" }),
-            h("p", null, d(e, "hero_intro")),
+            h("p", { className: "typed" }, d(e, "hero_intro")),
             h("div", { className: "btns" }, h("span", { className: "btn" }, d(e, "hero_primary_label")), h("span", { className: "btn ghost" }, d(e, "hero_secondary_label")))))),
         h("section", { className: "band alt center" }, h("div", { className: "wrap" },
           h("div", { className: "eyebrow" }, "Our pillars"), h("h2", null, d(e, "pillars_title")),
-          h("p", { className: "lead", style: { marginTop: "16px" } }, d(e, "pillars_intro")),
-          h("div", { className: "grid4" }, pillars.map(function (pl, k) { return h("div", { key: k, className: "pil" }, pillarIcon(pl.icon), h("h3", null, pl.title), h("p", null, pl.text)); })))),
+          h("p", { className: "lead typed", style: { marginTop: "16px" } }, d(e, "pillars_intro")),
+          h("div", { className: "grid4" }, pillars.map(function (pl, k) { return h("div", { key: k, className: "pil" }, pillarIcon(pl.icon), h("h3", null, pl.title), h("p", { className: "typed" }, pl.text)); })))),
         h("section", { className: "band book" }, h("div", { className: "wrap" },
           h("div", { className: "eyebrow", style: { justifyContent: "center" } }, "One-on-one"),
-          h("h2", null, d(e, "book_title")), h("p", null, d(e, "book_text")), h("span", { className: "btn" }, "Choose a time"))));
+          h("h2", null, d(e, "book_title")), h("p", { className: "typed" }, d(e, "book_text")), h("span", { className: "btn" }, "Choose a time"))));
     },
   });
 
@@ -173,12 +185,12 @@
         h("section", { className: "band" }, h("div", { className: "wrap split" },
           h("div", { className: "duo" }, founders.slice(0, 2).map(function (f, k) { var src = asset(p, f.photo); return h("div", { key: k, className: "ph" }, src ? h("img", { src: src, alt: f.name }) : "Photo of " + (f.name || "founder")); })),
           h("div", null, h("div", { className: "eyebrow" }, "Meet the founders"), h("h2", null, d(e, "title")),
-            h("p", { className: "lead", style: { marginTop: "16px" } }, d(e, "intro")), h("p", { style: { color: "var(--soft)" } }, d(e, "story"))))),
+            h("p", { className: "lead typed", style: { marginTop: "16px" } }, d(e, "intro")), h("p", { className: "typed", style: { color: "var(--soft)" } }, d(e, "story"))))),
         h("section", { className: "band alt" }, h("div", { className: "wrap" },
           h("div", { className: "cgrid", style: { gridTemplateColumns: "repeat(2,minmax(0,1fr))" } }, founders.map(function (f, k) {
-            return h("div", { key: k, className: "founder" }, h("div", { className: "role" }, f.role), h("h3", null, f.name), h("p", { style: { color: "var(--soft)", marginTop: "8px" } }, f.bio)); })))),
+            return h("div", { key: k, className: "founder" }, h("div", { className: "role" }, f.role), h("h3", null, f.name), h("p", { className: "typed", style: { color: "var(--soft)", marginTop: "8px" } }, f.bio)); })))),
         h("section", { className: "band" }, h("div", { className: "wrap center" }, h("div", { className: "eyebrow" }, "What we stand for"), h("h2", null, "Move · Learn · Connect · Grow"),
-          h("div", { className: "values", style: { marginTop: "40px", textAlign: "left" } }, values.map(function (v, k) { return h("div", { key: k, className: "value" }, h("h3", null, v.title), h("p", null, v.text)); })))));
+          h("div", { className: "values", style: { marginTop: "40px", textAlign: "left" } }, values.map(function (v, k) { return h("div", { key: k, className: "value" }, h("h3", null, v.title), h("p", { className: "typed" }, v.text)); })))));
     },
   });
 
@@ -207,8 +219,8 @@
       var e = this.props.entry;
       return h("div", null, bar("Policy page"),
         h("header", { className: "phead" }, h("div", { className: "eyebrow", style: { justifyContent: "center" } }, "Policies · Last updated " + fmt(d(e, "updated"), { month: "long", day: "numeric", year: "numeric" })),
-          h("h1", null, d(e, "title")), d(e, "summary") ? h("p", null, d(e, "summary")) : null),
-        h("section", { className: "band" }, h("div", { className: "wrap" }, h("div", { className: "prose", style: { margin: "0 auto" } }, this.props.widgetFor("body")))));
+          h("h1", null, d(e, "title")), d(e, "summary") ? h("p", { className: "typed" }, d(e, "summary")) : null),
+        h("section", { className: "band" }, h("div", { className: "wrap" }, h("div", { className: "prose", style: { margin: "0 auto" } }, body(this.props)))));
     },
   });
 
@@ -223,9 +235,9 @@
     render: function () {
       var e = this.props.entry, items = d(e, "items") || [];
       return h("div", null, bar("FAQ page"),
-        h("header", { className: "phead" }, h("div", { className: "eyebrow", style: { justifyContent: "center" } }, "FAQ"), h("h1", null, d(e, "title")), h("p", null, d(e, "intro"))),
+        h("header", { className: "phead" }, h("div", { className: "eyebrow", style: { justifyContent: "center" } }, "FAQ"), h("h1", null, d(e, "title")), h("p", { className: "typed" }, d(e, "intro"))),
         h("section", { className: "band" }, h("div", { className: "wrap" }, h("div", { style: { maxWidth: "780px", margin: "0 auto" } },
-          h("div", { className: "faq" }, items.map(function (f, k) { return h("details", { key: k, open: true }, h("summary", null, f.q), h("div", { className: "faq-a" }, h("p", null, linkify(f.a)))); }))))));
+          h("div", { className: "faq" }, items.map(function (f, k) { return h("details", { key: k, open: true }, h("summary", null, f.q), h("div", { className: "faq-a" }, h("p", { className: "typed" }, linkify(f.a)))); }))))));
     },
   });
 
@@ -238,7 +250,7 @@
           h("div", { className: "eyebrow" }, "In their words"), h("h2", null, d(e, "title")),
           items.length ? h("div", { className: "quotes" }, items.slice(0, 6).map(function (x, k) {
             var src = asset(p, x.photo);
-            return h("figure", { key: k, className: "quote" }, src ? h("img", { src: src, alt: "" }) : null, h("blockquote", null, "\u201C" + x.quote + "\u201D"),
+            return h("figure", { key: k, className: "quote" }, src ? h("img", { src: src, alt: "" }) : null, h("blockquote", { className: "typed" }, "\u201C" + x.quote + "\u201D"),
               h("figcaption", null, h("b", null, x.name), x.detail ? h("span", null, x.detail) : null)); }))
             : h("p", { className: "pv-empty", style: { marginTop: "24px" } }, "No testimonials yet. Add one on the left and this section appears on your site."))));
     },
@@ -261,7 +273,7 @@
               h("div", { className: "vphoto" }, src ? h("img", { src: src, alt: "" }) : h("span", null, title.charAt(0))),
               d(e, "category") ? h("div", { className: "tag" }, d(e, "category")) : null,
               h("h3", null, title), d(e, "owner") ? h("div", { className: "vowner" }, d(e, "owner")) : null,
-              d(e, "bio") ? h("p", null, d(e, "bio")) : null,
+              d(e, "bio") ? h("p", { className: "typed" }, d(e, "bio")) : null,
               ig || web ? h("div", { className: "vlinks" },
                 ig ? h("a", { href: "#", dangerouslySetInnerHTML: { __html: ((window.HWC_ICONS || {}).Instagram || "") + (handle ? "@" + handle : "Instagram") } }) : null,
                 web ? h("a", { href: "#", dangerouslySetInnerHTML: { __html: ((window.HWC_ICONS || {}).Website || "") + "Website" } }) : null) : null)),
@@ -275,10 +287,10 @@
       var e = this.props.entry, p = this.props, cover = asset(p, d(e, "cover")), photos = d(e, "photos") || [];
       return h("div", null, bar("Page", d(e, "draft") ? "Hidden (draft): not on the website yet" : null),
         h("header", { className: "phead" }, h("div", { className: "eyebrow", style: { justifyContent: "center" } }, d(e, "eyebrow") || "Move · Learn · Connect · Grow"),
-          h("h1", null, d(e, "title") || h("span", { className: "pv-empty" }, "Page title")), d(e, "intro") ? h("p", null, d(e, "intro")) : null),
+          h("h1", null, d(e, "title") || h("span", { className: "pv-empty" }, "Page title")), d(e, "intro") ? h("p", { className: "typed" }, d(e, "intro")) : null),
         h("section", { className: "band" }, h("div", { className: "wrap" },
           cover ? h("div", { className: "thumb", style: { maxWidth: "960px", margin: "0 auto 44px", aspectRatio: "16/8" } }, h("img", { src: cover, alt: "" })) : null,
-          h("div", { className: "prose", style: { margin: "0 auto" } }, p.widgetFor("body")),
+          h("div", { className: "prose", style: { margin: "0 auto" } }, body(p)),
           photos.length ? h("div", { className: "photos", style: { marginTop: "44px" } }, photos.map(function (ph, k) { return h("figure", { key: k, className: "photo static" }, h("img", { src: asset(p, ph.image), alt: "" }), ph.caption ? h("figcaption", null, ph.caption) : null); })) : null,
           d(e, "button_label") ? h("p", { style: { textAlign: "center", marginTop: "44px" } }, h("span", { className: "btn" }, d(e, "button_label"))) : null)));
     },
@@ -294,7 +306,7 @@
           h("div", { className: "lp-copy" }, d(e, "eyebrow") ? h("div", { className: "eyebrow" }, d(e, "eyebrow")) : null,
             h("h1", null, d(e, "title") || h("span", { className: "pv-empty" }, "Headline")),
             d(e, "event") ? h("p", { className: "pv-empty" }, "The event's date, time and city show here.") : d(e, "details") ? h("p", { className: "lp-when" }, d(e, "details")) : null,
-            h("p", { className: "lp-intro" }, d(e, "intro"))),
+            h("p", { className: "lp-intro typed" }, d(e, "intro"))),
           h("div", { className: "lp-form" }, h("div", { className: "card lp-card" },
             h("h2", null, d(e, "form_title") || "Join the list"), field("First name"), field("Email"),
             phone === "Don't ask" ? null : field(phone === "Required" ? "Phone" : "Phone (optional)"),
@@ -302,7 +314,7 @@
             h("span", { className: "btn" }, d(e, "button_label") || "Sign me up"))),
           h("div", { className: "lp-more" }, h("ul", { className: "inc" }, points.map(function (x, k) { return h("li", { key: k }, x); }))),
           photo ? h("div", { className: "lp-pic arch" }, h("img", { src: photo, alt: "" })) : null)),
-        h("section", { className: "band center" }, h("p", { className: "pv-empty" }, "After they sign up:"), h("h2", null, d(e, "thanks_title") || "You're on the list"), h("p", { className: "lead" }, d(e, "thanks_text"))));
+        h("section", { className: "band center" }, h("p", { className: "pv-empty" }, "After they sign up:"), h("h2", null, d(e, "thanks_title") || "You're on the list"), h("p", { className: "lead typed" }, d(e, "thanks_text"))));
     },
   });
 

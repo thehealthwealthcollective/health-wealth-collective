@@ -50,7 +50,7 @@ permalink: /book/
 </div></section>
 {%- from "macros.njk" import faqList, testimonialsBand %}
 {{ testimonialsBand(testimonials, true) }}
-<section class="band"><div class="wrap"><div class="faq-wrap"><div><div class="eyebrow">Good to know</div><h2>{{ faq.title }}</h2><p class="lead" style="margin-top:14px">{{ faq.intro }}</p><a class="btn ghost" href="/faq/" style="margin-top:10px">All questions</a></div>{{ faqList(faq.items | limit(4)) }}</div></div></section>
+<section class="band"><div class="wrap"><div class="faq-wrap"><div><div class="eyebrow">Good to know</div><h2>{{ faq.title }}</h2><p class="lead typed" style="margin-top:14px">{{ faq.intro }}</p><a class="btn ghost" href="/faq/" style="margin-top:10px">All questions</a></div>{{ faqList(faq.items | limit(4)) }}</div></div></section>
 <template id="guest-tpl">
   <fieldset class="guest"><legend><span class="gtype">Adult guest</span> <button type="button" class="link rm">Remove</button></legend>
     <div class="seg" role="radiogroup" aria-label="Guest type">

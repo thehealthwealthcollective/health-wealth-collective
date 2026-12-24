@@ -21,7 +21,7 @@
   {% if p.data.image %}<a class="thumb" href="{{ p.url }}"><img src="{{ p.data.image }}" alt="" loading="lazy"></a>{% endif %}
   <div class="tag">{{ p.data.pillar }}{% if p.data.pillar %} · {% endif %}{{ p.date | longdate }}</div>
   <h3><a href="{{ p.url }}">{{ p.data.title }}</a></h3>
-  <p>{{ p.data.summary }}</p>
+  <p class="typed">{{ p.data.summary }}</p>
   <a class="more" href="{{ p.url }}">Read more</a>
 </article>
 {%- endmacro %}
@@ -29,7 +29,7 @@
 {% macro courseCard(c) -%}
 <div class="course">
   <div class="tag">{{ c.data.pillar }}</div><h3>{{ c.data.title }}</h3>
-  <p>{{ c.data.summary }}</p>
+  <p class="typed">{{ c.data.summary }}</p>
   <div class="meta">{% if c.data.duration %}<span>{{ c.data.duration }}</span>{% endif %}<span>{{ c.data.price | price }}</span></div>
   <a class="btn" href="{{ c.url }}">Learn more</a>
 </div>
@@ -43,7 +43,7 @@
 {% set shown = t.items | visibleQuotes %}
 {% if shown.length %}<section class="band{% if alt %} alt{% endif %} center"><div class="wrap">
   <div class="eyebrow">In their words</div><h2>{{ t.title }}</h2>
-  <div class="quotes">{% for x in shown | limit(6) %}<figure class="quote">{% if x.photo %}<img src="{{ x.photo }}" alt="" loading="lazy">{% endif %}<blockquote>“{{ x.quote }}”</blockquote><figcaption><b>{{ x.name }}</b>{% if x.detail %}<span>{{ x.detail }}</span>{% endif %}</figcaption></figure>{% endfor %}</div>
+  <div class="quotes">{% for x in shown | limit(6) %}<figure class="quote">{% if x.photo %}<img src="{{ x.photo }}" alt="" loading="lazy">{% endif %}<blockquote class="typed">“{{ x.quote }}”</blockquote><figcaption><b>{{ x.name }}</b>{% if x.detail %}<span>{{ x.detail }}</span>{% endif %}</figcaption></figure>{% endfor %}</div>
 </div></section>{% endif %}
 {%- endmacro %}
 
@@ -53,7 +53,7 @@
   {% if v.data.category %}<div class="tag">{{ v.data.category }}</div>{% endif %}
   <h3>{{ v.data.title }}</h3>
   {% if v.data.owner %}<div class="vowner">{{ v.data.owner }}</div>{% endif %}
-  {% if v.data.bio %}<p>{{ v.data.bio }}</p>{% endif %}
+  {% if v.data.bio %}<p class="typed">{{ v.data.bio }}</p>{% endif %}
   {% if v.data.instagram or v.data.website %}<div class="vlinks">{% if v.data.instagram %}<a href="{{ v.data.instagram }}" target="_blank" rel="noopener">{{ "Instagram" | socialIcon | safe }}{{ v.data.instagram | handle }}</a>{% endif %}{% if v.data.website %}<a href="{{ v.data.website }}" target="_blank" rel="noopener">{{ "Website" | socialIcon | safe }}Website</a>{% endif %}</div>{% endif %}
 </article>
 {%- endmacro %}

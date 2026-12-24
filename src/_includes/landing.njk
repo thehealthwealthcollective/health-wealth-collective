@@ -11,7 +11,7 @@ layout: base.njk
       <h1>{{ title }}</h1>
       {% if ev %}<p class="lp-when">{{ ev.date | weekday }}, {{ ev.date | longdate }}{% if ev.data.time %} · {{ ev.data.time }}{% endif %}{% if ev.data.location %} · {{ ev.data.location }}{% endif %}</p>
       {% elif details and not event %}<p class="lp-when">{{ details }}</p>{% endif %}
-      <p class="lp-intro">{{ intro }}</p>
+      <p class="lp-intro typed">{{ intro }}</p>
     </div>
     <div class="lp-form">
       <form class="lp-card" id="lead" method="post" data-page="{{ page.fileSlug }}">
@@ -27,7 +27,7 @@ layout: base.njk
       </form>
       <div class="lp-card" id="lead-thanks" hidden>
         <h2 tabindex="-1">{{ thanks_title or "You're on the list" }}</h2>
-        {% if thanks_text %}<p>{{ thanks_text }}</p>{% endif %}
+        {% if thanks_text %}<p class="typed">{{ thanks_text }}</p>{% endif %}
         {% set ig = site | socialUrl("Instagram") %}
         {% if ev and ev.data.registration_open != false %}<a class="btn" href="/book/?event={{ ev.page.fileSlug }}">Get your ticket</a>
         {% elif ig %}<a class="btn" href="{{ ig }}">Follow us on Instagram</a>{% endif %}

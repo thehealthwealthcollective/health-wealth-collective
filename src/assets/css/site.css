@@ -172,7 +172,7 @@ footer a{display:block;text-decoration:none;padding:4px 0;overflow-wrap:anywhere
 /* ---------- v2 additions ---------- */
 .back{color:var(--bronze);text-decoration:none;font-size:15px}
 .dress b{font-weight:500;color:var(--ink)}
-/* Event text keeps the line breaks and blank lines typed in the dashboard (event page, booking page and live preview) */
+/* Text typed in the dashboard keeps its line breaks and blank lines, on every page and in the live previews */
 .typed,.dress,.pass p{white-space:pre-line}
 /* Event photo layouts, picked in the dashboard (image_layout). fit and top show the whole picture in its own shape; the rest crop. */
 .evpic{margin-bottom:20px}.evpic img{width:100%;height:auto;border-radius:14px}

@@ -1,5 +1,5 @@
 ---
 layout: base.njk
 ---
-<header class="phead"><div class="eyebrow" style="justify-content:center">{{ eyebrow or site.tagline }}</div><h1>{{ title }}</h1>{% if intro %}<p>{{ intro }}</p>{% endif %}</header>
+<header class="phead"><div class="eyebrow" style="justify-content:center">{{ eyebrow or site.tagline }}</div><h1>{{ title }}</h1>{% if intro %}<p class="typed">{{ intro }}</p>{% endif %}</header>
 {{ content | safe }}

@@ -169,6 +169,7 @@ The GitHub repository is public (Netlify's free plan allows only one contributor
 
 - `src/admin/admin.css` restyles the dashboard in the brand colors. It targets Decap's named parts (`[class*="-Name"]`), so after a major Decap update, glance at /admin and touch up any part that has gone back to Decap's default gray and blue.
 - `src/admin/preview.js` draws the live previews with the site's own stylesheet and markup (events, updates, albums, courses, home, About, and Contact & links). Private event fields show in a dashed "Only you see this" box.
+- Text typed in the dashboard keeps its line breaks and blank lines on the site and in the previews. Plain text boxes use the `.typed` style (add it to any new text field, in the template and in `preview.js`). Longer Markdown boxes go through `typedMarkdown`, which is in both `eleventy.config.js` and `preview.js`; change them together.
 - `social-icons.js` is generated at build time from Simple Icons (CC0) for the Contact & links preview.
 
 - Each event has a "Photo layout" (`image_layout`): `fit` (default) and `top` show the whole picture in its own shape; `wide`, `square` and `tall` crop it. The event page and its preview share the `.evpic` styles.

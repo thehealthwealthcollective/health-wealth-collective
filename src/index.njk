@@ -8,7 +8,7 @@ title: The Health & Wealth Collective
   <div class="mid center">
     <img class="seal" src="/assets/img/logo-1000.webp" srcset="/assets/img/logo-1000.webp 1000w, /assets/img/logo-2000.webp 2000w" sizes="400px" alt="The Health &amp; Wealth Collective: Move, Learn, Connect, Grow" width="400" height="400">
     <h1 class="sr">The Health &amp; Wealth Collective</h1>
-    <p>{{ home.hero_intro }}</p>
+    <p class="typed">{{ home.hero_intro }}</p>
     <div class="btns"><a class="btn" href="/contact/">{{ home.hero_primary_label }}</a><a class="btn ghost" href="/events/">{{ home.hero_secondary_label }}</a></div>
   </div>
   <div class="arch r">{% include "art-vista.njk" %}</div>
@@ -17,8 +17,8 @@ title: The Health & Wealth Collective
 <section class="band alt center" id="pillars"><div class="wrap">
   <div class="eyebrow">Our pillars</div>
   <h2>{{ home.pillars_title }}</h2>
-  <p class="lead" style="margin-top:16px">{{ home.pillars_intro }}</p>
-  <div class="grid4">{% for p in home.pillars %}<div class="pil">{{ icon(p.icon) }}<h3>{{ p.title }}</h3><p>{{ p.text }}</p></div>{% endfor %}</div>
+  <p class="lead typed" style="margin-top:16px">{{ home.pillars_intro }}</p>
+  <div class="grid4">{% for p in home.pillars %}<div class="pil">{{ icon(p.icon) }}<h3>{{ p.title }}</h3><p class="typed">{{ p.text }}</p></div>{% endfor %}</div>
 </div></section>
 
 {{ testimonialsBand(testimonials) }}
@@ -63,7 +63,7 @@ title: The Health & Wealth Collective
 <section class="band book"><div class="wrap">
   <div class="eyebrow" style="justify-content:center">One-on-one</div>
   <h2>{{ home.book_title }}</h2>
-  <p>{{ home.book_text }}</p>
+  <p class="typed">{{ home.book_text }}</p>
   {% if site.call_minutes %}<p class="call-len">{{ site.call_minutes }} minutes · Free</p>{% endif %}
   <a class="btn" href="/call/">Choose a time</a>
 </div></section>

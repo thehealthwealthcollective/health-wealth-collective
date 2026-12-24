@@ -1,7 +1,7 @@
 ---
 layout: base.njk
 ---
-<header class="phead"><div class="eyebrow" style="justify-content:center">{{ eyebrow or site.tagline }}</div><h1>{{ title }}</h1>{% if intro %}<p>{{ intro }}</p>{% endif %}</header>
+<header class="phead"><div class="eyebrow" style="justify-content:center">{{ eyebrow or site.tagline }}</div><h1>{{ title }}</h1>{% if intro %}<p class="typed">{{ intro }}</p>{% endif %}</header>
 <section class="band"><div class="wrap">
   {% if cover %}<div class="thumb" style="max-width:960px;margin:0 auto 44px;aspect-ratio:16/8"><img src="{{ cover }}" alt=""></div>{% endif %}
   {% if content | trim %}<div class="prose" style="margin:0 auto">{{ content | safe }}</div>{% endif %}

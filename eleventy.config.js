@@ -70,8 +70,15 @@ export default function (eleventyConfig) {
   });
   // FAQ answers: plain text with [links](url) allowed
   const esc = (t) => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  eleventyConfig.addFilter("md", (t) => esc(t).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|mailto:)[^)\s]+)\)/g, '<a href="$2">$1</a>').split(/\n{2,}/).map((p) => "<p>" + p.replace(/\n/g, "<br>") + "</p>").join(""));
+  eleventyConfig.addFilter("md", (t) => esc(t).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|mailto:)[^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/^/, '<p class="typed">').concat("</p>"));
   eleventyConfig.addFilter("visibleQuotes", (items) => (items || []).filter((x) => x && x.quote && !x.hidden));
+  // Longer text boxes (Markdown): single line breaks and extra blank lines show as typed. The dashboard saves each extra
+  // blank line as two more newlines. (A zero-width space keeps the empty line open.) Keep in step with typedMarkdown in src/admin/preview.js.
+  const typedMarkdown = (t) => t.replace(/```[\s\S]*?```|([^\n])(\n{4,})(?=[^\n])/g, (m, before, gap) => (gap ? before + "\n\n" + "\u200b\n\n".repeat(Math.floor(gap.length / 2) - 1) : m));
+  eleventyConfig.amendLibrary("md", (md) => {
+    md.set({ breaks: true });
+    md.core.ruler.after("normalize", "typed_spacing", (state) => { state.src = typedMarkdown(state.src); });
+  });
   // Vendor spotlights for one event (relation values may include the date prefix)
   eleventyConfig.addFilter("spotlightsFor", (items, eventSlug) => (items || []).filter((v) => (v.data.events || []).some((e) => String(e).replace(/^\d{4}-\d{2}-\d{2}-/, "") === eventSlug)));
   eleventyConfig.addFilter("featured", (items) => (items || []).filter((v) => v.data.featured));

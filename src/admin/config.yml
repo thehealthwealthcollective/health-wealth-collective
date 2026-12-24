@@ -34,8 +34,7 @@ collections:
       - { label: Event title, name: title, widget: string, hint: "Shown everywhere the event appears. A short subtitle after a colon works well, e.g. The Spring Reset: Move, Learn & Connect." }
       - { label: Date, name: date, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
       - { label: Time, name: time, widget: string, required: false, hint: "Written the way guests should read it, e.g. 10 AM – 2 PM" }
-      - { label: City (shown publicly), name: location, widget: string, required: false, hint: "e.g. Temecula, CA. The full address goes in the next field." }
-      - { label: Full address (private), name: address, widget: string, required: false, hint: "Only booked guests see it: in their emails, and on their private \"You're booked\" page with a directions link. Never shown on the public website." }
+      - { label: City (shown publicly), name: location, widget: string, required: false, hint: "e.g. Temecula, CA. The full address isn't saved here, because event files are public. After you publish, open Ticket emails (in the menu on the left) and add it there. Only booked guests and vendors get it." }
       - { label: Short description, name: summary, widget: text, hint: "One or two sentences. Shown on the event page, the calendar and in search results. Line breaks and blank lines show on the event page just as you type them." }
       - { label: Photo or flyer, name: image, widget: image, required: false, hint: "Any shape works: tall flyers, square posts or wide photos." }
       - label: Photo layout

@@ -9,7 +9,7 @@ import { availability, finalize, holds, listRegs, loadReg, saveReg } from "./lib
 import { dashboardUser } from "./lib/auth.mjs";
 import { confirmationEmail, declineEmail, sendEmail, toSheet } from "./lib/notify.mjs";
 import { deleteVendor, guestKey, listCheckins, listVendors, loadVendor, newVendor, saveVendor, setCheckin, STATUSES, vendorKey, vendorRow } from "./lib/guests.mjs";
-import { bookingExtras, declineText, isVendor, loadExtras } from "./lib/event-emails.mjs";
+import { bookingExtras, declineText, isVendor, loadExtras, withAddress } from "./lib/event-emails.mjs";
 import { refundCard } from "./lib/refunds.mjs";
 import { newKey } from "./lib/links.mjs";
 
@@ -116,7 +116,7 @@ export default async (req, context) => {
     if (!emailOk(to)) return reply({ error: "Enter a full email address." }, 400);
     if (!ev) return reply({ error: "This event isn't on the website anymore, so its details can't be sent." }, 409);
     reg.contact.email = to; if (reg.attendees[0]) reg.attendees[0].email = to; reg.key ||= newKey();
-    const msg = confirmationEmail(reg, ev, await bookingExtras(reg, ev));
+    const msg = confirmationEmail(reg, await withAddress(ev), await bookingExtras(reg, ev));
     let sent = false;
     try { sent = await sendEmail({ to, subject: `You're booked: ${ev.title}`, html: msg.html, text: msg.text }); }
     catch (err) { console.error("[resend failed]", reg.id, err); return reply({ error: "The email didn't send. Check the address and try again." }, 502); }

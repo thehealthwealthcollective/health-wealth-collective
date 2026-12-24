@@ -18,7 +18,7 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 | Ad pages | `/go/<name>/` | Landing pages for ads, with a short sign-up form and no menu. Not linked from the site or listed in search |
 | Dashboard | `/admin/` | Where Rachelle edits everything |
 | Guests & vendors | `/admin/guests/` | Everyone coming to each event, their ticket, check-in, and the vendor list |
-| Ticket emails | `/admin/emails/` | Her own message in each event's confirmation email, for attendees and for vendors, and the vendor group chat link |
+| Ticket emails | `/admin/emails/` | Each event's full address, her own message in its confirmation email, for attendees and for vendors, and the vendor group chat link |
 | Promos & vendor links | `/admin/promos/` | Promo codes, vendor links and the bookings each one brought in |
 
 ## How booking works
@@ -54,7 +54,8 @@ After booking, guests land on `/book/confirmed/` with their event, passes, full 
 
 - **On the event:** each pass has "This ticket is for" (`ticket_for`): Attendee or Vendor. A pass without it counts as Attendee.
 - **Approval:** once a booking with a vendor ticket is paid (or free), it's saved as `pending_approval` and keeps its spots. The vendor gets a "be on the lookout for your confirmation email" message and Rachelle gets a "Vendor to approve" email. She approves or declines at the top of `/admin/guests/`. Approving confirms the booking and sends everything a normal booking sends. Declining frees the spots, refunds a card payment in full through Stripe (`lib/refunds.mjs`; if the refund fails, nothing changes) and emails the vendor. The email's starting text is set per event on Ticket emails and can be changed for each person before it's sent. Zelle refunds are sent by hand. A booking that mixes vendor and attendee tickets waits as a whole. Bookings confirmed before this went live aren't affected.
-- **Ticket emails** (`/admin/emails/`, dashboard login): per event, a message for attendees, a message for vendors and the vendor group chat link, with a preview of each email. They go in the confirmation email and on the "You're booked" page once a booking is confirmed (paid, or free). A booking with both kinds of ticket gets both.
+- **Ticket emails** (`/admin/emails/`, dashboard login): per event, the full address, a message for attendees, a message for vendors and the vendor group chat link, with a preview of each email. They go in the confirmation email and on the "You're booked" page once a booking is confirmed (paid, or free). A booking with both kinds of ticket gets both.
+- **Full address:** only confirmed bookings get it (confirmation, reminder, "You're booked" page, calendar), plus the Vendor hub. It used to be `address` in the event's file. If a file still has one, it's copied to private storage when Ticket emails is opened or the morning reminders run (`keepAddress`), and is used until then. After that the line can be deleted from the file; the saved one always wins.
 - Stored in Netlify Blobs (`event-emails`), not in the event's file, because the repository is public. Changes apply right away, with no rebuild. The Vendor hub shows the same link and vendor message.
 - Someone who booked before a change can be sent the new version with "Send the confirmation again" on the Guests page.
 

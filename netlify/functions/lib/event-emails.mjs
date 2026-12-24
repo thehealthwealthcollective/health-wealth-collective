@@ -1,5 +1,5 @@
-// What Rachelle adds to each event's emails: a message for attendees, a message for vendors, the vendor group chat link,
-// and what a vendor hears if she declines them. She writes them on the dashboard's Ticket emails page (/admin/emails/).
+// What Rachelle adds to each event's emails: the full address, a message for attendees, a message for vendors, the vendor
+// group chat link, and what a vendor hears if she declines them. She writes them on the dashboard's Ticket emails page (/admin/emails/).
 // They're kept in Netlify Blobs, not in the code, because the repository is public.
 import { getStore } from "@netlify/blobs";
 
@@ -17,6 +17,21 @@ export async function loadExtras(slug) {
   return x;
 }
 export const saveExtras = (slug, x) => store().setJSON(slug, x);
+
+// The full address used to be saved in the event's own file, which is public. Until it's copied over, that one still counts.
+// An address she cleared on purpose is saved as "" and stays empty.
+export const addressOf = (ev, x) => x.address ?? (ev.address || "");
+// Copies an address from the event's file to here, once. After that the file no longer needs it.
+export async function keepAddress(ev) {
+  if (!ev.address) return;
+  const saved = await store().get(ev.slug, { type: "json" });
+  if (saved?.address === undefined) { await saveExtras(ev.slug, { ...saved, address: ev.address }); console.log("[address moved to private storage]", ev.slug); }
+}
+// The event with its full address, for booked guests only. If it can't be read, they still get everything else, with the city.
+export async function withAddress(ev) {
+  try { return { ...ev, address: addressOf(ev, await loadExtras(ev.slug)) }; }
+  catch (err) { console.error("[event address failed]", ev.slug, err); return ev; }
+}
 
 // A ticket is for a vendor when its pass is set to Vendor on the event. The booking remembers it too, in case the pass is renamed later.
 export const isVendor = (a, ev) => (ev?.passes?.find((p) => p.name === a.pass) || a).vendor === true;

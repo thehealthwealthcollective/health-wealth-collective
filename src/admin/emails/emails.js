@@ -1,4 +1,4 @@
-// Ticket emails page: the messages in each event's emails, and the vendor group chat link.
+// Ticket emails page: each event's full address, the messages in its emails, and the vendor group chat link.
 {
   const $ = (id) => document.getElementById(id), identity = window.netlifyIdentity;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -21,6 +21,9 @@
   function card(e) {
     const names = (vendor) => e.passes.filter((p) => p.vendor === vendor).map((p) => esc(p.name)).join(", ");
     return '<form class="card em" data-event="' + esc(e.slug) + '"><div><h2>' + esc(e.title) + '</h2><p class="em-sub">' + esc(day(e.date)) + (e.draft ? " · Hidden from the website" : "") + "</p></div>" +
+      '<h3>Where it is</h3><p class="em-sub">Booked guests get this in their emails and on their “You\'re booked” page, with directions. The website only shows ' + (e.location ? "“" + esc(e.location) + "”" : "the city") + ".</p>" +
+      '<p class="warn" data-no-address' + (e.address ? " hidden" : "") + '>No address yet. Until you add one, booked guests only see ' + (e.location ? "“" + esc(e.location) + "”" : "the date and time") + ' and get no directions.</p>' +
+      '<label>Full address<input name="address" maxlength="300" autocomplete="off" placeholder="Street, city, state and ZIP" value="' + esc(e.address) + '"></label>' +
       '<h3>Attendees</h3><p class="em-sub">' + (names(false) ? "Goes to: " + names(false) : "No attendee tickets on this event yet.") + "</p>" +
       '<label>Your message (optional)<textarea name="attendee_message" maxlength="3000">' + esc(e.attendee_message) + "</textarea></label>" +
       '<div class="btns"><button class="btn ghost sm" type="button" data-preview="attendee">See the attendee email</button></div>' +
@@ -45,7 +48,7 @@
     } catch (err) { say(err.message); }
   }
 
-  const values = (f) => ({ event: f.dataset.event, attendee_message: f.attendee_message.value, vendor_message: f.vendor_message.value, vendor_chat: f.vendor_chat.value, decline_message: f.decline_message.value, decline_refund: f.decline_refund.value });
+  const values = (f) => ({ event: f.dataset.event, address: f.address.value, attendee_message: f.attendee_message.value, vendor_message: f.vendor_message.value, vendor_chat: f.vendor_chat.value, decline_message: f.decline_message.value, decline_refund: f.decline_refund.value });
   const dirty = new Set();
   $("events").addEventListener("input", (e) => { const f = e.target.form; dirty.add(f); f.querySelector('[role="status"]').textContent = "Not saved yet."; });
   window.addEventListener("beforeunload", (e) => { if (dirty.size) e.preventDefault(); });
@@ -56,6 +59,7 @@
     btn.disabled = true;
     try {
       await api({ action: "save", ...sent });
+      f.querySelector("[data-no-address]").hidden = !!sent.address.trim();
       // Anything typed while it was saving still needs a save
       if (JSON.stringify(values(f)) === JSON.stringify(sent)) { dirty.delete(f); note.textContent = "Saved. New confirmations use this right away. For someone already booked, send theirs again from Guests & vendors."; }
     } catch (err) { say(err.message); }

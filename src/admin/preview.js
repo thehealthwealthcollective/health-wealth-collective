@@ -1,6 +1,6 @@
 /* The Health & Wealth Collective: branded live previews for the dashboard (Built by Yoma).
    Each preview uses the website's own stylesheet and page markup, so what she sees while editing
-   matches the live page. Private fields (full address, vendor tickets, limits) show in a marked box
+   matches the live page. Private fields (vendor tickets, limits) show in a marked box
    that never appears on the site. */
 (function () {
   if (!window.CMS) return;
@@ -94,7 +94,6 @@
               open ? h("span", { className: "btn", style: { width: "100%", marginTop: "18px" } }, "Book now") : null)),
           p.widgetFor("body") ? h("div", { className: "prose", style: { marginTop: "48px" } }, p.widgetFor("body")) : null,
           priv([
-            ["Full address", d(e, "address")],
             ["Total spots", d(e, "capacity") ? d(e, "capacity") + " (shows Sold out when full)" : ""],
             ["Pass limits", passes.filter(function (x) { return x.capacity; }).map(function (x) { return x.name + ": " + x.capacity; }).join(" · ")],
             ["Add-on limits", addons.filter(function (x) { return x.capacity; }).map(function (x) { return x.name + ": " + x.capacity; }).join(" · ")],

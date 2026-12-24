@@ -3,21 +3,21 @@
 import { findEvent, json, prettyDate, settings, ticketName } from "./lib/data.mjs";
 import { loadReg } from "./lib/registrations.mjs";
 import { directionsUrl, googleCalendarUrl, icsFile } from "./lib/calendar.mjs";
-import { bookingExtras } from "./lib/event-emails.mjs";
+import { bookingExtras, withAddress } from "./lib/event-emails.mjs";
 import { keyOk } from "./lib/links.mjs";
 
 export default async (req) => {
-  const u = new URL(req.url), q = u.searchParams, id = q.get("id") || "", ev = findEvent(q.get("event") || "");
+  const u = new URL(req.url), q = u.searchParams, id = q.get("id") || "", found = findEvent(q.get("event") || "");
   const reply = (body, status) => { const r = json(body, status); r.headers.set("cache-control", "no-store"); return r; };
-  const reg = ev && /^HWC-[A-F0-9]{6}$/.test(id) ? await loadReg(ev.slug, id) : null;
+  const reg = found && /^HWC-[A-F0-9]{6}$/.test(id) ? await loadReg(found.slug, id) : null;
   if (!keyOk(reg, q.get("key"))) return reply({ error: "We couldn't find that booking." }, 404);
 
-  const confirmed = reg.status === "confirmed";
+  // The full address and guest details only show once the booking is confirmed
+  const confirmed = reg.status === "confirmed", ev = confirmed ? await withAddress(found) : found;
   if (u.pathname === "/api/calendar") {
     if (!confirmed) return reply({ error: "This booking isn't confirmed yet." }, 409);
     return new Response(icsFile(reg, ev), { headers: { "content-type": "text/calendar; charset=utf-8", "content-disposition": `inline; filename="${ev.slug}.ics"`, "cache-control": "no-store" } });
   }
-  // The full address and guest details only show once the booking is confirmed
   if (!confirmed) return reply({ id: reg.id, status: reg.status, method: reg.payment_method });
   const s = settings();
   return reply({

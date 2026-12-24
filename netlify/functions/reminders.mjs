@@ -1,13 +1,17 @@
 // Runs every morning: emails (and texts, if switched on) everyone booked for an event happening tomorrow.
-import { events } from "./lib/data.mjs";
+import { events, todayLA } from "./lib/data.mjs";
 import { listRegs, saveReg, tomorrowLA } from "./lib/registrations.mjs";
 import { sendEmail, sendSMS, reminderEmail } from "./lib/notify.mjs";
+import { keepAddress, withAddress } from "./lib/event-emails.mjs";
 
 export default async () => {
   const day = tomorrowLA();
+  // Any address still in an event's public file is copied to private storage. A problem here must not stop the reminders.
+  for (const e of events()) if (e.date >= todayLA()) await keepAddress(e).catch((err) => console.error("[address copy failed]", e.slug, err));
   const due = events().filter((e) => !e.draft && e.date === day);
   let sent = 0;
-  for (const ev of due) {
+  for (const found of due) {
+    const ev = await withAddress(found);
     for (const reg of await listRegs(ev.slug)) {
       if (reg.status !== "confirmed" || reg.reminded_at) continue;
       const msg = reminderEmail(reg, ev);

@@ -2,9 +2,11 @@
 layout: base.njk
 ---
 {%- set past = page.date | isPast -%}
+{%- set layout = image_layout or "fit" -%}
 {%- set open = (not past) and (registration_open != false) -%}
 <section class="band"><div class="wrap">
   <p><a href="/events/" class="back">← Events calendar</a></p>
+  {% if image and layout == "top" %}<div class="evpic evpic-top"><img src="{{ image }}" alt="{{ title }}"></div>{% endif %}
   <div class="feat">
     <div class="fl">
       <div class="tag">{% if past %}Past event{% else %}Upcoming event{% endif %}{% if sample %} · sample{% endif %}</div>
@@ -17,7 +19,7 @@ layout: base.njk
       {% if what_to_bring %}<div class="dress"><b>What to bring:</b> {{ what_to_bring }}</div>{% endif %}
     </div>
     <div class="fr">
-      {% if image %}<div class="thumb" style="margin-bottom:20px"><img src="{{ image }}" alt="{{ title }}"></div>{% endif %}
+      {% if image and layout != "top" %}<div class="evpic evpic-{{ layout }}"><img src="{{ image }}" alt="{{ title }}"></div>{% endif %}
       <div class="tag">{% if past %}Passes offered{% else %}Choose your pass{% endif %}</div>
       <h2 style="font-size:28px;margin:2px 0 12px">Tickets</h2>
       {% for p in passes %}

@@ -59,10 +59,12 @@
       var date = d(e, "date"), past = toDate(date) && toDate(date) < today();
       var open = !past && d(e, "registration_open") !== false;
       var passes = d(e, "passes") || [], includes = d(e, "includes") || [], img = asset(p, d(e, "image"));
-      var draft = d(e, "draft");
+      var draft = d(e, "draft"), layout = d(e, "image_layout") || "fit";
+      var pic = img ? h("div", { className: "evpic evpic-" + layout }, h("img", { src: img, alt: "" })) : null;
       return h("div", null,
         bar("Event page", draft ? "Hidden (draft): not on the website yet" : null),
         h("section", { className: "band" }, h("div", { className: "wrap" },
+          layout === "top" ? pic : null,
           h("div", { className: "feat" },
             h("div", { className: "fl" },
               h("div", { className: "tag" }, past ? "Past event" : "Upcoming event"),
@@ -75,7 +77,7 @@
               d(e, "dress_code") ? h("div", { className: "dress" }, h("b", null, "Dress code: "), d(e, "dress_code")) : null,
               d(e, "what_to_bring") ? h("div", { className: "dress" }, h("b", null, "What to bring: "), d(e, "what_to_bring")) : null),
             h("div", { className: "fr" },
-              img ? h("div", { className: "thumb", style: { marginBottom: "20px" } }, h("img", { src: img, alt: "" })) : null,
+              layout === "top" ? null : pic,
               h("div", { className: "tag" }, past ? "Passes offered" : "Choose your pass"),
               h("h2", { style: { fontSize: "28px", margin: "2px 0 12px" } }, "Tickets"),
               passes.length ? passes.map(function (ps, k) {

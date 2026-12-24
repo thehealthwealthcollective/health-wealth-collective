@@ -160,6 +160,8 @@ The GitHub repository is public (Netlify's free plan allows only one contributor
 - `src/admin/preview.js` draws the live previews with the site's own stylesheet and markup (events, updates, albums, courses, home, About, and Contact & links). Private event fields show in a dashed "Only you see this" box.
 - `social-icons.js` is generated at build time from Simple Icons (CC0) for the Contact & links preview.
 
+- Each event has a "Photo layout" (`image_layout`): `fit` (default) and `top` show the whole picture in its own shape; `wide`, `square` and `tall` crop it. The event page and its preview share the `.evpic` styles.
+
 ## Adding many photos at once
 
 - Gallery albums and the photo grid on Pages use the `photos` field in `src/admin/photos.js`: pick or drop up to 100 photos at a time, drag or use the arrows to reorder, add captions, then Publish once.

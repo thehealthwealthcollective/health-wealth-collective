@@ -37,7 +37,19 @@ collections:
       - { label: City (shown publicly), name: location, widget: string, required: false, hint: "e.g. Temecula, CA. The full address goes in the next field." }
       - { label: Full address (private), name: address, widget: string, required: false, hint: "Only booked guests see it: in their emails, and on their private \"You're booked\" page with a directions link. Never shown on the public website." }
       - { label: Short description, name: summary, widget: text, hint: "One or two sentences. Shown on the event page, the calendar and in search results. Line breaks and blank lines show on the event page just as you type them." }
-      - { label: Photo or flyer, name: image, widget: image, required: false, hint: "JPG or PNG under 2 MB. A landscape or square photo looks best." }
+      - { label: Photo or flyer, name: image, widget: image, required: false, hint: "JPG or PNG under 2 MB. Any shape works: tall flyers, square posts or wide photos." }
+      - label: Photo layout
+        name: image_layout
+        widget: select
+        default: fit
+        required: false
+        options:
+          - { label: "Whole picture, next to the details (best for flyers)", value: fit }
+          - { label: "Whole picture, large at the top of the page", value: top }
+          - { label: "Cropped wide", value: wide }
+          - { label: "Cropped square", value: square }
+          - { label: "Cropped tall", value: tall }
+        hint: "The page adapts to the picture's own shape, so whole pictures are never cut off. The cropped styles trim the edges to fit. Watch the live preview as you switch."
       - { label: Booking open, name: registration_open, widget: boolean, default: true, hint: "Turn off to show the event with \"Opening soon\" before tickets go on sale." }
       - { label: Total spots for the event, name: capacity, widget: number, value_type: int, min: 0, required: false, hint: "Optional. Leave empty for no limit. When every spot is taken the event shows Sold out by itself." }
       - label: What's included

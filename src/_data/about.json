@@ -3,13 +3,35 @@
   "intro": "The Health & Wealth Collective was created to bring wellness, financial education and community into the same room.",
   "story": "Founder story coming soon. Rachelle and her partner will share why they started the Collective and what members can expect.",
   "founders": [
-    { "name": "Rachelle Crook", "role": "Co-founder", "photo": "", "bio": "Bio coming soon." },
-    { "name": "Co-founder", "role": "Co-founder", "photo": "", "bio": "Bio coming soon." }
+    {
+      "name": "Rachelle Anne Crook",
+      "role": "Co-founder",
+      "photo": "/uploads/img_4425.jpg",
+      "bio": "I’m Rachelle Anne Crook, a licensed life insurance agent and financial services professional based in the Inland Empire, and co-founder of The Health & Wealth Collective. I’m passionate about financial education, uplifting our community, and supporting local small businesses. Outside of finance, you can find me DJing local events and working as a licensed cosmetologist—because I believe in building a life you love while helping others do the same. Connect with me on Instagram: @rachelleanneee"
+    },
+    {
+      "name": "Co-founder",
+      "role": "Co-founder",
+      "photo": "",
+      "bio": "Bio coming soon."
+    }
   ],
   "values": [
-    { "title": "Move", "text": "Care for your body with movement that feels good." },
-    { "title": "Learn", "text": "Build real knowledge about money, protection and investing." },
-    { "title": "Connect", "text": "Find people and local businesses who lift you up." },
-    { "title": "Grow", "text": "Leave every experience with a next step." }
+    {
+      "title": "Move",
+      "text": "Care for your body with movement that feels good."
+    },
+    {
+      "title": "Learn",
+      "text": "Build real knowledge about money, protection and investing."
+    },
+    {
+      "title": "Connect",
+      "text": "Find people and local businesses who lift you up."
+    },
+    {
+      "title": "Grow",
+      "text": "Leave every experience with a next step."
+    }
   ]
 }

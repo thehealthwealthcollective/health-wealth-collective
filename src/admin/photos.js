@@ -1,8 +1,9 @@
-/* The Health & Wealth Collective: "Photos" field for the dashboard (Built by Yoma).
-   Decap adds one photo at a time. This field takes many at once: pick or drop a whole set, and each one
-   is made web-sized in the browser, then saved with the entry when she clicks Publish (one publish, one commit).
-   The saved data is the same list as before: photos: [{ image, caption }].
-   Used in config.yml as `widget: photos` (Gallery albums and the photo grid on Pages). */
+/* The Health & Wealth Collective: photo fields for the dashboard (Built by Yoma).
+   Every photo is made web-sized in the browser, can be cropped and adjusted (crop.js), and is saved with the
+   entry when she clicks Publish (one publish, one commit). Two fields:
+   - `widget: image` replaces Decap's own one-photo field everywhere, including photos inside written text.
+     Add `crop:` with a name from SPOTS in crop.js to open it in the frame the website uses. Saves the photo's path.
+   - `widget: photos` takes many at once (Gallery albums, the photo grid on Pages). Saves [{ image, caption }]. */
 (function () {
   if (!window.CMS) return;
   var h = window.h;
@@ -29,10 +30,20 @@
     return false;
   }
 
+  async function toFile(canvas, name, mayBeClear) {
+    var png = mayBeClear && hasTransparency(canvas);
+    var blob = await new Promise(function (ok) { canvas.toBlob(ok, png ? "image/png" : "image/jpeg", QUALITY); });
+    canvas.width = canvas.height = 0;
+    if (!blob) throw new Error("Could not be read");
+    return new File([blob], uniqueName(name, png ? "png" : "jpg"), { type: blob.type });
+  }
+  function isGif(f) { return f.type === "image/gif" || /\.gif$/i.test(f.name || f); }
+  function mayBeClear(blob) { return !/^image\/(jpe?g|hei[cf])$/.test(blob.type); }
+
   // Redraws the photo at web size. This turns it the right way up and leaves out the hidden
   // details phones store in a photo, including where it was taken.
   async function webSized(file) {
-    if (file.type === "image/gif") {
+    if (isGif(file)) {
       if (file.size > MAX_GIF) throw new Error("GIF over 2 MB");
       return new File([file], uniqueName(file.name, "gif"), { type: "image/gif" });
     }
@@ -44,12 +55,39 @@
       canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
       var ctx = canvas.getContext("2d"); ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      var png = !/^image\/(jpe?g|hei[cf])$/.test(file.type) && hasTransparency(canvas);
-      var blob = await new Promise(function (ok) { canvas.toBlob(ok, png ? "image/png" : "image/jpeg", QUALITY); });
-      if (!blob) throw new Error("Could not be read");
-      return new File([blob], uniqueName(file.name, png ? "png" : "jpg"), { type: blob.type });
+      return await toFile(canvas, file.name, mayBeClear(file));
     } finally { URL.revokeObjectURL(url); canvas.width = canvas.height = 0; }
   }
+
+  async function persist(props, file) {
+    var saved = await props.onPersistMedia(file, { field: props.field });
+    var path = saved && saved.payload && saved.payload.path;
+    if (!path) throw new Error("Not saved");
+    return ((props.config || {}).public_folder || "/uploads").replace(/\/$/, "") + "/" + path.split("/").pop();
+  }
+
+  // ---------- Crop and adjust ----------
+  // Until this page is closed, the photo as it was before cropping is remembered here (only in her browser),
+  // so she can adjust again from the whole picture. After that, adjusting starts from the saved version.
+  var originals = new Map();
+  async function cropped(props, source, saved) {
+    var out = await window.HWC_CROP.open(source.blob, { spot: props.field.get("crop"), view: source.view, saved: saved, maxEdge: MAX_EDGE });
+    if (!out) return null;
+    var path = await persist(props, await toFile(out.canvas, source.name, mayBeClear(source.blob)));
+    originals.set(path, { blob: source.blob, name: source.name, view: out.view });
+    return path;
+  }
+  // Opens a photo that's already in the field. Gives back the new photo's path, or null if nothing changed.
+  async function adjust(props, path) {
+    var source = originals.get(path);
+    if (!source) {
+      var asset = props.getAsset(path, props.field), res = await fetch(asset.toString()), blob = res.ok && await res.blob();
+      if (!blob || !/^image\//.test(blob.type) || (asset.path === "empty.svg")) throw new Error("Not loaded");
+      source = { blob: blob, name: path.split("/").pop().replace(/-[0-9a-f]{8}(?=\.[^.]*$)/, "") };
+    }
+    return cropped(props, source, true);
+  }
+  var CANT_OPEN = "This photo couldn't be opened. Wait a moment and try again, or upload it again.";
 
   // Keeps what she types while the rest of the editor catches up.
   var Caption = createClass({
@@ -103,10 +141,9 @@
         try {
           var small = await webSized(photos[i]);
           if (!this.mounted) return;
-          var saved = await this.props.onPersistMedia(small, { field: this.props.field });
-          var path = saved && saved.payload && saved.payload.path;
-          if (!path) throw new Error("Not saved");
-          paths.push(((this.props.config || {}).public_folder || "/uploads").replace(/\/$/, "") + "/" + path.split("/").pop());
+          var path = await persist(this.props, small);
+          originals.set(path, { blob: photos[i], name: photos[i].name });
+          paths.push(path);
         } catch (err) {
           console.error(photos[i].name, err);
           skipped.push(photos[i].name);
@@ -119,6 +156,16 @@
           (extra > 0 ? " That was more than " + MAX_AT_ONCE + " at once, so the last " + extra + " were left out. Publish these, then add the rest." : "") });
       this.props.clearFieldErrors(this.props.forID);
       if (paths.length) this.append(paths);
+    },
+
+    adjust: async function (i) {
+      var path = this.list()[i].image, next = null;
+      this.setState({ note: "" });
+      try { next = await adjust(this.props, path); }
+      catch (err) { console.error(err); if (this.mounted) this.setState({ note: CANT_OPEN }); }
+      if (!next || !this.mounted) return;
+      var l = this.list(); if (!l[i] || l[i].image !== path) return;
+      l[i].image = next; this.save(l);
     },
 
     onDrop: function (e) {
@@ -139,6 +186,7 @@
         h("div", { className: "hwc-ph-tools" },
           btn("Move earlier: photo", "←", function () { me.move(i, i - 1); }, i === 0),
           btn("Move later: photo", "→", function () { me.move(i, i + 1); }, i === all.length - 1),
+          isGif(p.image || "") ? null : btn("Adjust photo", "Adjust", function () { me.adjust(i); }),
           btn("Remove photo", "Remove", function () { me.remove(i); })),
         h(Caption, { n: n, value: p.caption || "", onText: function (t) { me.setCaption(i, t); } }));
     },
@@ -163,6 +211,64 @@
     },
   });
   CMS.registerWidget("photos", PhotosControl);
+
+  // ---------- One photo ----------
+  var PhotoControl = createClass({
+    getInitialState: function () { return { busy: false, note: "", over: false }; },
+    componentDidMount: function () { this.mounted = true; },
+    componentWillUnmount: function () { this.mounted = false; },
+    shouldComponentUpdate: function () { return true; },
+    componentDidUpdate: function (prev) {
+      // A photo chosen from "Already uploaded"
+      var id = this.props.forID, path = this.props.mediaPaths.get(id);
+      if (path && path !== prev.mediaPaths.get(id)) {
+        this.props.onChange([].concat(path.toJS ? path.toJS() : path)[0]);
+        this.props.onRemoveInsertedMedia(id);
+      }
+    },
+    isValid: function () {
+      return this.state.busy ? { error: { type: "CUSTOM", message: "The photo is still being added. Try again in a moment." } } : true;
+    },
+    run: async function (work, problem) {
+      if (this.state.busy) return;
+      this.setState({ busy: true, note: "" });
+      var path = null, note = "";
+      try { path = await work(); } catch (err) { console.error(err); note = problem; }
+      if (!this.mounted) return;
+      this.setState({ busy: false, note: note });
+      if (path) { this.props.clearFieldErrors(this.props.forID); this.props.onChange(path); }
+    },
+    add: function (files) {
+      var me = this, file = files[0]; if (!file) return;
+      var problem = "Couldn't add " + file.name + ". " + (isGif(file) ? "Moving pictures can be up to 2 MB." : "Save it as JPG or PNG and try again.");
+      this.run(async function () {
+        if (!isPhoto(file)) throw new Error("Not a photo");
+        if (isGif(file)) return persist(me.props, await webSized(file)); // cropping would stop it moving
+        return cropped(me.props, { blob: file, name: file.name }, false);
+      }, problem);
+    },
+    render: function () {
+      var me = this, p = this.props, s = this.state, value = p.value || "", asset = value ? p.getAsset(value, p.field) : "";
+      var btn = function (text, to, cls) { return h("button", { type: "button", className: cls, disabled: s.busy, onClick: to }, text); };
+      var pick = function () { me.input.click(); };
+      var library = btn("Use one that's already uploaded", function () { p.onOpenMediaLibrary({ controlID: p.forID, forImage: true, allowMultiple: false, value: value, field: p.field }); }, "hwc-ph-link");
+      return h("div", { id: p.forID, className: p.classNameWrapper + " hwc-ph" + (s.over ? " is-over" : ""),
+          onDragOver: function (e) { if (Array.from(e.dataTransfer.types || []).indexOf("Files") >= 0) { e.preventDefault(); if (!s.over) me.setState({ over: true }); } },
+          onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) me.setState({ over: false }); },
+          onDrop: function (e) { if (!e.dataTransfer.files.length) return; e.preventDefault(); e.stopPropagation(); me.setState({ over: false }); me.add(e.dataTransfer.files); } },
+        h("input", { ref: function (el) { me.input = el; }, type: "file", accept: "image/*,.heic,.heif", hidden: true,
+          onChange: function (e) { var f = Array.from(e.target.files); e.target.value = ""; me.add(f); } }),
+        value ? h("div", { className: "hwc-ph-one" },
+          h("img", { src: asset ? asset.toString() : "", alt: "The photo in this field" }),
+          h("div", null,
+            isGif(value) ? null : btn("Crop and adjust", function () { me.run(function () { return adjust(p, value); }, CANT_OPEN); }, "hwc-ph-add"),
+            btn("Replace", pick, "hwc-ph-alt"), btn("Remove", function () { p.onChange(""); }, "hwc-ph-alt is-remove"), library))
+          : h("div", { className: "hwc-ph-drop" }, btn("Add photo", pick, "hwc-ph-add"), h("p", null, "Any size. You can crop and adjust it before it's added."), library),
+        h("div", { role: "status" }, s.note ? h("p", { className: "hwc-ph-bad" }, s.note) : null));
+    },
+  });
+  var decaps = CMS.getWidget("image") || {};
+  CMS.registerWidget("image", PhotoControl, decaps.preview, decaps.schema);
 
   // ---------- Publishing a big set ----------
   // On Publish, Decap sends every new file to GitHub at the same moment and gives each one 60 seconds, so a

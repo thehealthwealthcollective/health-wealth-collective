@@ -114,7 +114,7 @@ p{margin:0 0 1em}a{color:inherit}img{max-width:100%;display:block}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .ph{aspect-ratio:3/4;border-radius:999px 999px 14px 14px;background:linear-gradient(160deg,var(--sand),var(--oat));display:grid;place-items:center;text-align:center;color:var(--soft);font-size:14px;padding:20px;outline:1px solid var(--gold);outline-offset:6px;overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:cover}
+.ph:has(img){padding:0}.ph img{width:100%;height:100%;object-fit:cover}
 .duo>:nth-child(2){margin-top:48px}
 .founder h3{margin-top:22px}.founder .role{color:var(--bronze);font-size:14px;letter-spacing:.06em;margin-bottom:8px}
 .values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}

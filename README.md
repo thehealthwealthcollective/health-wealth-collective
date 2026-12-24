@@ -172,6 +172,14 @@ The GitHub repository is public (Netlify's free plan allows only one contributor
 
 - Each event has a "Photo layout" (`image_layout`): `fit` (default) and `top` show the whole picture in its own shape; `wide`, `square` and `tall` crop it. The event page and its preview share the `.evpic` styles.
 
+## Cropping and adjusting photos
+
+- Every photo field opens the crop window in `src/admin/crop.js`: move, zoom, straighten, rotate, flip, set shapes or a free crop, or the whole photo with a color behind it. `src/admin/photos.js` replaces Decap's own `image` field, so this covers every `widget: image` and photos inside written text. Gallery albums and photo grids have an Adjust button on each photo.
+- `crop:` on a field in `config.yml` (e.g. `crop: founder`) starts it in the frame the website uses. The frames are listed in `SPOTS` in `crop.js`; change them there if the matching shape in `site.css` changes.
+- The crop is saved as a new picture, up to 1800 pixels. The uncropped photo can be adjusted again until the page is closed; after that, adjusting starts from the saved picture.
+- For a one-photo field, the uncropped photo is never uploaded. In Gallery albums and photo grids it is, because photos are added first and adjusted after. Any version added before Publish goes into the public repository, even if it was replaced, so crop out anything private before uploading it there.
+- Moving pictures (GIF) are saved as they are, up to 2 MB.
+
 ## Adding many photos at once
 
 - Gallery albums and the photo grid on Pages use the `photos` field in `src/admin/photos.js`: pick or drop up to 100 photos at a time, drag or use the arrows to reorder, add captions, then Publish once.

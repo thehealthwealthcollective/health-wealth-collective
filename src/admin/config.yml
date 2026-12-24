@@ -37,7 +37,7 @@ collections:
       - { label: City (shown publicly), name: location, widget: string, required: false, hint: "e.g. Temecula, CA. The full address goes in the next field." }
       - { label: Full address (private), name: address, widget: string, required: false, hint: "Only booked guests see it: in their emails, and on their private \"You're booked\" page with a directions link. Never shown on the public website." }
       - { label: Short description, name: summary, widget: text, hint: "One or two sentences. Shown on the event page, the calendar and in search results. Line breaks and blank lines show on the event page just as you type them." }
-      - { label: Photo or flyer, name: image, widget: image, required: false, hint: "JPG or PNG under 2 MB. Any shape works: tall flyers, square posts or wide photos." }
+      - { label: Photo or flyer, name: image, widget: image, required: false, hint: "Any shape works: tall flyers, square posts or wide photos." }
       - label: Photo layout
         name: image_layout
         widget: select
@@ -49,7 +49,7 @@ collections:
           - { label: "Cropped wide", value: wide }
           - { label: "Cropped square", value: square }
           - { label: "Cropped tall", value: tall }
-        hint: "The page adapts to the picture's own shape, so whole pictures are never cut off. The cropped styles trim the edges to fit. Watch the live preview as you switch."
+        hint: "The page adapts to the picture's own shape, so whole pictures are never cut off. The cropped styles trim the edges to fit. To choose which part shows, click Crop and adjust on the photo and pick the same shape (Wide, Square or Tall)."
       - { label: Booking open, name: registration_open, widget: boolean, default: true, hint: "Turn off to show the event with \"Opening soon\" before tickets go on sale." }
       - { label: Total spots for the event, name: capacity, widget: number, value_type: int, min: 0, required: false, hint: "Optional. Leave empty for no limit. When every spot is taken the event shows Sold out by itself." }
       - label: What's included
@@ -114,7 +114,7 @@ collections:
         required: false
         hint: "Pick the event these photos are from. The album then shows on that event's page too."
       - { label: Short description, name: summary, widget: text, required: false }
-      - { label: Cover photo, name: cover, widget: image, required: false, hint: "Shown on the Gallery page. If empty, the first photo is used." }
+      - { label: Cover photo, name: cover, widget: image, crop: album, required: false, hint: "Shown on the Gallery page. If empty, the first photo is used." }
       - label: Photos
         name: photos
         widget: photos # admin/photos.js: many at once
@@ -137,7 +137,7 @@ collections:
       - { label: Business name, name: title, widget: string }
       - { label: Owner or contact name, name: owner, widget: string, required: false, hint: "e.g. Maria Lopez, Owner" }
       - { label: What they offer, name: category, widget: string, required: false, hint: "Short, e.g. Handmade candles, Skincare, Sound healing" }
-      - { label: Photo or logo, name: photo, widget: image, required: false, hint: "Square works best (it shows in a circle). JPG or PNG under 2 MB." }
+      - { label: Photo or logo, name: photo, widget: image, crop: circle, required: false, hint: "Shows in a circle. For a wide logo, choose Show whole photo when you add it." }
       - { label: About them, name: bio, widget: text, required: false, hint: "Two or three sentences in a warm, personal voice." }
       - label: Instagram link
         name: instagram
@@ -178,7 +178,7 @@ collections:
       - { label: Page title, name: title, widget: string, hint: "The web address comes from this when you first save, e.g. Our Sponsors → thehealthwealthcollective.com/our-sponsors/" }
       - { label: Small heading above the title, name: eyebrow, widget: string, required: false, hint: "e.g. Partnerships. Leave empty to show your tagline." }
       - { label: Intro, name: intro, widget: text, required: false, hint: "One or two sentences under the title." }
-      - { label: Cover photo, name: cover, widget: image, required: false, hint: "A wide (landscape) photo looks best." }
+      - { label: Cover photo, name: cover, widget: image, crop: banner, required: false, hint: "A wide (landscape) photo looks best." }
       - { label: Page content, name: body, widget: markdown, required: false, hint: "Write freely. Use the toolbar for headings, bold text, lists, links and photos." }
       - label: Photo grid
         name: photos
@@ -227,7 +227,7 @@ collections:
         required: false
         hint: "Three or four short lines."
         field: { label: Point, name: point, widget: string }
-      - { label: Photo, name: image, widget: image, required: false, hint: "A tall (portrait) photo looks best. JPG or PNG under 2 MB. Leave empty for the olive branch artwork." }
+      - { label: Photo, name: image, widget: image, crop: ad-page, required: false, hint: "A tall (portrait) photo looks best. Leave empty for the olive branch artwork." }
       - { label: Color, name: look, widget: select, options: [{ label: Gold, value: gold }, { label: Burgundy, value: burgundy }], default: gold }
       - { label: Form heading, name: form_title, widget: string, default: "Join the list" }
       - { label: Phone number, name: phone_field, widget: select, options: ["Optional", "Required", "Don't ask"], default: "Optional", hint: "Fewer required questions usually means more sign-ups." }
@@ -259,7 +259,7 @@ collections:
       - { label: Publish date, name: date, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
       - { label: Pillar, name: pillar, widget: select, options: [Wellness, Community, Financial Education, Real Estate & Investing], required: false }
       - { label: Short description, name: summary, widget: text, hint: "One or two sentences shown on the post card." }
-      - { label: Cover image, name: image, widget: image, required: false, hint: "A wide (landscape) photo looks best." }
+      - { label: Cover image, name: image, widget: image, crop: post, required: false, hint: "A wide (landscape) photo looks best." }
       - { label: Hide this post (draft), name: draft, widget: boolean, default: false }
       - { label: Post, name: body, widget: markdown }
 
@@ -276,7 +276,7 @@ collections:
       - { label: Length, name: duration, widget: string, required: false, hint: "e.g. 4 weeks" }
       - { label: Price (USD), name: price, widget: number, value_type: float, min: 0, hint: "0 makes it free." }
       - { label: Short description, name: summary, widget: text }
-      - { label: Image, name: image, widget: image, required: false }
+      - { label: Image, name: image, widget: image, crop: card, required: false }
       - { label: Stripe payment link, name: stripe_link, widget: string, required: false, hint: "Leave empty to show a Join the waitlist button." }
       - { label: Hide this course (draft), name: draft, widget: boolean, default: false }
       - { label: Course details, name: body, widget: markdown, required: false }
@@ -370,7 +370,7 @@ collections:
               - { label: Quote, name: quote, widget: text }
               - { label: Name, name: name, widget: string, hint: "First name and last initial is plenty, e.g. Maria G." }
               - { label: Detail, name: detail, widget: string, required: false, hint: "e.g. Winter Collective guest, or Vendor · Glow Candle Co." }
-              - { label: Photo, name: photo, widget: image, required: false, hint: "Optional small portrait." }
+              - { label: Photo, name: photo, widget: image, crop: circle, required: false, hint: "Optional small portrait." }
               - { label: Hide for now, name: hidden, widget: boolean, default: false, required: false }
       - label: Home page
         name: home
@@ -407,7 +407,7 @@ collections:
             fields:
               - { label: Name, name: name, widget: string }
               - { label: Role, name: role, widget: string, hint: "e.g. Co-founder · Wellness" }
-              - { label: Photo, name: photo, widget: image, required: false, hint: "A portrait (taller than wide) looks best." }
+              - { label: Photo, name: photo, widget: image, crop: founder, required: false, hint: "A portrait (taller than wide) looks best." }
               - { label: Bio, name: bio, widget: text }
           - label: Values
             name: values

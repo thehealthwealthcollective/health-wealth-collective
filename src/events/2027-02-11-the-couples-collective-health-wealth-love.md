@@ -85,13 +85,14 @@ passes:
     ticket_for: Vendor
     featured: false
     name: Vendor + Painting Pass
-    description: The full experience for just $15 more than a standard vendor spot.
-      Includes your vendor table/booth space, dinner and drinks, the photo
-      booth, and a spot in the canvas painting session (all supplies
-      included)—giving you a relaxed way to paint, mingle, and connect with
-      guests throughout the night. (Paint at your booth or at the table;
-      painting options will be sent out closer to the event so you can pick your
-      favorite!)
+    description: Reserved for our hand-selected local vendors—the full experience
+      for just $15 more than a standard vendor spot. Includes dinner and drinks
+      for the evening, your vendor table/booth space, the photo booth, and a
+      spot in the canvas painting session (all supplies included)—giving you a
+      relaxed way to paint, mingle, and connect with guests throughout the
+      night. (Paint at your booth or at the table; painting options will be sent
+      out closer to the event so you can pick your favorite! Space is limited;
+      please confirm availability with Rachelle or Kryzl before purchasing.)
     capacity: 20
   - price: 35
     featured: false

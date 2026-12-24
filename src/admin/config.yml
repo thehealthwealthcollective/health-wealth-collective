@@ -91,13 +91,8 @@ collections:
       - { label: Cover photo, name: cover, widget: image, required: false, hint: "Shown on the Gallery page. If empty, the first photo is used." }
       - label: Photos
         name: photos
-        label_singular: photo
-        widget: list
-        summary: "{{fields.caption}}"
-        hint: "Add photos in the order you want them shown. JPG or PNG under 2 MB each."
-        fields:
-          - { label: Photo, name: image, widget: image }
-          - { label: Caption, name: caption, widget: string, required: false }
+        widget: photos # admin/photos.js: many at once
+        hint: "Big photos are made web-sized for you."
       - { label: Hide this album (draft), name: draft, widget: boolean, default: false }
 
   - name: spotlights
@@ -161,14 +156,9 @@ collections:
       - { label: Page content, name: body, widget: markdown, required: false, hint: "Write freely. Use the toolbar for headings, bold text, lists, links and photos." }
       - label: Photo grid
         name: photos
-        label_singular: photo
-        widget: list
+        widget: photos # admin/photos.js: many at once
         required: false
-        summary: "{{fields.caption}}"
-        hint: "Optional. Photos shown in a grid under the content."
-        fields:
-          - { label: Photo, name: image, widget: image }
-          - { label: Caption, name: caption, widget: string, required: false }
+        hint: "Optional. Photos shown in a grid under the content. Big photos are made web-sized for you."
       - { label: Button text, name: button_label, widget: string, required: false, hint: "Optional button at the bottom, e.g. Book your spot" }
       - { label: Button link, name: button_link, widget: string, required: false, hint: "e.g. /book/ or a full web address" }
       - { label: Show in the top menu, name: show_in_menu, widget: boolean, default: false, required: false, hint: "Keep the top menu short. One or two extra pages at most." }

@@ -160,6 +160,15 @@ The GitHub repository is public (Netlify's free plan allows only one contributor
 - `src/admin/preview.js` draws the live previews with the site's own stylesheet and markup (events, updates, albums, courses, home, About, and Contact & links). Private event fields show in a dashed "Only you see this" box.
 - `social-icons.js` is generated at build time from Simple Icons (CC0) for the Contact & links preview.
 
+## Adding many photos at once
+
+- Gallery albums and the photo grid on Pages use the `photos` field in `src/admin/photos.js`: pick or drop up to 100 photos at a time, drag or use the arrows to reorder, add captions, then Publish once.
+- Photos are redrawn in the browser at up to 1800 pixels before upload. That keeps the site quick and removes hidden details such as where a photo was taken.
+- iPhone HEIC photos work where the browser can open them (Safari). Elsewhere the field names the ones it couldn't add.
+- On Publish, new files go to GitHub a few at a time and under its limit of 80 a minute, so 100 photos take about a minute and a half. A bar at the bottom shows progress. GitHub also has a limit of 500 an hour.
+- Removing a photo takes it off the page. The file itself stays in `src/uploads`, including one that was added and removed before publishing.
+- The saved data is unchanged: a `photos` list of `image` and `caption`.
+
 ## Social media and announcement bar
 
 - Social accounts live in `site.json` → `socials` (platform + url). They show as icons in the footer and on the Contact page. LinkedIn and "Website" use a plain globe icon (Simple Icons doesn't include LinkedIn).

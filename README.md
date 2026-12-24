@@ -18,6 +18,7 @@ Built by Yoma. A fast static site (Eleventy) with a no-code dashboard (Decap CMS
 | Ad pages | `/go/<name>/` | Landing pages for ads, with a short sign-up form and no menu. Not linked from the site or listed in search |
 | Dashboard | `/admin/` | Where Rachelle edits everything |
 | Guests & vendors | `/admin/guests/` | Everyone coming to each event, their ticket, check-in, and the vendor list |
+| Ticket emails | `/admin/emails/` | Her own message in each event's confirmation email, for attendees and for vendors, and the vendor group chat link |
 | Promos & vendor links | `/admin/promos/` | Promo codes, vendor links and the bookings each one brought in |
 
 ## How booking works
@@ -48,6 +49,13 @@ After booking, guests land on `/book/confirmed/` with their event, passes, full 
 - After a card payment the page waits for Stripe's message, checking a few times. It says an email was sent only when one really was.
 - Calendar times are read from the event's Time text (`lib/calendar.mjs`). With no readable time, it's an all-day entry; with only a start time, it blocks out two hours.
 - **Discovery call length** is set in the dashboard under Contact, social media & announcement. Calendly sets the real length, so change it there too.
+
+## Attendee and vendor tickets
+
+- **On the event:** each pass has "This ticket is for" (`ticket_for`): Attendee or Vendor. A pass without it counts as Attendee.
+- **Ticket emails** (`/admin/emails/`, dashboard login): per event, a message for attendees, a message for vendors and the vendor group chat link, with a preview of each email. They go in the confirmation email and on the "You're booked" page once a booking is confirmed (paid, or free). A booking with both kinds of ticket gets both.
+- Stored in Netlify Blobs (`event-emails`), not in the event's file, because the repository is public. Changes apply right away, with no rebuild. The Vendor hub shows the same link and vendor message.
+- Someone who booked before a change can be sent the new version with "Send the confirmation again" on the Guests page.
 
 ## Guests & vendors page
 
@@ -127,7 +135,7 @@ Every service is optional. If its variables aren't set, that step is skipped and
    - Share the Sheet with her partner or door staff for check-in. It works great in the Google Sheets phone app.
 8. **Newsletter:** create a MailerLite account and three groups (Subscribers, Attendees, Vendors), then set the API key and group IDs. Newsletters are written and sent from MailerLite.
 9. **Texts (later):** create a Twilio account and register the number for US texting (A2P 10DLC or toll-free verification). When it's approved, set the Twilio variables and `SMS_ENABLED=true`.
-10. **Vendor hub:** set `VENDOR_PASSCODE` in Netlify environment variables (not in the dashboard: the repository is public). Add each event's WhatsApp or GroupMe link in the event's vendor fields.
+10. **Vendor hub:** set `VENDOR_PASSCODE` in Netlify environment variables (not in the dashboard: the repository is public). Add each event's WhatsApp or GroupMe link under Ticket emails in the dashboard.
 11. **Daily rebuild:** create a Netlify build hook and add it as the `NETLIFY_BUILD_HOOK` secret in GitHub. The site rebuilds the morning after an event, so it moves from "upcoming" to "past". Other mornings do nothing, because each Netlify deploy uses credits.
 12. **Domain (thehealthwealthcollective.com, purchased):** in Netlify, go to Domain management, add the domain, then either point the registrar's nameservers to Netlify DNS or add the A/CNAME records Netlify shows. Keep the existing MX/email records so team@ keeps working. Netlify issues the HTTPS certificate automatically. The site URL and dashboard are already set to this domain.
 

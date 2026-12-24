@@ -80,11 +80,11 @@ passes:
   - price: 35
     featured: false
     name: Vendor Pass
+    ticket_for: Vendor
     description: Reserved for our hand-selected local vendors—includes dinner and
       drinks for the evening plus your vendor table/booth space to showcase your
       business and connect with guests. (Space is limited; please confirm
       availability with Rachelle or Kryzl before purchasing.)
     capacity: 20
-vendor_chat_link: https://groupme.com/join_group/119245043/QK4MjSWx
 draft: true
 ---

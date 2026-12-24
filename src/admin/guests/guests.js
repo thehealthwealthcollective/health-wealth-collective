@@ -41,7 +41,7 @@
   function guestRow(p) {
     const b = p.b, paid = b.status === "confirmed", n = b.people.length;
     return '<article class="g-row' + (p.in ? " in" : "") + '" data-id="' + esc(b.id) + '" data-event="' + esc(b.event) + '" data-index="' + p.index + '"><div class="g-main"><div><b>' + esc(p.name) + '</b><div class="g-sub"><span class="tier">' + esc(p.pass) + "</span>" +
-      (p.type === "child" ? "<span>Child</span>" : "") + (p.index ? "<span>With " + esc(b.name) + "</span>" : n > 1 ? "<span>Booked for " + n + "</span>" : "") + (slug() ? "" : "<span>" + esc(eventName(b.event)) + "</span>") +
+      (p.vendor ? "<span>Vendor</span>" : "") + (p.type === "child" ? "<span>Child</span>" : "") + (p.index ? "<span>With " + esc(b.name) + "</span>" : n > 1 ? "<span>Booked for " + n + "</span>" : "") + (slug() ? "" : "<span>" + esc(eventName(b.event)) + "</span>") +
       (b.not_emailed && !p.index ? '<span class="g-warn">Confirmation email not sent</span>' : "") + "</div></div>" +
       (paid ? '<button class="btn g-in' + (p.in ? "" : " ghost") + '" data-act="in" aria-pressed="' + p.in + '">' + (p.in ? "✓ Here" : "Check in") + "</button>" : '<span class="g-warn">Not paid yet</span>') + "</div>" +
       "<details><summary>Details</summary>" + facts([["Ticket", esc(p.pass) + " · " + money(p.paid)], ["Birthday", p.dob ? esc(day(p.dob)) : ""], ["Phone", p.phone && tel(p.phone)], ["Email", p.email && mail(p.email)],

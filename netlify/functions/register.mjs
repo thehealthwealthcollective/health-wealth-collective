@@ -50,7 +50,7 @@ export default async (req) => {
     if (i > 0 && !child && (!phoneOk(p.phone) || !emailOk(p.email)))
       return json({ error: `${p.name} is an adult guest, so please add their phone number and email.` }, 400);
     attendees.push({ name: p.name, dob: p.dob, type: child ? "child" : "adult",
-      phone: child && i > 0 ? "" : p.phone, email: child && i > 0 ? "" : p.email, pass: pass.name, price: pass.price });
+      phone: child && i > 0 ? "" : p.phone, email: child && i > 0 ? "" : p.email, pass: pass.name, price: pass.price, ...(pass.vendor ? { vendor: true } : {}) });
   }
 
   // Sold-out check (counts confirmed bookings plus checkouts in progress)

@@ -1,6 +1,6 @@
 /* The Health & Wealth Collective: branded live previews for the dashboard (Built by Yoma).
    Each preview uses the website's own stylesheet and page markup, so what she sees while editing
-   matches the live page. Private fields (full address, vendor info, limits) show in a marked box
+   matches the live page. Private fields (full address, vendor tickets, limits) show in a marked box
    that never appears on the site. */
 (function () {
   if (!window.CMS) return;
@@ -90,8 +90,7 @@
             ["Total spots", d(e, "capacity") ? d(e, "capacity") + " (shows Sold out when full)" : ""],
             ["Pass limits", passes.filter(function (x) { return x.capacity; }).map(function (x) { return x.name + ": " + x.capacity; }).join(" · ")],
             ["Booking", d(e, "registration_open") === false ? "Closed (shows Opening soon)" : ""],
-            ["Vendor chat link", d(e, "vendor_chat_link")],
-            ["Vendor notes", d(e, "vendor_info")],
+            ["Vendor tickets", passes.filter(function (x) { return x.ticket_for === "Vendor"; }).map(function (x) { return x.name; }).join(" · ")],
           ]))));
     },
   });
@@ -312,7 +311,7 @@
 
   // Handy links at the end of the left menu. Decap has no setting for extra links,
   // so they're added to the page whenever Decap draws the menu.
-  const LINKS = [["Guests & vendors", "/admin/guests/"], ["Payments", "/admin/payments/"], ["Promos & vendor links", "/admin/promos/"], ["Ad leads", "/admin/leads/"], ["View website", "/"]];
+  const LINKS = [["Guests & vendors", "/admin/guests/"], ["Ticket emails", "/admin/emails/"], ["Payments", "/admin/payments/"], ["Promos & vendor links", "/admin/promos/"], ["Ad leads", "/admin/leads/"], ["View website", "/"]];
   function addLinks() {
     const list = document.querySelector('ul[class*="-SidebarNavList"]');
     const model = list && list.querySelector('a[class*="-SidebarNavLink"]');

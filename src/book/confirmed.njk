@@ -32,6 +32,7 @@ noindex: true
         <p class="note" id="bk-email"></p>
       </div>
     </div>
+    <div id="bk-extras" class="bk-know"></div>
     <div id="bk-know" class="bk-know"></div>
   </div>
   <div class="empty" id="bk-plain"><h2 id="bk-plain-title">Your spot is saved</h2><p id="bk-plain-text">Your confirmation email has your passes, the time and location, and everything you need to know.</p><a class="btn" id="bk-plain-link" href="/events/">Back to events</a></div>
@@ -67,6 +68,12 @@ noindex: true
     $("bk-total").textContent = money(d.total); $("bk-id").textContent = d.id;
     $("bk-email").textContent = d.emailed ? "We sent these details to " + d.email + ". Check your spam folder if you don't see them."
       : "Save this page or take a screenshot, so you have your details on the day.";
+    const extras = $("bk-extras"), x = d.extras; extras.replaceChildren();
+    if (x.attendee_message) { const c = add(extras, "div", "", "value"); add(c, "h3", "A note for you"); add(c, "p", x.attendee_message).style.whiteSpace = "pre-line"; }
+    if (x.vendor_message || x.vendor_chat) {
+      const c = add(extras, "div", "", "value"); add(c, "h3", "For our vendors"); if (x.vendor_message) add(c, "p", x.vendor_message).style.whiteSpace = "pre-line";
+      if (/^https:\/\//i.test(x.vendor_chat)) { const a = add(c, "a", "Join the vendor group chat", "btn"); a.style.marginTop = "14px"; a.href = x.vendor_chat; a.target = "_blank"; a.rel = "noopener"; }
+    }
     const know = $("bk-know"); know.replaceChildren();
     for (const [k, v] of [["What to wear", e.dress_code], ["What to bring", e.what_to_bring], ["When you arrive", d.note]]) if (v) { const c = add(know, "div", "", "value"); add(c, "h3", k); add(c, "p", v); }
     if (e.includes.length) { const c = add(know, "div", "", "value"); add(c, "h3", "What's included"); const ul = add(c, "ul", "", "inc"); e.includes.forEach((i) => add(ul, "li", i)); }

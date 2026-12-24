@@ -8,8 +8,6 @@ image: ""
 address: ""
 what_to_bring: ""
 registration_open: true
-vendor_chat_link: ""
-vendor_info: ""
 includes:
   - Mat Pilates session
   - Financial foundation workshop

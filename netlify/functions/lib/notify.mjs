@@ -67,7 +67,8 @@ export async function subscribe({ email, name, phone, group }) {
 }
 
 // ---------- Confirmation message ----------
-export function confirmationEmail(reg, ev) {
+// `x` holds what Rachelle added for these tickets (see lib/event-emails.mjs).
+export function confirmationEmail(reg, ev, x = {}) {
   const s = settings(), first = reg.contact.name.split(" ")[0], page = bookingUrl(reg), ics = icsUrl(reg), map = directionsUrl(ev), google = googleCalendarUrl(reg, ev);
   const eventPage = `${s.url}/events/${ev.slug}/`;
   const f = "Helvetica,Arial,sans-serif", line = "border-bottom:1px solid #e6d9c3";
@@ -75,6 +76,8 @@ export function confirmationEmail(reg, ev) {
   const head = (t) => `<div style="font:600 22px Georgia,serif;padding:26px 0 8px">${t}</div>`;
   const rows = reg.attendees.map((a) => `<tr><td style="padding:10px 0;${line}">${esc(a.name)}<br><span style="color:#6F604F;font-size:14px">${esc(a.pass)}</span></td><td style="padding:10px 0;${line};text-align:right;vertical-align:top">${money(a.price)}</td></tr>`).join("");
   const know = [["What to wear", ev.dress_code], ["What to bring", ev.what_to_bring], ["When you arrive", s.confirmation_note]].filter(([, v]) => v);
+  const button = (href, label) => `<a href="${esc(href)}" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:13px 28px;border-radius:999px;font:15px ${f}">${label}</a>`;
+  const note = (t) => `<div style="font:15px/1.6 ${f}">${esc(t).replace(/\r?\n/g, "<br>")}</div>`;
   const html = `<!doctype html><html><body style="margin:0;background:#F4ECDF;font-family:${f};color:#3D3227">
 <div style="display:none;max-height:0;overflow:hidden">Your spot is saved. Here's everything you need for the day.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4ECDF;padding:28px 12px"><tr><td align="center">
@@ -86,9 +89,11 @@ export function confirmationEmail(reg, ev) {
 <div style="font:600 25px/1.2 Georgia,serif">${esc(ev.title)}</div>
 <div style="font:16px/1.6 ${f};padding-top:10px">${esc(prettyDate(ev.date))}${ev.time ? "<br>" + esc(ev.time) : ""}${ev.address || ev.location ? "<br>" + esc(ev.address || ev.location) : ""}</div>
 ${map ? `<div style="font:15px ${f};padding-top:8px">${link(map, "Get directions")}</div>` : ""}
-<div style="padding-top:18px"><a href="${esc(page || eventPage)}" style="display:inline-block;background:#8A6A3C;color:#FBF6EE;text-decoration:none;padding:13px 28px;border-radius:999px;font:15px ${f}">${page ? "View your booking" : "View event details"}</a></div>
+<div style="padding-top:18px">${button(page || eventPage, page ? "View your booking" : "View event details")}</div>
 <div style="font:14px/1.6 ${f};color:#6F604F;padding-top:16px">Add to calendar: ${link(google, "Google")}${ics ? " or " + link(ics, "Apple and Outlook") : ""}</div>
 </td></tr>
+${x.attendee_message ? `<tr><td>${head("A note for you")}${note(x.attendee_message)}</td></tr>` : ""}
+${x.vendor_message || x.vendor_chat ? `<tr><td>${head("For our vendors")}${x.vendor_message ? note(x.vendor_message) : ""}${x.vendor_chat ? `<div style="padding-top:14px">${button(x.vendor_chat, "Join the vendor group chat")}</div>` : ""}</td></tr>` : ""}
 <tr><td>${head("Your passes")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font:15px/1.5 ${f}">${rows}
 ${reg.promo ? `<tr><td style="padding:10px 0 0">Promo code ${esc(reg.promo.code)}</td><td style="padding:10px 0 0;text-align:right">-${money(reg.discount)}</td></tr>` : ""}
 <tr><td style="padding:10px 0 0;font-weight:bold">Total paid</td><td style="padding:10px 0 0;text-align:right;font-weight:bold">${money(reg.total)}</td></tr></table>
@@ -103,7 +108,7 @@ ${ev.includes?.length ? `<tr><td>${head("What's included")}<ul style="font:15px/
 ${ev.title}
 ${prettyDate(ev.date)}${ev.time ? " · " + ev.time : ""}
 ${ev.address || ev.location || ""}${map ? "\nDirections: " + map : ""}
-
+${x.attendee_message ? "\n" + x.attendee_message + "\n" : ""}${x.vendor_message || x.vendor_chat ? "\nFor our vendors\n" + [x.vendor_message, x.vendor_chat && "Join the vendor group chat: " + x.vendor_chat].filter(Boolean).join("\n") + "\n" : ""}
 Confirmation number: ${reg.id}
 ${reg.attendees.map((a) => `- ${a.name}: ${a.pass} (${money(a.price)})`).join("\n")}${reg.promo ? `\nPromo code ${reg.promo.code}: -${money(reg.discount)}` : ""}
 Total paid: ${money(reg.total)}

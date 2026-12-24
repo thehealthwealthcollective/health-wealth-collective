@@ -8,6 +8,7 @@ import { availability, holds, listRegs, loadReg, saveReg } from "./lib/registrat
 import { dashboardUser } from "./lib/auth.mjs";
 import { confirmationEmail, sendEmail, toSheet } from "./lib/notify.mjs";
 import { deleteVendor, guestKey, listCheckins, listVendors, loadVendor, newVendor, saveVendor, setCheckin, STATUSES, vendorKey, vendorRow } from "./lib/guests.mjs";
+import { bookingExtras, isVendor } from "./lib/event-emails.mjs";
 import { newKey } from "./lib/links.mjs";
 
 const reply = (body, status = 200) => { const r = json(body, status); r.headers.set("cache-control", "no-store"); return r; };
@@ -28,7 +29,7 @@ async function list() {
       id: r.id, event: r.event, status: r.status === "confirmed" || r.status === "canceled" ? r.status : "unpaid", method: r.payment_method, total: r.total,
       name: r.contact.name, email: r.contact.email, phone: r.contact.phone, referral: r.referral || "", vendor: r.vendor?.name || "", promo: r.promo?.code || "",
       created_at: r.created_at, not_emailed: r.status === "confirmed" && !!r.key && !r.emailed_at,
-      people: r.attendees.map((a, i) => ({ name: a.name, pass: a.pass, type: a.type || "adult", dob: a.dob, phone: a.phone || "", email: a.email || "", paid: a.paid ?? a.price, in: arrived.has(guestKey(r.event, r.id, i)) })),
+      people: r.attendees.map((a, i) => ({ name: a.name, pass: a.pass, vendor: isVendor(a, evs.find((e) => e.slug === r.event)), type: a.type || "adult", dob: a.dob, phone: a.phone || "", email: a.email || "", paid: a.paid ?? a.price, in: arrived.has(guestKey(r.event, r.id, i)) })),
     })),
     vendors: vendors.sort((a, b) => (a.business || a.name).localeCompare(b.business || b.name)).map((v) => ({ ...v, in: (v.events || []).filter((e) => arrived.has(vendorKey(e, v.id))) })),
   });
@@ -90,7 +91,7 @@ export default async (req, context) => {
     if (!emailOk(to)) return reply({ error: "Enter a full email address." }, 400);
     if (!ev) return reply({ error: "This event isn't on the website anymore, so its details can't be sent." }, 409);
     reg.contact.email = to; if (reg.attendees[0]) reg.attendees[0].email = to; reg.key ||= newKey();
-    const msg = confirmationEmail(reg, ev);
+    const msg = confirmationEmail(reg, ev, await bookingExtras(reg, ev));
     let sent = false;
     try { sent = await sendEmail({ to, subject: `You're booked: ${ev.title}`, html: msg.html, text: msg.text }); }
     catch (err) { console.error("[resend failed]", reg.id, err); return reply({ error: "The email didn't send. Check the address and try again." }, 502); }

@@ -1,6 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import { findEvent, settings, todayLA } from "./data.mjs";
 import { sendEmail, sendSMS, subscribe, confirmationEmail, adminEmail, toSheet } from "./notify.mjs";
+import { bookingExtras } from "./event-emails.mjs";
 import { holdUntil } from "./zelle.mjs";
 
 // Registrations are stored under "<event-slug>/<confirmation-id>" so one event's list is quick to read.
@@ -43,7 +44,7 @@ export async function finalize(event, id, extra = {}) {
   Object.assign(reg, extra, { status: "confirmed", confirmed_at: new Date().toISOString() });
   await saveReg(reg);
 
-  const msg = confirmationEmail(reg, ev);
+  const msg = confirmationEmail(reg, ev, await bookingExtras(reg, ev));
   const s = settings();
   const tasks = [
     sendEmail({ to: reg.contact.email, subject: `You're booked: ${ev.title}`, html: msg.html, text: msg.text }),

@@ -94,8 +94,7 @@ export default function (eleventyConfig) {
         what_to_bring: data.what_to_bring || "", draft: !!data.draft && !(process.env.HWC_PREVIEW && data.sample),
         registration_open: data.registration_open !== false,
         capacity: Number(data.capacity) || 0,
-        passes: (data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, capacity: Number(p.capacity) || 0, kids_only: !!p.kids_only })),
-        vendor_chat_link: data.vendor_chat_link || "", vendor_info: data.vendor_info || "" };
+        passes: (data.passes || []).map((p) => ({ name: p.name, price: Number(p.price) || 0, capacity: Number(p.capacity) || 0, kids_only: !!p.kids_only, vendor: p.ticket_for === "Vendor" })) };
     });
     fs.writeFileSync(path.join(out, "events.json"), JSON.stringify({ events }, null, 1));
     // Landing pages for ads: /api/lead only accepts sign-ups for these

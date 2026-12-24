@@ -81,15 +81,6 @@ passes:
       event so you can pick your favorite!)
     capacity: 20
     ticket_for: Attendee
-  - price: 35
-    featured: false
-    name: Vendor Pass
-    description: Reserved for our hand-selected local vendors—includes dinner and
-      drinks for the evening plus your vendor table/booth space to showcase your
-      business and connect with guests. (Space is limited; please confirm
-      availability with Rachelle or Kryzl before purchasing.)
-    capacity: 20
-    ticket_for: Vendor
   - price: 50
     ticket_for: Vendor
     featured: false
@@ -102,6 +93,15 @@ passes:
       painting options will be sent out closer to the event so you can pick your
       favorite!)
     capacity: 20
+  - price: 35
+    featured: false
+    name: Vendor Pass
+    description: Reserved for our hand-selected local vendors—includes dinner and
+      drinks for the evening plus your vendor table/booth space to showcase your
+      business and connect with guests. (Space is limited; please confirm
+      availability with Rachelle or Kryzl before purchasing.)
+    capacity: 20
+    ticket_for: Vendor
   - price: 200
     ticket_for: Vendor
     featured: false
